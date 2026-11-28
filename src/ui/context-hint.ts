@@ -1,7 +1,7 @@
 import type { UiSnapshot } from '../contracts/ports.js';
 
 type MovementKey = 'climbUp' | 'climbDown' | 'jump';
-type HintPart = string | { key: string } | { iconKey: string } | { questStatus: 'available' | 'ready' } | { specialization: true };
+type HintPart = string | { key: string } | { iconKey: string } | { questStatus: 'available' | 'ready' } | { specialization: true } | { portalLock: true };
 type ContextHint = { targetKey: string; parts: HintPart[]; text: string; secondaryPickupKey?: string };
 type MovementHint = NonNullable<UiSnapshot['movementHint']>;
 
@@ -41,6 +41,9 @@ export function contextHint(
   const canCollectBeforeTravel = interaction?.kind === 'portal' && interaction.blockedMessage
     && pickup && !pickup.blockedMessage;
   if (interaction && !canCollectBeforeTravel) {
+    if (interaction.kind === 'portal' && interaction.blockedMessage) {
+      return makeHint(interaction.targetKey, [{ portalLock: true }, interaction.label + '未開放｜' + interaction.blockedMessage]);
+    }
     const trial = interaction.trialAttack;
     const parts: HintPart[] = trial ? [
       key(trial.action), ' ' + trial.label + '：' + interaction.label,

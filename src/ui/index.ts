@@ -1296,6 +1296,11 @@ export function createUi(
         if (typeof part === 'string') return part;
         if ('key' in part) return makeElement(document, 'kbd', '', part.key);
         if ('questStatus' in part) return makeQuestCueBadge(document, 'npc', part.questStatus);
+        if ('portalLock' in part) {
+          const lock = makeElement(document, 'span', 'ms-portal-lock');
+          lock.setAttribute('aria-hidden', 'true');
+          return lock;
+        }
         if ('specialization' in part) {
           const { symbol, color } = npcServiceCueAppearance.specialization;
           const badge = makeElement(document, 'span', 'ms-quest-cue', symbol);

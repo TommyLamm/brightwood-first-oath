@@ -125,7 +125,7 @@ export function buildLocalMap(
     const mark = marker('portal', index, portal, '前往' + target + '：' + requirement.text, { highlighted: portal.id === questExitId });
     if (!requirement.open) {
       mark.classList.add('is-locked');
-      mark.prepend(text(document, 'span', 'ms-local-map__lock', ''));
+      mark.prepend(text(document, 'span', 'ms-portal-lock ms-local-map__lock', ''));
     }
   });
   const player = text(document, 'span', 'ms-local-map__player', '◆');

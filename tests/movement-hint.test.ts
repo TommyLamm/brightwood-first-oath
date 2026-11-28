@@ -70,8 +70,8 @@ describe('contextual movement controls', () => {
       interactionHint: { targetKey: 'portal:p', kind: 'portal' as const, label: '木葉鎮', blockedMessage: '請先回報任務。' } };
     expect(contextHint(view, (action) => keys[action])).toEqual({
       targetKey: 'portal:p',
-      text: 'E 前往：木葉鎮｜請先回報任務。',
-      parts: [{ key: 'E' }, ' 前往：木葉鎮｜請先回報任務。'],
+      text: '木葉鎮未開放｜請先回報任務。',
+      parts: [{ portalLock: true }, '木葉鎮未開放｜請先回報任務。'],
     });
     const npc = { ...view.interactionHint, kind: 'npc' as const, label: '森芽', blockedMessage: null };
     expect(contextHint({ ...view, interactionHint: npc }, (action) => keys[action])?.text)
