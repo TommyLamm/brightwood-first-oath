@@ -4009,7 +4009,8 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
       input.setAttribute('aria-label', item.name + ' 購買數量');
       quantityRow.append(input);
       card.append(quantityRow);
-      const quantityOnePreview = previewBuy({ player, rules: view.catalog.rules, itemId: item.id, quantity: 1, atMerchant });
+      const quantityOnePreview = quantity === 1 ? preview
+        : previewBuy({ player, rules: view.catalog.rules, itemId: item.id, quantity: 1, atMerchant });
       const maxBuyButton = makeButton(document, '選擇最大可買量', 'select-max-buy', {
         className: 'ms-button ms-button--secondary',
         disabled: quantityOnePreview.disabled,

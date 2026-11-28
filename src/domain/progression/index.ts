@@ -405,6 +405,28 @@ function resultWithPlayer(player: PlayerProgress, result: Result<void>): Result<
   return result.ok ? success(player) : result;
 }
 
+function quotePurchase(player: PlayerProgress, itemId: Id, quantity: number, rules: RulesCatalog): Result<{ item: ItemDef; total: number }> {
+  const item = rules.items[itemId];
+  if (!item) return failure('NOT_FOUND', `找不到物品：${itemId}。`);
+  if (!isPositiveInteger(quantity) || quantity > 99) {
+    return failure('INVALID', '商店數量必須是 1 至 99 的整數。');
+  }
+  if (!['weapon', 'body', 'hat', 'consumable'].includes(item.kind) || item.buyPrice <= 0) {
+    return failure('REQUIREMENT', `「${item.name}」不可購買。`);
+  }
+  const total = item.buyPrice * quantity;
+  if (!Number.isSafeInteger(total)) return failure('INVALID', '購買金額無效。');
+  if (player.coins < total) return failure('INSUFFICIENT_COINS', `金幣不足：需要 ${total.toLocaleString('en-US')}，目前持有 ${player.coins.toLocaleString('en-US')}。`);
+  return success({ item, total });
+}
+
+export function checkPurchase(player: PlayerProgress, itemId: Id, quantity: number, rules: RulesCatalog): Result<void> {
+  const valid = validatePlayer(player, rules);
+  if (!valid.ok) return valid;
+  const quote = quotePurchase(player, itemId, quantity, rules);
+  return quote.ok ? checkItemCapacity(player, { itemId: quote.value.item.id, quantity }, rules) : quote;
+}
+
 export function applyProgressAction(
   player: PlayerProgress,
   action: ProgressAction,
@@ -420,23 +442,11 @@ export function applyProgressAction(
     case 'removeItems':
       return resultWithPlayer(draft, removeStacksFromDraft(draft, action.items, rules));
     case 'buy': {
-      const item = rules.items[action.itemId];
-      if (item === undefined) return failure('NOT_FOUND', `找不到物品：${action.itemId}。`);
-      if (!isPositiveInteger(action.quantity) || action.quantity > 99) {
-        return failure('INVALID', '商店數量必須是 1 至 99 的整數。');
-      }
-      if (
-        !['weapon', 'body', 'hat', 'consumable'].includes(item.kind) ||
-        item.buyPrice <= 0
-      ) {
-        return failure('REQUIREMENT', `「${item.name}」不可購買。`);
-      }
-      const total = item.buyPrice * action.quantity;
-      if (!Number.isSafeInteger(total)) return failure('INVALID', '購買金額無效。');
-      if (draft.coins < total) return failure('INSUFFICIENT_COINS', `金幣不足：需要 ${total.toLocaleString('en-US')}，目前持有 ${draft.coins.toLocaleString('en-US')}。`);
-      const added = addStacksToDraft(draft, [{ itemId: item.id, quantity: action.quantity }], rules);
+      const quote = quotePurchase(player, action.itemId, action.quantity, rules);
+      if (!quote.ok) return quote;
+      const added = addStacksToDraft(draft, [{ itemId: quote.value.item.id, quantity: action.quantity }], rules);
       if (!added.ok) return added;
-      draft.coins -= total;
+      draft.coins -= quote.value.total;
       return success(draft);
     }
     case 'sell': {

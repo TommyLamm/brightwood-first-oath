@@ -1,5 +1,5 @@
 import type { ErrorCode, Id, PlayerProgress, RulesCatalog } from '../contracts/index.js';
-import { applyProgressAction } from '../domain/progression/index.js';
+import { checkPurchase } from '../domain/progression/index.js';
 
 export type TradePreviewCode = ErrorCode | 'NOT_AT_MERCHANT' | null;
 
@@ -24,8 +24,7 @@ export type TradePreview = {
 };
 
 /**
- * Read-only buy preview for a shop card. Callers must pass a valid quantity draft for stackable
- * items. The domain result's player is deliberately discarded so previewing never commits a buy.
+ * Read-only buy preview for a shop card. Callers must pass a valid quantity draft for stackable items.
  */
 export function previewBuy(input: TradePreviewInput): TradePreview {
   const item = input.rules.items[input.itemId];
@@ -42,7 +41,7 @@ export function previewBuy(input: TradePreviewInput): TradePreview {
     };
   }
 
-  const result = applyProgressAction(input.player, { type: 'buy', itemId: input.itemId, quantity }, input.rules);
+  const result = checkPurchase(input.player, input.itemId, quantity, input.rules);
   if (!result.ok) {
     return {
       quantity,

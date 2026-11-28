@@ -11,11 +11,14 @@ export function previewMaximumBuy(input: Omit<TradePreviewInput, 'quantity'>): T
   const item = input.rules.items[input.itemId];
   if (item === undefined || item.stackLimit <= 1) return oneItemPreview;
 
-  // Including the initial quantity-one preview, this loop makes at most 99 domain previews.
-  for (let quantity = 99; quantity >= 2; quantity -= 1) {
+  // If a quantity fits, every smaller quantity also fits the same wallet and bag.
+  let best = oneItemPreview;
+  let upper = 99;
+  while (best.quantity < upper) {
+    const quantity = Math.ceil((best.quantity + upper) / 2);
     const candidate = previewBuy({ ...input, quantity });
-    if (!candidate.disabled) return candidate;
+    if (candidate.disabled) upper = quantity - 1;
+    else best = candidate;
   }
-
-  return oneItemPreview;
+  return best;
 }
