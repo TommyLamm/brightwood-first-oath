@@ -30,6 +30,13 @@
 .ms-specializations__cost dt { display: flex; align-items: center; gap: 3px; }
 .ms-specializations__cost dd { margin: 0; font-weight: 750; font-variant-numeric: tabular-nums; }
 .ms-specializations__cost .ms-visual-icon { width: 16px; height: 16px; flex: 0 0 16px; }
+.ms-specializations__slot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 6px; }
+.ms-specializations__slot-skill {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 6px 8px;
+  color: #59422b; background: #f5e7c9; border: 1px solid #c1a377; border-radius: 4px;
+}
+.ms-specializations__slot-skill.is-current { color: #354b2b; background: #e0e7cd; border-color: #849267; }
+.ms-specializations__slot-label { display: grid; flex: 1 1 auto; gap: 1px; }
 .ms-visual-token { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; border: 1px solid #bda47a; border-radius: 7px; background: #f7e9cb; }
 .ms-visual-token > span { font-size: 11px; color: #836545; }
 .ms-visual-token strong { font-size: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }

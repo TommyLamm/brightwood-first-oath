@@ -1,4 +1,5 @@
 import type { PlayerProgress, SkillDef, UiSnapshot } from '../contracts/index.js';
+import { jobs, resolveSkillSlot } from '../content/rules/jobs.js';
 import { specializationMentors, specializations } from '../content/rules/specializations.js';
 import { skillCooldownMs } from '../domain/combat/index.js';
 import { visualActor, visualButton, visualIcon, visualNode } from './illustrated-panels.js';
@@ -32,20 +33,35 @@ export function specializationPanel(
   if (player.specialization) {
     const branch = specializations[player.specialization];
     const skill = view.catalog.rules.skills[branch.skill]!;
+    const originalSkill = view.catalog.rules.skills[jobs[player.job].skillSlots[2]]!;
+    const currentId = resolveSkillSlot(player, 3);
+    const nextSkill = currentId === skill.id ? originalSkill : skill;
     const card = visualNode(document, 'div', 'ms-skill-card');
-    const heading = visualNode(document, 'div', 'ms-skill-card__head');
-    const icon = visualIcon(document, view, 'skill:' + skill.id, skill.name);
-    icon.setAttribute('aria-hidden', 'true');
-    heading.append(icon, visualNode(document, 'h3', '', '二轉 · ' + branch.name));
-    const shortcut = shortcuts.get(skill.id);
-    if (shortcut) heading.append(visualNode(document, 'kbd', 'ms-skill-card__key', shortcut));
+    const slot = visualNode(document, 'div', 'ms-specializations__slot');
+    const shortcut = shortcuts.get(currentId);
+    for (const option of [originalSkill, skill]) {
+      const current = option.id === currentId;
+      const choice = visualNode(document, 'div', 'ms-specializations__slot-skill');
+      choice.classList.toggle('is-current', current);
+      const icon = visualIcon(document, view, 'skill:' + option.id, option.name);
+      icon.setAttribute('aria-hidden', 'true');
+      const label = visualNode(document, 'div', 'ms-specializations__slot-label');
+      label.append(
+        visualNode(document, 'small', '', current ? '✓ 目前裝備' : '可切換'),
+        visualNode(document, 'strong', '', option.name),
+      );
+      choice.append(icon, label);
+      if (current && shortcut) choice.append(visualNode(document, 'kbd', 'ms-skill-card__key', shortcut));
+      slot.append(choice);
+    }
     card.append(
-      heading,
+      visualNode(document, 'h3', '', '二轉 · ' + branch.name),
       visualNode(document, 'p', 'ms-detail-copy', branch.description),
       skillCosts(document, view, skill),
       visualNode(document, 'p', 'ms-panel-note', '每點 LUK 增加 0.2% 暴擊率，仍受職業上限限制。'),
-      visualButton(document, player.advancedSkillEquipped ? '技能 3 切回原職業技能' : '技能 3 裝備' + skill.name,
-        'toggle-advanced-skill'),
+      visualNode(document, 'h4', '', '快捷列技能 3'),
+      slot,
+      visualButton(document, '換成' + nextSkill.name, 'toggle-advanced-skill'),
     );
     root.append(card);
     return root;
