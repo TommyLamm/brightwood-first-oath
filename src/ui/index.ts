@@ -1320,8 +1320,18 @@ export function createUi(
     if (interactionHintRow.dataset.targetKey !== targetKey) interactionHintRow.dataset.targetKey = targetKey;
   };
 
+  const quickItemQuantities = new Map<string, number>();
+  let previousQuickBag: PlayerProgress['bag'] | undefined;
   const updateQuickButtons = (view: UiSnapshot): void => {
     const player = view.saveData?.player;
+    const bag = player?.bag;
+    if (bag !== previousQuickBag) {
+      previousQuickBag = bag;
+      quickItemQuantities.clear();
+      for (const { itemId, quantity } of bag ?? []) {
+        quickItemQuantities.set(itemId, (quickItemQuantities.get(itemId) ?? 0) + quantity);
+      }
+    }
     const bindings = view.saveData?.settings.bindings ?? DEFAULT_KEY_BINDINGS;
     const playing = view.screen === 'playing';
     const focusBlocked = view.focusResumeRequired === true;
@@ -1367,7 +1377,7 @@ export function createUi(
         && (healthPotion ? player.hp >= view.stats.maxHp : player.mp >= view.stats.maxMp));
       // Timers invalidate at the same precision shown on the button.
       const inputs = slot.kind === 'item' ? [
-        view.catalog, view.interfaceManifest, quickbarBlock, bindings, player?.bag,
+        view.catalog, view.interfaceManifest, quickbarBlock, bindings, bag,
         full, showRecoveryCue, Math.ceil(cooldown / 100),
       ] : rank === 0 ? [
         view.catalog, view.interfaceManifest, quickbarBlock, bindings, slotId, Boolean(player),
@@ -1389,12 +1399,8 @@ export function createUi(
 
       if (slot.kind === 'item') {
         const fallbackId = healthPotion ? 'large-red' : 'large-blue';
-        const smallCount = player?.bag
-          .filter((stack) => stack.itemId === slotId)
-          .reduce((sum, stack) => sum + stack.quantity, 0) ?? 0;
-        const largeCount = player?.bag
-          .filter((stack) => stack.itemId === fallbackId)
-          .reduce((sum, stack) => sum + stack.quantity, 0) ?? 0;
+        const smallCount = quickItemQuantities.get(slotId) ?? 0;
+        const largeCount = quickItemQuantities.get(fallbackId) ?? 0;
         const activeItemId = smallCount > 0 || largeCount === 0 ? slotId : fallbackId;
         const count = activeItemId === slotId ? smallCount : largeCount;
         const item = view.catalog.rules.items[activeItemId];
@@ -1418,10 +1424,12 @@ export function createUi(
         const compactState = canAct && cooldownText && count > 0 ? cooldownText : displayState;
         state.textContent = canAct && showFull ? '滿 · ×' + count : compactQuickSlotState(compactState);
         const quantity = '數量 ' + count;
+        const reserve = smallCount > 0 && largeCount > 0
+          ? '用完後切換' + (view.catalog.rules.items[fallbackId]?.name ?? fallbackId) + ' ×' + largeCount : '';
         button.title = itemName + '｜' + quantity + (quickbarBlock ? '｜' + quickbarBlock : '')
-          + (reason ? '｜' + reason : '') + (recoveryHint ? '｜' + recoveryHint : '');
+          + (reason ? '｜' + reason : '') + (recoveryHint ? '｜' + recoveryHint : '') + (reserve ? '｜' + reserve : '');
         button.setAttribute('aria-label', itemName + '，' + quantity + (reason || !canAct ? '，' + displayState : '')
-          + (recoveryHint ? '，' + recoveryHint : ''));
+          + (recoveryHint ? '，' + recoveryHint : '') + (reserve ? '，' + reserve : ''));
         continue;
       }
 
