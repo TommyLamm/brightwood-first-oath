@@ -202,11 +202,12 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
       }
     } else if (target?.kind === 'portal') {
       const questId = unclaimedPortalQuest(saveData, target.portal);
+      const quest = questId ? questViews.find((view) => view.questId === questId) : undefined;
       interactionHint = {
         targetKey: 'portal:' + target.portal.id,
         kind: 'portal',
         label: catalog.world.maps[target.portal.targetMapId]?.name ?? target.portal.targetMapId,
-        blockedMessage: portalBlockMessage(saveData, target.portal, catalog),
+        blockedMessage: portalBlockMessage(saveData, target.portal, catalog, quest),
         ...(questId && catalog.world.quests[questId] ? { blockedQuestId: questId } : {}),
       };
     }

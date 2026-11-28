@@ -1,4 +1,4 @@
-import type { ContentCatalog, MapDef, PlayerJob, SaveData, Vec2 } from '../contracts/index.js';
+import type { ContentCatalog, MapDef, PlayerJob, QuestView, SaveData, Vec2 } from '../contracts/index.js';
 import { specializationMentors } from '../content/rules/specializations.js';
 import { getQuestView } from '../domain/quests/index.js';
 
@@ -77,6 +77,7 @@ export function portalBlockMessage(
   save: SaveData,
   portal: Readonly<Portal>,
   catalog: ContentCatalog,
+  questView?: Pick<QuestView, 'questId' | 'status'>,
 ): string | null {
   if (save.player.level < portal.minLevel) return `需要等級 ${portal.minLevel} 才能通過。`;
   const questId = unclaimedPortalQuest(save, portal);
@@ -87,7 +88,7 @@ export function portalBlockMessage(
   if (!quest) return `尚未完成通往${place}的任務。`;
 
   const npcName = (id: string) => catalog.world.npcs[id]?.name ?? '委託人';
-  const status = getQuestView(save, questId, catalog).status;
+  const status = questView?.questId === questId ? questView.status : getQuestView(save, questId, catalog).status;
   if (status === 'ready') return '向' + npcName(quest.turnInNpcId) + '回報「' + quest.name + '」後才能前往' + place + '。';
   if (status === 'active') return '完成任務「' + quest.name + '」後才能前往' + place + '。';
   return '向' + npcName(quest.giverNpcId) + '接取並完成「' + quest.name + '」後才能前往' + place + '。';

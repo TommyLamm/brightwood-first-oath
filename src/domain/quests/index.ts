@@ -77,14 +77,19 @@ function isReady(data: SaveData, questId: Id, quest: QuestDef, catalog: ContentC
 }
 
 export function getQuestView(data: SaveData, questId: Id, catalog: ContentCatalog): QuestView {
-  // The UI builds this for every quest on every update, so use the job's cached quests.
   const quest = classCatalog(catalog, data.player).world.quests[questId];
   if (!quest) throw new RangeError(`Unknown quest ID: ${questId}`);
 
   const state = data.quests[questId];
+  // Claimed quests consumed their items and may have unequipped gear since; report them as met.
+  const objectives = state?.status === 'claimed'
+    ? quest.objectives.map((objective) => ({
+      type: objective.type, targetId: objective.targetId, current: objective.count, required: objective.count,
+    }))
+    : objectivesFor(data, questId, quest, catalog);
   let status: QuestView['status'];
   if (state?.status === 'claimed') status = 'claimed';
-  else if (state?.status === 'active') status = isReady(data, questId, quest, catalog) ? 'ready' : 'active';
+  else if (state?.status === 'active') status = objectives.every(({ current, required }) => current >= required) ? 'ready' : 'active';
   else if (!allPrerequisitesClaimed(data, quest) || data.player.level < quest.minLevel) status = 'locked';
   else status = 'available';
 
@@ -94,12 +99,7 @@ export function getQuestView(data: SaveData, questId: Id, catalog: ContentCatalo
     turnInNpcId: quest.turnInNpcId,
     title: quest.name,
     status,
-    // Claimed quests consumed their items and may have unequipped gear since; report them as met.
-    objectives: status === 'claimed'
-      ? quest.objectives.map((objective) => ({
-        type: objective.type, targetId: objective.targetId, current: objective.count, required: objective.count,
-      }))
-      : objectivesFor(data, questId, quest, catalog),
+    objectives,
     reward: cloneReward(quest.reward),
   };
 }
