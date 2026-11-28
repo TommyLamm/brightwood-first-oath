@@ -53,6 +53,11 @@ export function returnDestination(mapId: string): { mapId: string; spawnId: stri
     default: return { mapId: 'town', spawnId: 'center' };
   }
 }
+
+export function respawnDestination(visitedMaps: readonly Id[]): { mapId: Id; spawnId: Id } {
+  return visitedMaps.includes('town') ? { mapId: 'town', spawnId: 'center' } : { mapId: 'camp', spawnId: 'start' };
+}
+
 const INSPECT_TARGETS = {
   'ruins-stele-west': { mapId: 'ruins-echo-gallery', questId: 'q17', action: '調律石碑' },
   'ruins-stele-east': { mapId: 'ruins-echo-gallery', questId: 'q17', action: '調律石碑' },
@@ -1080,9 +1085,7 @@ function processCommand(
       if (player.hp > 0 || gameplay.deathAtMs === null) {
         return withToast(gameplay, '目前還不能返回安全地點。');
       }
-      const destination = gameplay.saveData.visitedMaps.includes('town')
-        ? { mapId: 'town', spawnId: 'center' }
-        : { mapId: 'camp', spawnId: 'start' };
+      const destination = respawnDestination(gameplay.saveData.visitedMaps);
       return requestTransition(gameplay, destination.mapId, destination.spawnId, 'respawn', catalog);
     }
     default:

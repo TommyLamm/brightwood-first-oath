@@ -1529,6 +1529,7 @@ export function createUi(
       profile: showTitle ? view.profile : undefined,
       characterBusy: view.characterBusy,
       canReturnTown: view.canReturnTown,
+      respawn: view.screen === 'dead' ? [view.respawnMapName, view.stats?.maxHp, view.stats?.maxMp] : undefined,
       createRequested,
       plannedJobDraft,
       slotDraft,
@@ -1803,10 +1804,19 @@ export function createUi(
         return;
       }
       if (view.screen === 'dead') {
-        // Mirrors the respawn rule in gameplay: town once visited, otherwise the starting camp.
-        const safeMapId = view.saveData?.visitedMaps.includes('town') ? 'town' : 'camp';
-        const safeMapName = view.catalog.world.maps[safeMapId]?.name ?? '安全地點';
-        const card = makeScreenCard(document, '角色倒下了', '你將在' + safeMapName + '醒來，HP 與 MP 全滿；任務進度、背包與金幣都會保留。');
+        const safeMapName = view.respawnMapName ?? '安全地點';
+        const card = makeScreenCard(document, '角色倒下了', '復活後，任務進度、背包與金幣都會保留。');
+        if (view.stats) {
+          const vitals = makeElement(document, 'div', 'ms-respawn-vitals');
+          const hp = makeMeter(document, 'HP', 'hp');
+          const mp = makeMeter(document, 'MP', 'mp');
+          hp.update(view.stats.maxHp, view.stats.maxHp);
+          mp.update(view.stats.maxMp, view.stats.maxMp);
+          const bars = makeElement(document, 'div', 'ms-respawn-vitals__bars');
+          bars.append(hp.element, mp.element);
+          vitals.append(makeElement(document, 'strong', '', '復活時回滿'), bars);
+          card.append(vitals);
+        }
         card.append(
           makeButton(document, '返回' + safeMapName, 'respawn', { className: 'ms-button ms-button--primary' }),
           makeButton(document, '返回標題', 'return-title', { className: 'ms-button ms-button--secondary' }),

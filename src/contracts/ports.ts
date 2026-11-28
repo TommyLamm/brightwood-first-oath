@@ -274,6 +274,7 @@ export type UiSnapshot = {
   nearSpecializationMentor?: boolean;
   canReturnTown: boolean;
   returnMapName?: string;
+  respawnMapName?: string;
   pendingBossLoot?: Pick<ItemDef, 'name' | 'iconKey'>;
   nowMs: number;
   skillReadyAtMs: Record<Id, number>;

@@ -521,6 +521,8 @@
 .ms-create-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid #cfb78d; }
 .ms-create-actions > button:first-child { flex: 1 0 auto; }
 .ms-screen-card__description { color: #786145; white-space: pre-line; }
+.ms-respawn-vitals { display: grid; gap: 6px; padding: 8px; border: 1px solid #bfa27a; border-radius: 4px; color: #604729; background: #f3e4c7; }
+.ms-respawn-vitals__bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 10px; }
 .ms-screen-card__status { color: #776537; }
 .ms-screen-card__save { margin: 0; color: #4f3b29; font-weight: 700; overflow-wrap: anywhere; }
 .ms-toast { bottom: 150px; color: #f8e8c7; border: 2px solid #c49c62; border-radius: 4px; background: #4c6046; box-shadow: 0 3px 0 #382b20; }
