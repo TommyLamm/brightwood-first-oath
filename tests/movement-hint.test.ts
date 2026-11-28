@@ -73,6 +73,9 @@ describe('contextual movement controls', () => {
       text: '木葉鎮未開放｜請先回報任務。',
       parts: [{ portalLock: true }, '木葉鎮未開放｜請先回報任務。'],
     });
+    const routed = { ...view.interactionHint, blockedMessage: '向森芽回報後才能前往木葉鎮。' };
+    expect(contextHint({ ...view, interactionHint: routed }, (action) => keys[action])?.text)
+      .toBe(routed.blockedMessage);
     const npc = { ...view.interactionHint, kind: 'npc' as const, label: '森芽', blockedMessage: null };
     expect(contextHint({ ...view, interactionHint: npc }, (action) => keys[action])?.text)
       .toBe('E 互動：森芽\nW / S 攀爬');

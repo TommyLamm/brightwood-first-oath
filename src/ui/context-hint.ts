@@ -42,7 +42,10 @@ export function contextHint(
     && pickup && !pickup.blockedMessage;
   if (interaction && !canCollectBeforeTravel) {
     if (interaction.kind === 'portal' && interaction.blockedMessage) {
-      return makeHint(interaction.targetKey, [{ portalLock: true }, interaction.label + '未開放｜' + interaction.blockedMessage]);
+      const message = interaction.blockedMessage.includes(interaction.label)
+        ? interaction.blockedMessage
+        : interaction.label + '未開放｜' + interaction.blockedMessage;
+      return makeHint(interaction.targetKey, [{ portalLock: true }, message]);
     }
     const trial = interaction.trialAttack;
     const parts: HintPart[] = trial ? [
