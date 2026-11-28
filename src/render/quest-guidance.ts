@@ -46,13 +46,17 @@ export function selectQuestEdgeTarget(
   direction?: CueDirection,
 ): QuestEdgeTarget | undefined {
   let nearest: QuestEdgeTarget | undefined;
+  let nearestItem: QuestEdgeTarget | undefined;
   for (const target of nearestByTarget) {
     if (direction && target.cue.direction !== direction) continue;
     if (visible.has(target.targetKey) || (target.kind === 'monster' && visibleDrop)) continue;
-    if (target.kind === 'item') return target;
-    if (!nearest || target.distance < nearest.distance) nearest = target;
+    if (target.kind === 'item') {
+      if (!nearestItem || target.distance < nearestItem.distance) nearestItem = target;
+    } else if (!nearest || target.distance < nearest.distance) {
+      nearest = target;
+    }
   }
-  return nearest;
+  return nearestItem ?? nearest;
 }
 
 export function drawContextFocus(

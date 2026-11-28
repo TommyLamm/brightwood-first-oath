@@ -423,7 +423,7 @@ export function createWorldRenderer(
   const dropLabels = new Map<string, Phaser.GameObjects.Text>();
   let dropDrawList: {
     source: WorldSnapshot['drops']; x: number; y: number; nowMs: number; expiresAtMs: number;
-    drops: WorldSnapshot['drops']; ids: ReadonlySet<string>;
+    drops: WorldSnapshot['drops']; ids: ReadonlySet<string>; limited: boolean;
   } | undefined;
   const eventTexts = new Map<string, TextEffect>();
   const eventSprites = new Map<string, SpriteEffect>();
@@ -1370,16 +1370,18 @@ export function createWorldRenderer(
     const dropObserver = snapshot.player.movement.position;
     if (!dropDrawList || dropDrawList.source !== snapshot.drops
       || snapshot.nowMs < dropDrawList.nowMs || snapshot.nowMs >= dropDrawList.expiresAtMs
-      || (dropDrawList.drops.length > 1 && (dropObserver.x !== dropDrawList.x || dropObserver.y !== dropDrawList.y))) {
-      const drops = snapshot.drops
-        .filter((drop) => drop.expiresAtMs > snapshot.nowMs)
-        .sort((a, b) => vectorDistanceSquared(a.position, dropObserver) - vectorDistanceSquared(b.position, dropObserver))
-        .slice(0, DROP_DRAW_LIMIT);
+      || (dropDrawList.limited && (dropObserver.x !== dropDrawList.x || dropObserver.y !== dropDrawList.y))) {
+      const drops = snapshot.drops.filter((drop) => drop.expiresAtMs > snapshot.nowMs);
+      const limited = drops.length > DROP_DRAW_LIMIT;
+      if (limited) {
+        drops.sort((a, b) => vectorDistanceSquared(a.position, dropObserver) - vectorDistanceSquared(b.position, dropObserver));
+        drops.length = DROP_DRAW_LIMIT;
+      }
       dropDrawList = {
         source: snapshot.drops,
         x: dropObserver.x, y: dropObserver.y, nowMs: snapshot.nowMs,
         expiresAtMs: drops.reduce((earliest, drop) => Math.min(earliest, drop.expiresAtMs), Infinity),
-        drops, ids: new Set(drops.map((drop) => drop.id)),
+        drops, ids: new Set(drops.map((drop) => drop.id)), limited,
       };
     }
     const { drops: visibleDrops, ids: visibleDropIds } = dropDrawList;
@@ -1407,16 +1409,12 @@ export function createWorldRenderer(
           drawContextFocus(guidanceGraphics, drop.position, 30, questCueAppearance.item.color);
         }
       }
-      if (!inViewport) {
-        dropLabels.get(drop.id)?.setVisible(false);
-        continue;
-      }
+      if (!inViewport) continue;
       if (image) {
         const sprite = drawActor(`drop:${drop.id}`, image.key, '', drop.position, 1, snapshot.nowMs).sprite;
         dropSprites.set(drop.id, sprite);
       } else if (drop.coins > 0) {
-        const label = getDropText(drop.id, `${drop.coins} 金幣`, drop.position, snapshot.nowMs);
-        label.setVisible(true).setPosition(drop.position.x, drop.position.y - 8);
+        drawDropLabel(drop.id, `${drop.coins} 金幣`, drop.position);
       }
       if (drop.id === pickupFocus) {
         drawContextFocus(guidanceGraphics, drop.position, 32, questCueAppearance.item.color);
@@ -1674,10 +1672,10 @@ export function createWorldRenderer(
     showWorldObject(sprite);
   };
 
-  const getDropText = (id: string, content: string, position: Vec2, nowMs: number): Phaser.GameObjects.Text => {
+  const drawDropLabel = (id: string, content: string, { x, y }: Vec2): void => {
     let object = dropLabels.get(id);
     if (!object) {
-      object = scene.add.text(position.x, position.y, content, {
+      object = scene.add.text(x, y - 8, content, {
         resolution: WORLD_TEXT_RESOLUTION,
         color: '#ffeaa5', fontFamily: 'system-ui, sans-serif', fontSize: '12px',
         stroke: '#342e32', strokeThickness: 3,
@@ -1686,11 +1684,10 @@ export function createWorldRenderer(
       actorOrderDirty = true;
       dropLabels.set(id, object);
     }
-    object.setText(content)
-      .setPosition(position.x, position.y - 8 + Math.sin(nowMs / 180) * 2)
-      .setVisible(true);
-    setActorDepth(object, position.y);
-    return object;
+    if (object.text !== content) object.setText(content);
+    if (object.x !== x || object.y !== y - 8) object.setPosition(x, y - 8);
+    setActorDepth(object, y);
+    showWorldObject(object);
   };
 
   const processVisualEvent = (event: VisualEvent, nowMs: number): void => {

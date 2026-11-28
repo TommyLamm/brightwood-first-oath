@@ -59,6 +59,8 @@ describe('in-world quest guidance', () => {
     expect(selectQuestEdgeTarget([monster, sentinel], new Set([monster.targetKey]))).toBe(sentinel);
     expect(selectQuestEdgeTarget([monster, npc], new Set([item.targetKey]), true)).toBe(npc);
     expect(selectQuestEdgeTarget([monster, npc, item], new Set())).toBe(item);
+    const closerItem: QuestEdgeTarget = { ...item, targetKey: 'item:seed-two', distance: 25 };
+    expect(selectQuestEdgeTarget([monster, item, closerItem], new Set())).toBe(closerItem);
     const west: QuestEdgeTarget = { ...npc, cue: { x: 220, y: 285, direction: 'left' } };
     expect(selectQuestEdgeTarget([monster, west, item], new Set(), false, 'left')).toBe(west);
     expect(selectQuestEdgeTarget([monster, west, item], new Set([west.targetKey]), false, 'left')).toBeUndefined();
