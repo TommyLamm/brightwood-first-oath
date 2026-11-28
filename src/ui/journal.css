@@ -296,6 +296,9 @@
 .ms-quest-tracker__title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 .ms-quest-tracker__progress { display: flex; gap: 4px; align-items: center; max-width: 52%; font-size: 11px; white-space: nowrap; }
 .ms-quest-tracker__progress .ms-quest-cue { flex-shrink: 0; }
+.ms-quest-tracker__progress .has-target-art { width: 22px; height: 22px; border: 1px solid currentColor; }
+.ms-quest-tracker__progress .has-target-art > .ms-quest-portrait,
+.ms-quest-tracker__progress .has-target-art > .ms-quest-tracker__item-icon { width: 18px; height: 18px; margin: 0; }
 .ms-quest-tracker__target { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ms-quest-tracker__counter { flex-shrink: 0; font-variant-numeric: tabular-nums; }
 .ms-quest-tracker:not(.is-collapsed) .ms-quest-tracker__target { display: none; }

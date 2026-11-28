@@ -533,17 +533,22 @@ function makeQuestGuideRow(
   return line;
 }
 
-function makeObjectiveGuideRow(
-  document: Document, view: UiSnapshot, questId: string, objective: TrackedObjective, count = objectiveCount(objective),
-): HTMLElement {
-  const kind = questObjectiveCue(objective);
-  const iconKey = kind === 'item' ? view.catalog.rules.items[objective.targetId]?.iconKey : undefined;
+function makeObjectiveTargetIcon(document: Document, view: UiSnapshot, objective: TrackedObjective): HTMLElement | undefined {
+  const iconKey = questObjectiveCue(objective) === 'item' ? view.catalog.rules.items[objective.targetId]?.iconKey : undefined;
   const actorKey = objective.type === 'kill' ? view.catalog.rules.monsters[objective.targetId]?.actorKey
     : objective.type === 'inspect' ? view.catalog.world.npcs[trialObjectiveTargetId(objective.targetId)]?.actorKey : undefined;
   const icon = iconKey && view.interfaceManifest
     ? makeInterfaceIcon(document, view, iconKey, '', 'ms-quest-tracker__item-icon')
     : questActorPortrait(document, view, actorKey);
   icon?.setAttribute('aria-hidden', 'true');
+  return icon;
+}
+
+function makeObjectiveGuideRow(
+  document: Document, view: UiSnapshot, questId: string, objective: TrackedObjective, count = objectiveCount(objective),
+): HTMLElement {
+  const kind = questObjectiveCue(objective);
+  const icon = makeObjectiveTargetIcon(document, view, objective);
   const monster = questObjectiveDropSource(view, questId, objective);
   const dropSource = monster ? makeElement(document, 'span', 'ms-quest-tracker__drop-source') : undefined;
   if (monster && dropSource) {
@@ -1218,11 +1223,15 @@ export function createUi(
       ? questCueStyle(firstObjective ? questObjectiveCue(firstObjective) : 'npc', npcState) : null;
     questSummaryCue.hidden = summaryCue === null;
     if (summaryCue) {
-      questSummaryCue.textContent = summaryCue.symbol;
+      const icon = firstObjective ? makeObjectiveTargetIcon(document, view, firstObjective)
+        : questActorPortrait(document, view, npcId ? view.catalog.world.npcs[npcId]?.actorKey : undefined);
+      questSummaryCue.classList.toggle('has-target-art', Boolean(icon));
+      questSummaryCue.replaceChildren(icon ?? summaryCue.symbol);
       questSummaryCue.style.color = '#' + summaryCue.color.toString(16);
     }
     questTitle.textContent = title;
-    questTarget.textContent = summary.label;
+    const targetLabel = npcState === 'available' ? giver : npcState === 'ready' ? recipient : summary.label;
+    questTarget.textContent = targetLabel;
     const counterText = collapsed && npcState === 'ready' ? '可交付' : summary.value;
     if (questCounter.textContent !== counterText) questCounter.textContent = counterText;
     questMeter.hidden = summary.fraction === undefined;
@@ -1231,7 +1240,7 @@ export function createUi(
     questTracker.classList.toggle('is-ready', quest?.status === 'ready');
     questArrow.textContent = collapsed ? '▸' : '▾';
     questToggle.setAttribute('aria-expanded', String(!collapsed));
-    questToggle.setAttribute('aria-label', (collapsed ? '展開' : '收起') + '任務追蹤：' + title + '，' + summary.label + ' ' + summary.value);
+    questToggle.setAttribute('aria-label', (collapsed ? '展開' : '收起') + '任務追蹤：' + title + '，' + targetLabel + ' ' + summary.value);
     questBody.hidden = collapsed;
     questReview.hidden = !quest;
     const explicitlyTracked = quest !== undefined && quest.questId === trackedQuestId;
