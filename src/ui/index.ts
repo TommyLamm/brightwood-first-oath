@@ -1427,6 +1427,8 @@ export function createUi(
 
       button.dataset.skillId = slotId;
       renderQuickIcon(slotId, iconHost, view, iconKey, skill?.name ?? slot.label, basic ? '普攻' : undefined);
+      const specializationSkill = Boolean(skill?.requiredSpecialization && rank > 0);
+      button.classList.toggle('is-specialization-skill', specializationSkill);
       if (!player || !skill) {
         button.disabled = true;
         cooldownTrack.hidden = true;
@@ -1450,7 +1452,7 @@ export function createUi(
             : actionLock > 0 ? '動作中 ' + remainingSeconds(actionLock)
               : basic ? 'MP 0' : '等級 ' + rank + '・MP ' + skill.mpCost));
       button.classList.toggle('is-unavailable', !canAct || (Boolean(reason) && effectLeftSec === 0));
-      button.classList.toggle('has-action-feedback', Boolean(castFeedback) || (canAct && !reason && effectLeftSec === 0 && (queued || actionLock > 0)));
+      button.classList.toggle('has-action-feedback', Boolean(castFeedback) || (canAct && !reason && effectLeftSec === 0 && queued));
       button.classList.toggle('is-action-queued', queued);
       button.classList.toggle('is-winding-up', windingUp);
       button.classList.toggle('is-cast-interrupted', interrupted);
@@ -1464,6 +1466,7 @@ export function createUi(
       button.classList.toggle('is-zone-active', smoke && effectLeftSec > 0);
       button.title = basic ? skill.name + '：MP 0'
         : skill.name + '｜' + skillDetails(skill, rank);
+      if (specializationSkill) button.title += '｜二轉技能';
       if (effectLeftSec > 0) button.title += '｜效果剩餘 ' + effectLeftSec + ' 秒';
       if (activeDefense) button.title += '｜目前防禦加成 +' + activeDefense;
       if (castFeedback) button.title += '｜' + castFeedback;
@@ -1474,7 +1477,8 @@ export function createUi(
       const reviewLabel = unlearned && canAct ? '開啟技能詳情' : '';
       if (reviewLabel) button.title += '｜' + reviewLabel;
       const queueState = queued && displayState !== '已排隊' ? '，已排隊' : '';
-      button.setAttribute('aria-label', skill.name + ' ' + displayState + queueState + (reviewLabel ? ' ' + reviewLabel : ''));
+      button.setAttribute('aria-label', skill.name + (specializationSkill ? '，二轉技能' : '')
+        + ' ' + displayState + queueState + (reviewLabel ? ' ' + reviewLabel : ''));
     }
 
     pauseButton.hidden = !playing;
