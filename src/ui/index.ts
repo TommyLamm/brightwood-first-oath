@@ -3996,8 +3996,9 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
     }
     // Equipment does not stack (each piece takes a bag slot), so only consumables get a quantity box.
     if (stackable) {
+      const controls = makeElement(document, 'div', 'ms-shop-card__quantity-controls');
       const quantityRow = makeElement(document, 'label', 'ms-quantity-row');
-      quantityRow.append(makeElement(document, 'span', '', '數量 1–99'));
+      quantityRow.append(makeElement(document, 'span', '', '數量'));
       const input = makeElement(document, 'input', 'ms-input ms-input--quantity');
       input.type = 'number';
       input.min = '1';
@@ -4008,20 +4009,20 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
       input.dataset.focus = 'shop-quantity-' + item.id;
       input.setAttribute('aria-label', item.name + ' 購買數量');
       quantityRow.append(input);
-      card.append(quantityRow);
       const quantityOnePreview = quantity === 1 ? preview
         : previewBuy({ player, rules: view.catalog.rules, itemId: item.id, quantity: 1, atMerchant });
-      const maxBuyButton = makeButton(document, '選擇最大可買量', 'select-max-buy', {
-        className: 'ms-button ms-button--secondary',
+      const maxBuyButton = makeButton(document, '最大可買量', 'select-max-buy', {
+        className: 'ms-button ms-button--secondary ms-button--small',
         disabled: quantityOnePreview.disabled,
         title: quantityOnePreview.reason ?? '依目前金幣與背包空間設定數量，最多99；不會立即購買。',
         data: { itemId: item.id },
       });
       maxBuyButton.setAttribute('aria-label', '選擇最大可買量：' + item.name);
       maxBuyButton.dataset.focus = 'shop-max-' + item.id;
-      card.append(maxBuyButton);
+      controls.append(quantityRow, maxBuyButton);
+      card.append(controls);
     }
-    card.append(makeElement(document, 'strong', 'ms-shop-card__total', '總價 ' + formatNumber(preview.total) + ' 金幣'));
+    if (stackable) card.append(makeElement(document, 'strong', 'ms-shop-card__total', '總價 ' + formatNumber(preview.total) + ' 金幣'));
     const buyButton = makeButton(document, '購買', 'buy', {
       className: 'ms-button ms-button--primary',
       disabled: preview.disabled,
@@ -4030,12 +4031,9 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
     });
     buyButton.setAttribute('aria-label', '購買：' + item.name + '，數量 ' + preview.quantity + '，總價 ' + formatNumber(preview.total) + ' 金幣');
     if (!preview.disabled) {
-      const buyPreviewNote = makeElement(
-        document,
-        'p',
-        'ms-panel-note',
-        '購買後預覽：金幣 ' + formatNumber(player.coins) + ' → ' + formatNumber(player.coins - preview.total),
-      );
+      const buyPreviewNote = makeElement(document, 'p', 'ms-panel-note ms-shop-card__balance');
+      buyPreviewNote.append('金幣預覽 ', makeElement(document, 'span', '', formatNumber(player.coins)), ' → ',
+        makeElement(document, 'strong', '', formatNumber(player.coins - preview.total)));
       buyPreviewNote.id = 'brightwood-first-oath-buy-preview-' + item.id;
       buyButton.setAttribute('aria-describedby', buyPreviewNote.id);
       card.append(buyPreviewNote);

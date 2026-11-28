@@ -617,6 +617,11 @@
 .ms-binding-note { margin: -2px 0 4px; padding: 4px 10px; border-left: 3px solid #8a6a3c; background: #f3e3c2; color: #5a4128; }
 .ms-shop-card__badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .ms-shop-card .ms-shop-card__icon { width: 44px; height: 44px; }
+.ms-shop-card__quantity-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.ms-shop-card__quantity-controls .ms-quantity-row { gap: 5px; }
+.ms-shop-card__quantity-controls .ms-input { width: 64px; }
+.ms-shop-card__balance { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.ms-shop-card__balance strong { padding: 1px 5px; border: 1px solid #bea16e; border-radius: 3px; color: #533918; background: #f7e7bf; }
 .ms-compare { display: grid; gap: 6px; margin: 0; padding: 8px; color: #5f4a30; font-size: .9em; background: #eddebb; border: 1px solid #bda371; border-radius: 5px; }
 .ms-compare__pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; }
 .ms-compare__piece { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; column-gap: 5px; min-width: 0; overflow-wrap: anywhere; }
