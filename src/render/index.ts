@@ -490,6 +490,7 @@ export function createWorldRenderer(
   let activeVisual: MapVisual | null = null;
   let activeEncounterKeys = new Set<string>();
   let previousEncounterKeys = new Set<string>();
+  let previousEnvironmentKeys: ReadonlySet<string> = new Set();
   let followedPlayerId: WorldSnapshot['player']['id'] | null = null;
   let disposed = false;
   let activeLoadCancel: (() => void) | null = null;
@@ -1868,9 +1869,11 @@ export function createWorldRenderer(
         updateBackgroundParallax(scene.cameras.main, 0);
         if (old) {
           destroyVisual(old);
-          for (const key of old.environmentTextureKeys) {
-            if (!candidate.environmentTextureKeys.has(key) && ownedTextureKeys.has(key)) removeTexture(key);
+          // Backtracking can reuse the last map's decoded textures without retaining its scene objects.
+          for (const key of previousEnvironmentKeys) {
+            if (!old.environmentTextureKeys.has(key) && !requestedKeys.has(key) && ownedTextureKeys.has(key)) removeTexture(key);
           }
+          previousEnvironmentKeys = old.environmentTextureKeys;
         }
         // Keep the last area's actors and loot warm for backtracking, then release textures no longer used.
         for (const key of previousEncounterKeys) {
@@ -1908,10 +1911,13 @@ export function createWorldRenderer(
       disposed = true;
       activeLoadCancel?.();
       if (activeVisual) {
+        destroyVisual(activeVisual);
         for (const key of activeVisual.environmentTextureKeys) {
           if (ownedTextureKeys.has(key)) removeTexture(key);
         }
-        destroyVisual(activeVisual);
+      }
+      for (const key of previousEnvironmentKeys) {
+        if (ownedTextureKeys.has(key)) removeTexture(key);
       }
       activeVisual = null;
       for (const sprite of actorSprites.values()) sprite.destroy();
