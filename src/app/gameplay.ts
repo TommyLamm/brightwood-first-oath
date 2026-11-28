@@ -5,6 +5,7 @@ import type {
   ContentCatalog,
   EntityId,
   GameCommand,
+  Hit,
   Id,
   InputFrame,
   MonsterState,
@@ -419,52 +420,52 @@ export function stepGameplay(
     gameplay.jumpAssist.combatUnlockMs = queuedJump;
   }
 
-  const combatActors = buildCombatActors(gameplay, catalog, input.nowMs);
-  for (const request of actorStep.attackRequests) {
-    const proposal = tryAttack(
+  let hits: Hit[] = [];
+  let combatSkillsById: Map<EntityId, Id> | undefined;
+  let settledCombat = gameplay.combat;
+  if (actorStep.attackRequests.length > 0 || gameplay.combat.attacks.length > 0 || gameplay.combat.projectiles?.length) {
+    const combatActors = buildCombatActors(gameplay, catalog, input.nowMs);
+    for (const request of actorStep.attackRequests) {
+      const proposal = tryAttack(gameplay.combat, request, combatActors, catalog.rules, input.nowMs, input.nextEntityId);
+      if (proposal.ok) gameplay.combat = proposal.value.state;
+    }
+    const attacks = gameplay.combat.attacks;
+    const combatStep = stepCombat(
       gameplay.combat,
-      request,
       combatActors,
       catalog.rules,
+      input.dtSeconds,
       input.nowMs,
-      input.nextEntityId,
+      input.random,
+      map,
     );
-    if (proposal.ok) gameplay.combat = proposal.value.state;
+    settledCombat = combatStep.state;
+    gameplay.combat = settledCombat;
+    hits = combatStep.hits;
+    if (hits.length > 0) combatSkillsById = new Map(attacks.map((attack) => [attack.id, attack.skillId]));
   }
 
-  const combatSkillsById = new Map(gameplay.combat.attacks.map((attack) => [attack.id, attack.skillId]));
-  const combatStep = stepCombat(
-    gameplay.combat,
-    combatActors,
-    catalog.rules,
-    input.dtSeconds,
-    input.nowMs,
-    input.random,
-    map,
-  );
-  gameplay.combat = combatStep.state;
-
-  if (input.dtSeconds > 0 && gameplay.saveData.player.hp > 0) {
-    for (const poison of gameplay.poisons ?? []) {
+  if (gameplay.poisons?.length && input.dtSeconds > 0 && gameplay.saveData.player.hp > 0) {
+    for (const poison of gameplay.poisons) {
       const target = gameplay.monsters.find((monster) => monster.id === poison.targetId);
       if (!target || target.hp <= 0) continue;
       while (poison.nextTickAtMs <= input.nowMs && poison.nextTickAtMs <= poison.expiresAtMs) {
-        if (target.mode !== 'phase-transition') combatStep.hits.push({ attackId: 'poison', sourceId: gameplay.playerEntityId, targetId: target.id,
+        if (target.mode !== 'phase-transition') hits.push({ attackId: 'poison', sourceId: gameplay.playerEntityId, targetId: target.id,
           damage: poison.damage, critical: false, knockback: { x: 0, y: 0 } });
         poison.nextTickAtMs += 1000;
       }
     }
-    gameplay.poisons = (gameplay.poisons ?? []).filter((poison) => poison.nextTickAtMs <= poison.expiresAtMs
+    gameplay.poisons = gameplay.poisons.filter((poison) => poison.nextTickAtMs <= poison.expiresAtMs
       && gameplay.monsters.some((monster) => monster.id === poison.targetId && monster.hp > 0));
   }
 
-  for (const hit of combatStep.hits) {
+  for (const hit of hits) {
     const targetId = hit.targetId.startsWith('training:') ? hit.targetId.slice('training:'.length) : null;
     if (targetId && (hit.projectile || effectiveJob(gameplay.saveData.player) === 'rogue')) {
       if (effectiveJob(gameplay.saveData.player) === 'rogue') {
-        const skillId = combatSkillsById.get(hit.attackId);
+        const skillId = combatSkillsById?.get(hit.attackId);
         let objective: string | null = targetId === ROGUE_TRIAL_IDS[0] && skillId === 'dagger-basic' ? targetId : null;
-        const attack = combatStep.state.attacks.find(({ id }) => id === hit.attackId);
+        const attack = settledCombat.attacks.find(({ id }) => id === hit.attackId);
         if (targetId === ROGUE_TRIAL_IDS[1] && skillId === 'rogue-double-stab'
           && attack?.meleeHitIds?.[0]?.includes(hit.targetId) && attack.meleeHitIds[1]?.includes(hit.targetId)) {
           objective = targetId;
@@ -536,7 +537,7 @@ export function stepGameplay(
         && roguePassiveRank(gameplay.saveData.player, catalog.rules, 'rogue-combo-rhythm') > 0) {
         gameplay.rogueRhythm = gainRhythm(gameplay.rogueRhythm, input.nowMs);
       }
-      const resolvedSkill = hit.skillId ?? combatSkillsById.get(hit.attackId);
+      const resolvedSkill = hit.skillId ?? combatSkillsById?.get(hit.attackId);
       if (resolvedSkill === 'shadowblade-venom') {
         const damage = Math.max(1, Math.floor(deriveStats(gameplay.saveData.player, catalog.rules).attack * .12 + (gameplay.saveData.player.luk ?? 0) * .05));
         gameplay.poisons = [...(gameplay.poisons ?? []).filter((poison) => poison.targetId !== hit.targetId),
