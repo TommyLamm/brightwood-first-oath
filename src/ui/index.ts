@@ -3511,6 +3511,29 @@ function makeBagCapacity(document: Document, used: number): HTMLElement {
   return capacity;
 }
 
+function makePotionRecoveryPreview(
+  document: Document, stats: UiSnapshot['stats'], before: PlayerProgress, after: PlayerProgress,
+): HTMLElement {
+  const list = makeElement(document, 'ul', 'ms-potion-preview');
+  list.setAttribute('aria-label', '使用後預覽');
+  for (const resource of ['hp', 'mp'] as const) {
+    if (before[resource] === after[resource]) continue;
+    const maximum = resource === 'hp' ? stats?.maxHp : stats?.maxMp;
+    const amount = resource.toUpperCase() + ' ' + formatNumber(before[resource]) + ' → ' + formatNumber(after[resource]);
+    const row = makeElement(document, 'li', 'ms-potion-preview__row is-' + resource);
+    row.append(makeElement(document, 'span', '', amount + (maximum ? ' / ' + formatNumber(maximum) : '')));
+    if (maximum) {
+      const bar = makeElement(document, 'span', 'ms-potion-preview__bar');
+      bar.setAttribute('aria-hidden', 'true');
+      bar.style.setProperty('--before', Math.min(100, before[resource] / maximum * 100) + '%');
+      bar.style.setProperty('--after', Math.min(100, after[resource] / maximum * 100) + '%');
+      row.append(bar);
+    }
+    list.append(row);
+  }
+  return list;
+}
+
 function buildInventoryPanel(document: Document, view: UiSnapshot, state: PanelBuildState, parent: HTMLElement): void {
   const player = view.saveData?.player;
   if (!player) {
@@ -3643,19 +3666,15 @@ function buildInventoryPanel(document: Document, view: UiSnapshot, state: PanelB
         nowMs: view.nowMs,
         potionReadyAtMs: view.potionReadyAtMs,
       });
-      const useRecoverySummary = usePreview.ok
-        ? 'HP ' + formatNumber(player.hp) + ' → ' + formatNumber(usePreview.value.player.hp)
-          + '；MP ' + formatNumber(player.mp) + ' → ' + formatNumber(usePreview.value.player.mp)
-        : '';
       const useButton = makeButton(document, '使用一個', 'use-item', {
         className: 'ms-button ms-button--primary',
         disabled: !usePreview.ok,
-        title: usePreview.ok ? '使用一個：' + item.name + '；' + useRecoverySummary : usePreview.message,
+        title: usePreview.ok ? '使用一個：' + item.name : usePreview.message,
         data: { itemId: stack.itemId, inventoryUse: 'true' },
       });
       useButton.setAttribute('aria-label', '使用一個：' + item.name);
       if (usePreview.ok) {
-        const usePreviewNote = makeElement(document, 'p', 'ms-panel-note', '使用後預覽：' + useRecoverySummary);
+        const usePreviewNote = makePotionRecoveryPreview(document, view.stats, player, usePreview.value.player);
         usePreviewNote.id = 'brightwood-first-oath-use-preview-' + bagIndex;
         useButton.setAttribute('aria-describedby', usePreviewNote.id);
         detail.append(usePreviewNote);

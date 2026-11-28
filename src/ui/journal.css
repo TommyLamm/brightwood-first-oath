@@ -435,6 +435,14 @@
 .ms-warning, .ms-disabled-reason { color: #974c30; }
 .ms-empty-state { border-color: #b79668; border-radius: 3px; }
 :is(.ms-item-detail, .ms-equipment-slot, .ms-stat-card, .ms-skill-card, .ms-quest-card, .ms-shop-card, .ms-dialogue-quest, .ms-volume-control) { border-color: #bfa27a; border-radius: 3px; color: #54432c; background: #ead7b5; box-shadow: inset 0 0 0 1px #f9edcf; }
+.ms-potion-preview { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ms-potion-preview__row { display: grid; gap: 3px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.ms-potion-preview__row.is-hp { --resource: #a53c36; --restored: #e07363; }
+.ms-potion-preview__row.is-mp { --resource: #235d83; --restored: #6cb6d4; }
+.ms-potion-preview__bar {
+  display: block; height: 8px; border: 1px solid #9d835c; border-radius: 3px;
+  background: linear-gradient(to right, var(--resource) var(--before), var(--restored) var(--before) var(--after), #f7edda var(--after));
+}
 :is(.ms-map-row, .ms-portal-row, .ms-sell-row, .ms-binding-row) { border-color: #bda278; border-radius: 3px; color: #54432c; background: #ead8b9; }
 .ms-map-row.is-current { border-color: #6c7950; background: #d9d4ae; }
 .ms-objectives, .ms-help-list, .ms-binding-row > span:first-child, .ms-portal-row span:last-child { color: #6a563c; }
