@@ -841,7 +841,7 @@ export function createUi(
   let shopFilter: ShopFilter = 'all';
   let selectedMapId: string | null = null;
   let selectedMapFocus: LocalMapFocus | null = null;
-  let questMapReturn: PanelFocusSnapshot | null = null;
+  let mapLinkReturn: PanelFocusSnapshot | null = null;
   let selectedQuestId: string | null = null;
   let pendingQuestReview = false;
   let pendingMapReview = false;
@@ -875,7 +875,7 @@ export function createUi(
     selectedBagIndex = null;
     pendingQuestReview = false;
     pendingMapReview = false;
-    questMapReturn = null;
+    mapLinkReturn = null;
     pendingSkillReview = null;
     pendingSpecializationReview = false;
     pendingBagReview = false;
@@ -2073,7 +2073,7 @@ export function createUi(
       selectedMapFocus = null;
       pendingMapReview = false;
     }
-    if (questMapReturn && !view.panels.includes(questMapReturn.panel)) questMapReturn = null;
+    if (mapLinkReturn && !view.panels.includes(mapLinkReturn.panel)) mapLinkReturn = null;
     if (!panel) {
       if (lastPanelInputs.length > 0) {
         lastPanelInputs = [];
@@ -2206,9 +2206,9 @@ export function createUi(
     }
     const renderedBody = panelHost.querySelector<HTMLElement>('.ms-panel__body');
     if (renderedBody && samePanel) renderedBody.scrollTop = scrollTop;
-    if (questMapReturn?.panel === panel) {
-      const { focusKey, scrollTop } = questMapReturn;
-      questMapReturn = null;
+    if (mapLinkReturn?.panel === panel) {
+      const { focusKey, scrollTop } = mapLinkReturn;
+      mapLinkReturn = null;
       const shortcut = Array.from(panelHost.querySelectorAll<HTMLElement>('[data-focus]'))
         .find((element) => element.dataset.focus === focusKey);
       shortcut?.focus({ preventScroll: true });
@@ -2315,7 +2315,7 @@ export function createUi(
         if (!view.questViews.some(({ questId }) => questId === button.dataset.questId)) return;
         selectedQuestId = button.dataset.questId!;
         pendingQuestReview = true;
-        if (view.panels.at(-1) === 'map') questMapReturn = capturePanelFocus(view, button);
+        if (view.panels.at(-1) === 'map') mapLinkReturn = capturePanelFocus(view, button);
         if (view.panels.at(-1) === 'quests') renderPanel(view, true);
         else dispatchDraft({ type: 'setPanel', payload: { panel: 'quests' } });
         return;
@@ -2349,11 +2349,11 @@ export function createUi(
         selectedMapId = mapId;
         selectedMapFocus = focus;
         pendingMapReview = true;
-        if (latestView.panels.at(-1) === 'quests') questMapReturn = capturePanelFocus(latestView, button);
         if (latestView.panels.at(-1) === 'map') {
           renderPanel(latestView, true);
           return;
         }
+        mapLinkReturn = capturePanelFocus(latestView, button);
         dispatchDraft({ type: 'setPanel', payload: { panel: 'map' } });
         return;
       }
