@@ -11,6 +11,7 @@ import { localMapPoint, type LocalMapFocus } from './local-map-model.js';
 import { portalRequirements } from './world-map-model.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const playerMarkers = new WeakMap<HTMLDetailsElement, { element: HTMLElement; map?: MapDef; x?: number; y?: number }>();
 const itemMarkers = new WeakMap<HTMLElement, {
   targetIds: ReadonlySet<string>; layer: HTMLElement; label: HTMLElement; signature: string;
   drops?: readonly DropState[]; nextExpiry: number;
@@ -129,7 +130,9 @@ export function buildLocalMap(
     }
   });
   const player = text(document, 'span', 'ms-local-map__player', '◆');
+  player.hidden = true;
   player.title = '你在這裡'; player.dataset.localPlayer = ''; chart.append(player);
+  playerMarkers.set(details, { element: player });
   const key = text(document, 'p', 'ms-local-map__key',
     (view.saveData?.location.mapId === map.id ? '◆ 你在這裡　' : '') + 'N 居民　P 出口'
       + (counts.trial > 0 ? '　T 試煉靶' : '')
@@ -150,23 +153,30 @@ export function buildLocalMap(
 }
 
 /** Update live markers in place so gameplay does not reset atlas focus or scroll. */
-export function updateLocalMapMarkers(root: HTMLElement, view: UiSnapshot): void {
-  const marker = root.querySelector<HTMLElement>('[data-local-player]');
-  const guide = marker?.closest<HTMLDetailsElement>('[data-local-map-id]');
-  if (!marker || !guide?.open) return;
+export function updateLocalMapMarkers(guide: HTMLDetailsElement, view: UiSnapshot): void {
+  if (!guide.open) return;
+  const player = playerMarkers.get(guide);
+  if (!player) return;
   const mapId = view.saveData?.location.mapId;
-  const map = mapId ? view.catalog.world.maps[mapId] : undefined;
-  const point = map && mapId === guide.dataset.localMapId && view.playerPosition ? localMapPoint(map, view.playerPosition) : null;
-  if (marker.hidden !== !point) marker.hidden = !point;
-  if (point) {
-    const left = Math.round(point.x * 100) / 100 + '%';
-    const top = Math.round(point.y * 100) / 100 + '%';
-    if (marker.style.left !== left) marker.style.left = left;
-    if (marker.style.top !== top) marker.style.top = top;
+  const map = mapId && mapId === guide.dataset.localMapId ? view.catalog.world.maps[mapId] : undefined;
+  const position = map ? view.playerPosition : null;
+  if (player.map !== map || player.x !== position?.x || player.y !== position?.y) {
+    player.map = map;
+    player.x = position?.x;
+    player.y = position?.y;
+    const point = map && position ? localMapPoint(map, position) : null;
+    const marker = player.element;
+    if (marker.hidden !== !point) marker.hidden = !point;
+    if (point) {
+      const left = Math.round(point.x * 100) / 100 + '%';
+      const top = Math.round(point.y * 100) / 100 + '%';
+      if (marker.style.left !== left) marker.style.left = left;
+      if (marker.style.top !== top) marker.style.top = top;
+    }
   }
 
   const items = itemMarkers.get(guide);
-  if (!items || !map || mapId !== guide.dataset.localMapId) return;
+  if (!items || !map) return;
   const floorDrops = view.localMapDrops;
   if (floorDrops === items.drops && view.nowMs < items.nextExpiry) return;
   items.drops = floorDrops;
@@ -182,9 +192,9 @@ export function updateLocalMapMarkers(root: HTMLElement, view: UiSnapshot): void
     const item = view.catalog.rules.items[itemId];
     const name = item?.name ?? itemId;
     names.set(name, (names.get(name) ?? 0) + quantity);
-    const drop = text(marker.ownerDocument, 'span', 'ms-local-map__item', symbol);
+    const drop = text(guide.ownerDocument, 'span', 'ms-local-map__item', symbol);
     if (item) {
-      const icon = visualIcon(marker.ownerDocument, view, item.iconKey, '');
+      const icon = visualIcon(guide.ownerDocument, view, item.iconKey, '');
       if (icon instanceof HTMLImageElement) drop.append(icon);
     }
     drop.style.color = '#' + color.toString(16);

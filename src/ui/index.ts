@@ -842,6 +842,7 @@ export function createUi(
   let selectedMapId: string | null = null;
   let selectedMapFocus: LocalMapFocus | null = null;
   let mapLinkReturn: PanelFocusSnapshot | null = null;
+  let atlasTerrain: HTMLDetailsElement | null = null;
   let selectedQuestId: string | null = null;
   let pendingQuestReview = false;
   let pendingMapReview = false;
@@ -2079,6 +2080,7 @@ export function createUi(
     }
     if (mapLinkReturn && !view.panels.includes(mapLinkReturn.panel)) mapLinkReturn = null;
     if (!panel) {
+      atlasTerrain = null;
       if (lastPanelInputs.length > 0) {
         lastPanelInputs = [];
         lastPanelSources = null;
@@ -2188,6 +2190,7 @@ export function createUi(
       }
       card.append(heading, body);
       panelHost.replaceChildren(card);
+      atlasTerrain = panel === 'map' ? card.querySelector<HTMLDetailsElement>('details.ms-local-map') : null;
     };
     if (skipBagFocusPreservation) {
       buildPanel();
@@ -2220,9 +2223,8 @@ export function createUi(
     }
     if (panel === 'map' && pendingMapReview) {
       pendingMapReview = false;
-      const terrain = panelHost.querySelector<HTMLDetailsElement>('details.ms-local-map');
-      if (terrain) terrain.open = true;
-      const target = terrain?.querySelector('summary')
+      if (atlasTerrain) atlasTerrain.open = true;
+      const target = atlasTerrain?.querySelector('summary')
         ?? panelHost.querySelector<HTMLButtonElement>('.ms-atlas-landmark[aria-pressed="true"]');
       target?.focus({ preventScroll: true });
       target?.scrollIntoView({ block: 'nearest' });
@@ -2325,7 +2327,7 @@ export function createUi(
         return;
       }
       case 'show-atlas-terrain': {
-        const terrain = panelHost.querySelector<HTMLDetailsElement>('details.ms-local-map');
+        const terrain = atlasTerrain;
         if (!terrain) return;
         terrain.open = true;
         const summary = terrain.querySelector('summary');
@@ -2909,7 +2911,7 @@ export function createUi(
     renderPanel(view);
     const warningHidden = !view.panelDanger;
     if (panelWarning.hidden !== warningHidden) panelWarning.hidden = warningHidden;
-    if (view.panels.at(-1) === 'map') updateLocalMapMarkers(panelHost, view);
+    if (atlasTerrain) updateLocalMapMarkers(atlasTerrain, view);
     if (view.panels.at(-1) === 'stats' && view.activeGuard) {
       const seconds = panelHost.querySelector<HTMLElement>('[data-guard-seconds]');
       const value = String(view.activeGuard.remainingSeconds);
