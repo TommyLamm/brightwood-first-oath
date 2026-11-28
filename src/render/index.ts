@@ -1218,7 +1218,7 @@ export function createWorldRenderer(
     const lowHealth = isLowHealth(snapshot.player.hp, snapshot.player.maxHp);
     const healerNeeded = activeVisual.map.safe && (lowHealth || snapshot.player.lowMageMana === true);
     let visibleQuestDrop = false;
-    const guideTarget = (kind: QuestTargetKind, id: string, label: string, point: Vec2, marker = point): boolean => {
+    const guideTarget = (kind: QuestTargetKind, id: string, label: string, imageKey: string, point: Vec2, marker = point): boolean => {
       const targetKey = kind + ':' + id;
       const edge = questEdgeCue(point, viewport);
       if (!edge) {
@@ -1229,7 +1229,7 @@ export function createWorldRenderer(
       }
       const distance = vectorDistanceSquared(point, snapshot.player.movement.position);
       const nearest = nearestQuestTargets.get(targetKey);
-      if (!nearest || distance < nearest.distance) nearestQuestTargets.set(targetKey, { kind, targetKey, label, cue: edge, distance });
+      if (!nearest || distance < nearest.distance) nearestQuestTargets.set(targetKey, { kind, targetKey, label, imageKey, cue: edge, distance });
       return false;
     };
     const contextKey = snapshot.contextTargetKey;
@@ -1247,14 +1247,16 @@ export function createWorldRenderer(
       const isMentor = placement.npcId === snapshot.specializationMentorId;
       const healerGuide = npc.role === 'healer' && healerNeeded;
       const serviceLabel = healerGuide && !lowHealth ? npc.name + ' · 補充 MP' : npc.name;
+      let questMarkerVisible = false;
       if (questTarget) {
         if (npc.actorKey === INSPECTION_ACTOR_KEY) {
           const point = { x: placement.x, y: placement.y - image.displayHeight * .34 };
           const offset = image.displayWidth / 2 + 10;
           const beside = point.x + offset > viewport.x + viewport.width - 16 ? point.x - offset : point.x + offset;
-          guideTarget('inspect', placement.npcId, npc.name, point, { x: beside, y: point.y });
+          questMarkerVisible = guideTarget('inspect', placement.npcId, npc.name, npcVisual.imageKey, point, { x: beside, y: point.y });
         } else {
-          guideTarget(combatTrialActions.has(placement.npcId) ? 'monster' : 'npc', placement.npcId, npc.name, markerGeometry);
+          questMarkerVisible = guideTarget(combatTrialActions.has(placement.npcId) ? 'monster' : 'npc', placement.npcId,
+            npc.name, npcVisual.imageKey, markerGeometry);
         }
       }
       if ((isMentor || healerGuide) && !questTarget) {
@@ -1279,7 +1281,7 @@ export function createWorldRenderer(
       const color = questState === 'ready' ? '#c7f8c5' : '#fff4d4';
       if (npcVisual.nameText.text !== label) npcVisual.nameText.setText(label);
       if (npcVisual.nameText.style.color !== color) npcVisual.nameText.setColor(color);
-      showWorldObject(npcVisual.nameText);
+      if (!questTarget || questMarkerVisible) showWorldObject(npcVisual.nameText);
       const showMarker = !questTarget && questState !== undefined;
       if (showMarker) drawQuestCue(guidanceGraphics, 'npc', markerGeometry.x, markerGeometry.y, undefined, questState);
       const offset = questTarget || showMarker ? 24 : 0;
@@ -1303,7 +1305,7 @@ export function createWorldRenderer(
       if (!isInViewport(position)) {
         actorAnimationStart(key, animationKey, snapshot.nowMs, startedAtMs);
         if (!dead && targets.monsters.has(monster.monsterId)) {
-          guideTarget('monster', monster.monsterId, definition.name, { x: position.x, y: position.y - monster.height - 28 });
+          guideTarget('monster', monster.monsterId, definition.name, definition.actorKey, { x: position.x, y: position.y - monster.height - 28 });
         }
         continue;
       }
@@ -1347,7 +1349,8 @@ export function createWorldRenderer(
         if (targets.monsters.has(monster.monsterId)) {
           const y = bar.y + bar.height / 2;
           const beside = bar.x - 15 < viewport.x + 12 ? bar.x + bar.width + 15 : bar.x - 15;
-          questMarkerVisible = guideTarget('monster', monster.monsterId, definition.name, { x: bar.x + bar.width / 2, y }, { x: beside, y });
+          questMarkerVisible = guideTarget('monster', monster.monsterId, definition.name, definition.actorKey,
+            { x: bar.x + bar.width / 2, y }, { x: beside, y });
         }
         if (activeVisual.map.boss && isNamedBoss) {
           const label = `${definition.name}  Lv.${definition.level}`;
@@ -1399,7 +1402,7 @@ export function createWorldRenderer(
       const image = item && assets.images.get(item.iconKey);
       const inViewport = isInViewport(drop.position);
       if (item && image && targets.items.has(item.id)) {
-        guideTarget('item', item.id, item.name, { x: drop.position.x, y: drop.position.y - image.displayHeight - 12 });
+        guideTarget('item', item.id, item.name, image.key, { x: drop.position.x, y: drop.position.y - image.displayHeight - 12 });
         if (inViewport && drop.id !== pickupFocus) {
           drawContextFocus(guidanceGraphics, drop.position, 30, questCueAppearance.item.color);
         }
@@ -1445,10 +1448,10 @@ export function createWorldRenderer(
       }
       showWorldObject(text);
     };
-    const showEdgeTarget = ({ label, kind, cue, targetKey }: QuestEdgeTarget, text = questEdgeLabel): void => {
-      const item = kind === 'item' ? catalog.rules.items[targetKey.slice('item:'.length)] : undefined;
-      const image = item ? assets.images.get(item.iconKey) : undefined;
-      drawQuestCue(guidanceGraphics, kind, cue.x, cue.y, cue.direction, npcStatus, Boolean(image));
+    const showEdgeTarget = ({ label, kind, cue, imageKey }: QuestEdgeTarget, text = questEdgeLabel): void => {
+      const image = imageKey ? assets.images.get(imageKey) : undefined;
+      const portraitSize = kind === 'item' ? 13 : 19;
+      drawQuestCue(guidanceGraphics, kind, cue.x, cue.y, cue.direction, npcStatus, image && Math.ceil(portraitSize / 2) + 1);
       if (image) {
         let icon = questEdgeIcons.get(text);
         if (!icon) {
@@ -1456,10 +1459,12 @@ export function createWorldRenderer(
           questEdgeIcons.set(text, icon);
         }
         setImageFrame(icon, image, 0);
-        icon.setOrigin(.5, .5).setDisplaySize(13, 13).setPosition(cue.x, cue.y);
+        const scale = portraitSize / Math.max(image.displayWidth, image.displayHeight);
+        icon.setOrigin(.5, .5).setDisplaySize(image.displayWidth * scale, image.displayHeight * scale).setPosition(cue.x, cue.y);
         showWorldObject(icon);
       }
-      showEdgeLabel(label, cue, text);
+      const status = kind !== 'npc' ? '' : npcStatus === 'ready' ? ' · 可交付' : npcStatus === 'available' ? ' · 可接取' : '';
+      showEdgeLabel(label + status, cue, text);
     };
     let questEdgeDirection: QuestEdgeTarget['cue']['direction'] | undefined;
     let hasSecondQuestEdge = false;

@@ -34,6 +34,7 @@ export type QuestEdgeTarget = {
   kind: QuestTargetKind;
   targetKey: string;
   label: string;
+  imageKey?: string;
   cue: Vec2 & { direction: CueDirection };
   distance: number;
 };
@@ -130,9 +131,9 @@ export function drawQuestCue(
   y: number,
   direction?: CueDirection,
   npcState?: QuestNpcCueState,
-  itemPortrait = false,
+  portraitRadius = 0,
 ): void {
-  graphics.fillStyle(0x20242a, 0.94).fillCircle(x, y, 10);
+  graphics.fillStyle(0x20242a, 0.94).fillCircle(x, y, Math.max(10, portraitRadius + 1));
   const { color } = questCueStyle(kind, npcState);
   if (kind === 'portal') {
     const { x: dx, y: dy } = directions[direction ?? 'down'];
@@ -141,6 +142,10 @@ export function drawQuestCue(
     return;
   }
   if (direction) drawEdgeChevron(graphics, x, y, direction, color);
+  if (portraitRadius) {
+    graphics.lineStyle(1.5, color, 1).strokeCircle(x, y, portraitRadius);
+    return;
+  }
   if (kind === 'npc') {
     if (npcState === 'ready') {
       graphics.lineStyle(2, color, 1).beginPath().moveTo(x - 5, y).lineTo(x - 1, y + 4)
@@ -168,10 +173,6 @@ export function drawQuestCue(
       .lineTo(x + 2.5, y - 2.5).lineTo(x + 7, y).lineTo(x + 2.5, y + 2.5)
       .lineTo(x, y + 7).lineTo(x - 2.5, y + 2.5).lineTo(x - 7, y)
       .lineTo(x - 2.5, y - 2.5).closePath().fillPath();
-    return;
-  }
-  if (itemPortrait) {
-    graphics.lineStyle(1.5, color, 1).strokeCircle(x, y, 8);
     return;
   }
   graphics.lineStyle(2, color, 1).strokeRoundedRect(x - 5, y - 4, 10, 9, 2)
