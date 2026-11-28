@@ -1344,9 +1344,12 @@ export function createUi(
       const rank = player && slot.kind !== 'item' ? (basic || trial ? 1 : playerSkillRank(player, slotId)) : 0;
       const skill = slot.kind === 'item' ? undefined : view.catalog.rules.skills[slotId];
       const iconKey = slot.kind !== 'item' ? combatSlotIconKey(player, view.catalog.rules, slotId) : null;
-      const buffUntilMs = skill?.id === 'guardian-rally' ? view.rallyUntilMs : view.guardUntilMs;
-      const buffLeftSec = skill?.kind === 'buff' && rank > 0 ? Math.ceil(Math.max(0, (buffUntilMs ?? 0) - view.nowMs) / 1000) : 0;
-      const activeDefense = buffLeftSec > 0 ? view.activeGuard?.defenseBonus : undefined;
+      const smoke = skill?.id === 'rogue-smoke';
+      const effectUntilMs = smoke ? view.smokeUntilMs
+        : skill?.id === 'guardian-rally' ? view.rallyUntilMs
+          : skill?.id === 'iron-guard' ? view.guardUntilMs : undefined;
+      const effectLeftSec = rank > 0 ? Math.ceil(Math.max(0, (effectUntilMs ?? 0) - view.nowMs) / 1000) : 0;
+      const activeDefense = effectLeftSec > 0 && !smoke ? view.activeGuard?.defenseBonus : undefined;
       const windingUp = canAct && view.combatUi?.windingUpSkillId === slotId;
       const interrupted = canAct && !windingUp && view.combatUi?.interruptedSkillId === slotId;
       const queued = canAct && view.combatUi?.bufferedSkillId === slotId;
@@ -1357,7 +1360,7 @@ export function createUi(
       const actionLock = Math.max(0, (view.combatUi?.actionLockUntilMs ?? 0) - view.nowMs);
       const skillReady = canAct && slot.kind === 'skill' && rank > 0 && readyAt > 0 && cooldown === 0
         && view.nowMs - readyAt < SKILL_READY_CUE_MS && actionLock === 0
-        && buffLeftSec === 0 && !stanceBlock && !lacksMana && !windingUp && !interrupted;
+        && effectLeftSec === 0 && !stanceBlock && !lacksMana && !windingUp && !interrupted;
       const healthPotion = slotId === 'small-red';
       const showRecoveryCue = healthPotion ? lowHealth === true : showRecoveryCues && needsMana;
       const full = slot.kind === 'item' && Boolean(player && view.stats
@@ -1373,7 +1376,7 @@ export function createUi(
         view.catalog, view.interfaceManifest, quickbarBlock, bindings, slotId, rank, trial, lacksMana, basic && view.aimReady, iconKey,
         Math.ceil(cooldown / 100),
         Math.ceil(actionLock / 100),
-        buffLeftSec, activeDefense, queued, stanceBlock, windingUp, interrupted, skillReady,
+        effectLeftSec, activeDefense, queued, stanceBlock, windingUp, interrupted, skillReady,
       ];
       if (sameRenderInputs(inputs, entry.previousInputs)) continue;
       entry.previousInputs = inputs;
@@ -1442,12 +1445,12 @@ export function createUi(
       const reason = castBlock || (cooldownText ? '冷卻 ' + cooldownText : '');
       const castFeedback = windingUp ? '施放中' : interrupted ? '已中斷' : skillReady ? '就緒' : '';
       const displayState = quickbarBlock || castFeedback
-        || (buffLeftSec > 0 ? buffLeftSec + ' 秒'
+        || (effectLeftSec > 0 ? (smoke ? '持續 ' : '') + effectLeftSec + ' 秒'
           : reason || (queued ? '已排隊'
             : actionLock > 0 ? '動作中 ' + remainingSeconds(actionLock)
               : basic ? 'MP 0' : '等級 ' + rank + '・MP ' + skill.mpCost));
-      button.classList.toggle('is-unavailable', !canAct || (Boolean(reason) && buffLeftSec === 0));
-      button.classList.toggle('has-action-feedback', Boolean(castFeedback) || (canAct && !reason && buffLeftSec === 0 && (queued || actionLock > 0)));
+      button.classList.toggle('is-unavailable', !canAct || (Boolean(reason) && effectLeftSec === 0));
+      button.classList.toggle('has-action-feedback', Boolean(castFeedback) || (canAct && !reason && effectLeftSec === 0 && (queued || actionLock > 0)));
       button.classList.toggle('is-action-queued', queued);
       button.classList.toggle('is-winding-up', windingUp);
       button.classList.toggle('is-cast-interrupted', interrupted);
@@ -1455,17 +1458,18 @@ export function createUi(
       // A click may still buffer a basic attack during a short cooldown.
       button.disabled = !canAct || (!unlearned && Boolean(basic ? stanceReason : reason));
       const showAim = canAct && view.aimReady === true && basic && !stanceReason;
-      const compactState = canAct && !castBlock && !castFeedback && buffLeftSec === 0 && cooldownText ? cooldownText : displayState;
+      const compactState = canAct && !castBlock && !castFeedback && effectLeftSec === 0 && cooldownText ? cooldownText : displayState;
       state.textContent = compactQuickSlotState(castFeedback || (trial && canAct && !reason ? '試煉・MP 0' : showAim ? '瞄準就緒' : compactState));
-      button.classList.toggle('is-buff-active', showAim || buffLeftSec > 0);
+      button.classList.toggle('is-buff-active', showAim || effectLeftSec > 0);
+      button.classList.toggle('is-zone-active', smoke && effectLeftSec > 0);
       button.title = basic ? skill.name + '：MP 0'
         : skill.name + '｜' + skillDetails(skill, rank);
-      if (buffLeftSec > 0) button.title += '｜效果剩餘 ' + buffLeftSec + ' 秒';
+      if (effectLeftSec > 0) button.title += '｜效果剩餘 ' + effectLeftSec + ' 秒';
       if (activeDefense) button.title += '｜目前防禦加成 +' + activeDefense;
       if (castFeedback) button.title += '｜' + castFeedback;
       if (reason) button.title += '｜' + reason;
       if (queued) button.title += '｜已排隊';
-      else if (!reason && actionLock > 0 && canAct && buffLeftSec === 0) button.title += '｜動作中 ' + remainingSeconds(actionLock);
+      else if (!reason && actionLock > 0 && canAct && effectLeftSec === 0) button.title += '｜動作中 ' + remainingSeconds(actionLock);
       if (quickbarBlock) button.title += '｜' + quickbarBlock;
       const reviewLabel = unlearned && canAct ? '開啟技能詳情' : '';
       if (reviewLabel) button.title += '｜' + reviewLabel;

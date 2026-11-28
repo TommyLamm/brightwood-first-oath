@@ -283,6 +283,8 @@ export type UiSnapshot = {
   guardUntilMs?: number;
   /** Game time when 守護戰吼 wears off; 0 or past means inactive. */
   rallyUntilMs?: number;
+  /** Game time when the rogue's smoke zone expires. */
+  smokeUntilMs?: number;
   activeGuard?: { defenseBonus: number; remainingSeconds: number } | null;
 };
 

@@ -114,6 +114,8 @@
 }
 .maple-ui .ms-quick-slot--item .ms-quick-slot__state { right: 2px; bottom: 2px; font-size: clamp(11px, .9cqw, 14px); line-height: 16px; }
 .maple-ui .ms-quick-slot.is-buff-active { border-color: #b8dca0; box-shadow: inset 0 0 0 1px #b8dca0, 0 0 8px #6dbe6a88; }
+.maple-ui .ms-quick-slot.is-zone-active { border-color: #d2b9ed; box-shadow: inset 0 0 0 1px #d2b9ed, 0 0 8px #b87be488; }
+.maple-ui .ms-quick-slot.is-zone-active .ms-quick-slot__state { color: #38264a; background: #d2b9ed; }
 /* A small CSS padlock replaces repeated unlearned labels; title and aria-label retain the reason. */
 .maple-ui .ms-quick-slot.is-unlearned .ms-quick-slot__state { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .maple-ui .ms-quick-slot.is-unlearned .ms-quick-slot__icon { opacity: .62; }
