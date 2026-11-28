@@ -1256,13 +1256,14 @@ export function createUi(
       : null;
     const visible = hint !== null;
     shell.classList.toggle('has-interaction-hint', visible);
-    interactionHintRow.hidden = !visible;
+    if (interactionHintRow.hidden === visible) interactionHintRow.hidden = !visible;
     contextPickupKey = hint?.secondaryPickupKey ?? null;
-    pickupBagButton.hidden = !hint || view.pickupHint?.targetKey !== hint.targetKey || !view.pickupHint.bagFull;
+    const showBagShortcut = Boolean(hint && view.pickupHint?.targetKey === hint.targetKey && view.pickupHint.bagFull);
+    if (pickupBagButton.hidden === showBagShortcut) pickupBagButton.hidden = !showBagShortcut;
     const portal = view.interactionHint;
     const questId = hint && portal?.targetKey === hint.targetKey ? portal.blockedQuestId : undefined;
     const gateQuest = questId && view.questViews.find(({ questId: id }) => id === questId);
-    portalQuestReview.hidden = !gateQuest;
+    if (portalQuestReview.hidden !== !gateQuest) portalQuestReview.hidden = !gateQuest;
     if (gateQuest) {
       const state = gateQuest.status === 'available' || gateQuest.status === 'ready' ? gateQuest.status : undefined;
       const { symbol, color } = questCueStyle('npc', state);
@@ -1322,6 +1323,7 @@ export function createUi(
 
   const quickItemQuantities = new Map<string, number>();
   let previousQuickBag: PlayerProgress['bag'] | undefined;
+  let lastActionControls: readonly unknown[] = [];
   const updateQuickButtons = (view: UiSnapshot): void => {
     const player = view.saveData?.player;
     const bag = player?.bag;
@@ -1489,16 +1491,24 @@ export function createUi(
         + ' ' + displayState + queueState + (reviewLabel ? ' ' + reviewLabel : ''));
     }
 
+    const mapId = view.saveData?.location.mapId;
+    const townVisited = view.saveData?.visitedMaps.includes('town') === true;
+    const actionControls = [playing, focusBlocked, Boolean(player), mapId, townVisited, view.canReturnTown,
+      view.returnMapName, view.pendingBossLoot, Boolean(view.interaction), view.canTrade];
+    if (sameRenderInputs(actionControls, lastActionControls)) {
+      updateInteractionHint(view);
+      return;
+    }
+    lastActionControls = actionControls;
     pauseButton.hidden = !playing;
     pauseButton.disabled = !playing || focusBlocked;
-    const atTown = player !== undefined && view.saveData?.location.mapId === 'town';
-    returnTownButton.hidden = !player || atTown || !playing || !view.saveData?.visitedMaps.includes('town');
+    returnTownButton.hidden = !player || mapId === 'town' || !playing || !townVisited;
     returnTownButton.disabled = !view.canReturnTown || focusBlocked;
     const returnLabel = view.returnMapName ? '返回' + view.returnMapName : '返回城鎮';
     if (returnTownText.textContent !== returnLabel) returnTownText.textContent = returnLabel;
     returnTownButton.title = view.canReturnTown
       ? returnLabel + (view.pendingBossLoot ? ' · 場上還有戰利品' : '')
-      : view.saveData?.location.mapId === 'guardian-arena'
+      : mapId === 'guardian-arena'
         ? '首領戰尚未結束，暫時不能返回城鎮。'
         : '目前狀態不允許回城。';
     const pendingLoot = playing ? view.pendingBossLoot : undefined;
