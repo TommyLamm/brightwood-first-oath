@@ -253,6 +253,7 @@
 .ms-system-button > span:not(.ms-journal-icon) { display: none; }
 .ms-system-button .ms-journal-icon { width: 24px; height: 24px; font-size: 24px; line-height: 1; }
 .ms-key-guide { z-index: 42; }
+.maple-ui.has-open-panel .ms-key-guide { z-index: auto; }
 .ms-key-guide__card { top: 45px; width: min(330px, 85cqw); max-height: calc(100cqh - 110px); color: #4d3a28; }
 .ms-key-guide__header h4, .ms-key-guide__action { color: #4d3a28; }
 .ms-key-guide__section-title { color: #6d5738; }

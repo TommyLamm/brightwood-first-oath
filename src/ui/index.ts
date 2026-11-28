@@ -2064,7 +2064,11 @@ export function createUi(
       bindingMessage = '';
       bindingMessageAction = null;
     }
-    panelHost.hidden = panel === null;
+    const panelOpen = panel !== null;
+    if (panelHost.hidden === panelOpen) {
+      panelHost.hidden = !panelOpen;
+      shell.classList.toggle('has-open-panel', panelOpen);
+    }
     panelHost.classList.toggle('is-world-map', panel === 'map');
     panelHost.classList.toggle('is-illustrated-panel', panel === 'stats' || panel === 'quests');
     if (!view.panels.includes('quests')) selectedQuestId = null;
