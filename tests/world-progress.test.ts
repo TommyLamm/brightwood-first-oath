@@ -4,7 +4,7 @@ import type { SaveData } from '../src/contracts/types.js';
 import { rulesCatalog } from '../src/content/rules/index.js';
 import { worldCatalog } from '../src/content/world/index.js';
 import { startNewGame } from '../src/app/gameplay.js';
-import { getQuestViews } from '../src/domain/quests/index.js';
+import { getQuestView, getQuestViews } from '../src/domain/quests/index.js';
 import {
   deriveWorldProgress,
   frostRouteMarkerInspectCommand,
@@ -13,6 +13,7 @@ import {
   nextMainlineDialogueGuide,
   saveUpgradeConfirmCommand,
   saveUpgradePrompt,
+  sunwellVictoryGuide,
   worldQuestGroupId,
 } from '../src/ui/world-progress-model.js';
 
@@ -38,6 +39,27 @@ describe('four-region journal progress', () => {
     expect(guide).toContain('先返回木葉鎮，再沿東路前往赤岩山徑');
     expect(guide).toContain('礦道守望者');
     expect(guide).toContain(nextAction);
+  });
+
+  it.each([
+    ['swordsman', '日井誓刃'],
+    ['archer', '日井誓弓'],
+    ['mage', '日井誓杖'],
+    ['rogue', '日井誓刃'],
+  ] as const)('names the correct Sunwell reward for %s', (job, weapon) => {
+    const data = save();
+    data.player.job = job;
+    data.quests.q14 = { status: 'active', counters: { 'sunwell-sentinel': 1 } };
+    expect(sunwellVictoryGuide(getQuestView(data, 'q14', catalog), catalog.rules.items)).toContain(
+      '先返回日井盆地，再沿西路回琥珀砂岸找琉砂領取' + weapon + '與金幣',
+    );
+  });
+
+  it('recognizes a repeat Sunwell victory after the quest reward has been claimed', () => {
+    const data = save();
+    data.quests.q14 = { status: 'claimed', counters: { 'sunwell-sentinel': 1 } };
+    const quest = getQuestView(data, 'q14', catalog);
+    expect(sunwellVictoryGuide(quest, catalog.rules.items)).toBe('日井誓約已完成。祭壇仍可再次挑戰。');
   });
 
   it.each([

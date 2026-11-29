@@ -1,4 +1,4 @@
-import type { QuestView } from '../contracts/definitions.js';
+import type { ItemDef, QuestView } from '../contracts/definitions.js';
 import type { CommandDraft } from '../contracts/commands.js';
 import type { SaveData } from '../contracts/types.js';
 import type { SaveUpgradeRequired, UiSnapshot } from '../contracts/ports.js';
@@ -45,6 +45,19 @@ export function guardianVictoryGuide(status: QuestView['status'] | undefined, ha
   }
   if (status === 'available') return loot + '請' + route + '，向礦道守望者接取委託，再重返祭壇完成挑戰。';
   return loot + '請' + route + '，向礦道守望者確認前置任務。';
+}
+
+export function sunwellVictoryGuide(quest: QuestView | undefined, items: Readonly<Record<string, ItemDef>>): string {
+  const retry = '祭壇仍可再次挑戰。';
+  if (quest?.status === 'claimed') return '日井誓約已完成。' + retry;
+
+  const route = '請先返回日井盆地，再沿西路回琥珀砂岸找琉砂';
+  if (quest?.status === 'ready') {
+    const weapon = quest.reward.items.map(({ itemId }) => items[itemId]).find((item) => item?.kind === 'weapon');
+    return route + '領取' + (weapon?.name ?? '武器') + '與金幣。' + retry;
+  }
+  if (quest?.status === 'available') return route + '接取委託，再回祭壇挑戰。';
+  return route + '確認日井誓約的進度。' + retry;
 }
 
 export function nextMainlineDialogueGuide(
