@@ -131,3 +131,4 @@
 ## 首領預警與復活
 
 - 已發布的 beta.274 封裝版，使用由遊戲 `prepareProfile` 驗證的 170 HP 隔離樣本。古礦守衛的實際傷害令 HP 依序降至 105、56，接著倒下。按返回木葉鎮後 HP／MP 回滿至 680／96，任務、金幣與背包一致，仍追蹤守衛的安息。從木葉鎮經四張前置地圖正常走回祭壇，到場剩 511 HP，守衛為 6,000／6,000。這次截到命中，預警起手畫面待補。其餘三個首領待驗。[受擊](../../output/playwright/continuous-20261129/boss-recovery/guardian-warning-21.jpg) · [倒下](../../output/playwright/continuous-20261129/boss-recovery/guardian-defeat.jpg) · [重返祭壇](../../output/playwright/continuous-20261129/boss-recovery/guardian-reentry.jpg)
+- 司鐘者低掃的地面框、累進線及角色頭頂警示清楚可見。HP 170→104→53 後倒下，返回木葉鎮時 HP／MP 為 700／98，保留任務、金幣與背包。從城鎮正常搭航路過潮痕營站、盤根石道與回聲長廊，重返內殿時 HP 665，司鐘者為 8,000／8,000。第二階段預警與其餘兩位首領待查。[低掃預警](../../output/playwright/continuous-20261129/boss-recovery/keeper-warning-7.jpg) · [倒下](../../output/playwright/continuous-20261129/boss-recovery/keeper-defeat.jpg) · [重返內殿](../../output/playwright/continuous-20261129/boss-recovery/keeper-reentry.jpg)
