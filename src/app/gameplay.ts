@@ -26,7 +26,7 @@ import { resolveQuestClaim } from '../domain/quests/claim.js';
 import { questDropByQuest } from '../content/rules/index.js';
 import { isBossMonster } from '../content/rules/monsters.js';
 import type { AttackStanceBlock, DropState, VisualEvent, WorldSnapshot } from '../contracts/ports.js';
-import { canTradeWithMerchant, INTERACTION_RANGE_PX, isNearSpecializationMentor, isPortalLocked, nearestNpcPlacement, portalBlockMessage, resolveInteractionTarget } from './interaction-target.js';
+import { canTradeWithMerchant, interactionApproachMessage, INTERACTION_RANGE_PX, isNearSpecializationMentor, isPortalLocked, nearestNpcPlacement, portalBlockMessage, resolveInteractionTarget } from './interaction-target.js';
 import { findQuestExit } from './quest-route.js';
 import { deriveMovementHint } from './movement-hint.js';
 import { POTION_COOLDOWN_MS, resolveItemUse } from './item-use.js';
@@ -1133,7 +1133,7 @@ function interactNearest(gameplay: GameplayState, context: GameplayStepInput): {
     if (blockMessage) return withToast(gameplay, blockMessage);
     return requestTransition(gameplay, target.portal.targetMapId, target.portal.targetSpawnId, 'travel', catalog);
   }
-  return withToast(gameplay, '附近沒有可以互動的對象或出入口。');
+  return withToast(gameplay, interactionApproachMessage(map, gameplay.movement.position, catalog));
 }
 
 function npcDialogue(saveData: SaveData, npcId: string, catalog: ContentCatalog): string[] {

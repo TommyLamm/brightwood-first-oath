@@ -1494,8 +1494,9 @@ export function createUi(
 
     const mapId = view.saveData?.location.mapId;
     const townVisited = view.saveData?.visitedMaps.includes('town') === true;
+    const showDialogue = playing && view.canResumeDialogue === true;
     const actionControls = [playing, focusBlocked, Boolean(player), mapId, townVisited, view.canReturnTown,
-      view.returnMapName, view.pendingBossLoot, Boolean(view.interaction), view.canTrade];
+      view.returnMapName, view.pendingBossLoot, showDialogue, view.canTrade];
     if (sameRenderInputs(actionControls, lastActionControls)) {
       updateInteractionHint(view);
       return;
@@ -1526,8 +1527,8 @@ export function createUi(
     if (mapPanelButton) mapPanelButton.disabled = !player;
     const dialogueButton = panelButtons.get('dialogue');
     if (dialogueButton) {
-      dialogueButton.disabled = !view.interaction;
-      dialogueButton.hidden = !view.interaction;
+      dialogueButton.disabled = !showDialogue || focusBlocked;
+      dialogueButton.hidden = !showDialogue;
     }
     const shopButton = panelButtons.get('shop');
     if (shopButton) {

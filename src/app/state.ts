@@ -144,6 +144,8 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
     } else if (player.hp < stats.maxHp) passiveRecovery = 'hp';
   }
   const canShowInteractionHint = canShowContextHints(state);
+  const interactionTarget = gameplay && (canShowInteractionHint || gameplay.interaction)
+    ? resolveInteractionTarget(map, gameplay.movement.position) : null;
   let interactionHint: UiSnapshot['interactionHint'] = null;
   let pickupHint: UiSnapshot['pickupHint'] = null;
   if (gameplay && saveData && canShowInteractionHint) {
@@ -161,7 +163,7 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
         ...(bagFull ? { bagFull } : {}),
       };
     }
-    const target = resolveInteractionTarget(map, gameplay.movement.position);
+    const target = interactionTarget;
     if (target?.kind === 'npc') {
       const npc = catalog.world.npcs[target.placement.npcId];
       if (npc) {
@@ -292,6 +294,7 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
     ...(gameplay?.toast === STARTER_CONTROLS_TOAST ? { starterControls: true } : {}),
     panels: [...state.panels],
     interaction: gameplay?.interaction ?? null,
+    canResumeDialogue: interactionTarget?.kind === 'npc' && interactionTarget.placement.npcId === gameplay?.interaction?.npcId,
     canTrade: gameplay !== null && canTradeWithMerchant(map, gameplay.movement.position, gameplay.interaction?.npcId),
     nearSpecializationMentor: (state.panels.at(-1) === 'skills' || state.panels.at(-1) === 'dialogue') && gameplay !== null && player !== undefined
       && canChooseSpecialization(player)

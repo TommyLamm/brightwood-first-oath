@@ -43,6 +43,16 @@ function snapshotFor(
 }
 
 describe('base experience UI snapshot', () => {
+  it('only offers to resume the conversation while the same NPC is in range', () => {
+    const gameplay = newGameplay();
+    gameplay.interaction = { npcId: 'guide', dialogue: [] };
+    gameplay.movement.position = { x: 250, y: 600 };
+    expect(snapshotFor(gameplay)?.canResumeDialogue).toBe(true);
+    expect(snapshotFor(gameplay, { panels: ['dialogue'] })?.canResumeDialogue).toBe(true);
+    gameplay.movement.position = { x: 360, y: 600 };
+    expect(snapshotFor(gameplay)?.canResumeDialogue).toBe(false);
+  });
+
   it('only enables the advancement choices near the current profession’s mentor', () => {
     const gameplay = newGameplay('mage');
     gameplay.saveData.location = { mapId: 'town', spawnId: 'center' };

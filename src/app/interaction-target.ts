@@ -64,6 +64,25 @@ export function resolveInteractionTarget(
   return portal ? { kind: 'portal', portal } : null;
 }
 
+/** When interaction is out of range, name the closest target without activating it. */
+export function interactionApproachMessage(
+  map: MapDef | undefined, position: Readonly<Vec2>, catalog: ContentCatalog,
+): string {
+  const npc = nearestNpcPlacement(map, position, Infinity);
+  const portal = map && nearestWithin(map.portals, position, Infinity, ({ id }) => id);
+  const distance = (target: Readonly<Vec2>) => Math.hypot(target.x - position.x, target.y - position.y);
+  const useNpc = npc && (!portal || distance(npc) <= distance(portal));
+  const target = useNpc ? npc : portal;
+  if (!target) return '附近沒有可以互動的對象或出入口。';
+
+  const label = useNpc ? catalog.world.npcs[npc.npcId]?.name : portal && catalog.world.maps[portal.targetMapId]?.name;
+  const name = useNpc ? label ?? '附近的人' : label ? '通往' + label + '的出口' : '附近的出口';
+  const dx = target.x - position.x;
+  const dy = target.y - position.y;
+  const direction = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? '右側' : '左側') : (dy > 0 ? '下方' : '上方');
+  return name + '在你' + direction + '，請靠近再互動。';
+}
+
 export function unclaimedPortalQuest(save: SaveData, portal: Readonly<Portal>): string | null {
   const questId = portal.requiredQuestId;
   return questId && save.quests[questId]?.status !== 'claimed' ? questId : null;

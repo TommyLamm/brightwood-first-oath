@@ -169,7 +169,7 @@ describe('shared interaction target', () => {
     expect(makeWorldSnapshot(gameplay, catalog, 0).lockedPortalIds).toEqual(expected === null ? [] : [portal.id]);
   });
 
-  it('uses the current target for Space and keeps the existing no-target and nearest-NPC behavior', () => {
+  it('uses the current target for Space and gives directions when outside interaction range', () => {
     const keyboard = new KeyboardInputState();
     const keyContext = { focused: true, textInput: false, panels: [] as const };
     const keyDownSpace = (seq: number): GameCommand => {
@@ -197,7 +197,18 @@ describe('shared interaction target', () => {
     const camp = catalog.world.maps[noTargetGame.saveData.location.mapId]!;
     expect(resolveInteractionTarget(camp, noTargetGame.movement.position)).toBeNull();
     const noTargetResult = step(noTargetGame, catalog, [keyDownSpace(1)], 1);
-    expect(noTargetResult.gameplay?.toast).toBe('附近沒有可以互動的對象或出入口。');
+    expect(noTargetResult.gameplay?.toast).toBe('森芽在你右側，請靠近再互動。');
+    expect(noTargetResult.openPanel).toBeUndefined();
+
+    const pastGuide = startGameplay();
+    pastGuide.movement.position = { x: 360, y: 600 };
+    expect(step(pastGuide, catalog, [keyDownSpace(1)], 1).gameplay?.toast).toBe('森芽在你左側，請靠近再互動。');
+
+    const nearExit = startGameplay();
+    nearExit.movement.position = { x: 1200, y: 600 };
+    const exitResult = step(nearExit, catalog, [keyDownSpace(1)], 1);
+    expect(exitResult.gameplay?.toast).toBe('通往木葉鎮的出口在你右側，請靠近再互動。');
+    expect(exitResult.gameplay?.pendingTransition).toBeNull();
 
     const customMap = {
       ...catalog.world.maps.camp!,

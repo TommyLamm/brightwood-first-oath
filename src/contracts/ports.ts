@@ -270,6 +270,7 @@ export type UiSnapshot = {
   starterControls?: boolean;
   panels: PanelId[];
   interaction: { npcId: Id; dialogue: string[] } | null;
+  canResumeDialogue?: boolean;
   canTrade: boolean;
   nearSpecializationMentor?: boolean;
   canReturnTown: boolean;
