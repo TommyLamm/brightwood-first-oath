@@ -19,7 +19,7 @@
 - 正式候選以 1280×720 隔離無頭 Chrome，在版本子目錄及跨來源 sandbox iframe 驗收第一章與收集引導兩項流程，未出現頁面、console 或 HTTP 錯誤。未擴大至完整四區、音效、全螢幕與正式 Playroom 帳號。
 - 週額度一度用完，自動審核中止推送，Git 指令未執行。使用者兌換 Full reset 後，讀回兩個視窗皆 0%，重新排定 11/29 香港時間 18:47:52 與 19:17:52 的一次性續作。重新核對遠端後一起推送 `main` 與附註標籤，提交 `07deecd`。[GitHub Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46230389588) 已成功，[GitHub Release](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.269) 標為 prerelease，包含唯一 `game.zip`（157,031,576 bytes）。下一項為領獎後的主線交接。
 
-## 未發布批次・對話接續與操作
+## v1.0.0-beta.270・對話接續與操作
 
 - 主線領獎後，對話指出下一個任務、NPC 和出口。晨光營地指向木葉鎮，雪芽指出琥珀砂岸東側出口及未滿等級的通行條件，琉砂在下一張任務卡寫出通往潮痕營站的左側梯子和南方航路。
 - 16 個聚焦測試、型別、內容、本機建置通過。1280×720 隔離跨來源 iframe 實際領取 q01、q11、q14、q19 的獎勵，確認三處交接和終章回顧，沒有頁面、console 或 HTTP 錯誤。較低等級的東側通行提示由聚焦測試驗證。[霜雪領獎](../../output/playwright/continuous-20261129/quest-handoff/q11-handoff.jpg) · [沙海領獎](../../output/playwright/continuous-20261129/quest-handoff/q14-handoff.jpg)
@@ -31,3 +31,4 @@
 - 本批三項修正已驗，下一步進行 beta.270 發布驗收，之後處理戰鬥畫面文字遮擋。
 - `3a39400` 完成互動提示。`v1.0.0-beta.270` 候選以 Node v24.22.1 通過完整 `npm test`（108 份、785 案）、型別、內容與建置。檢查成品檔名與常見憑證字樣後，以 Playroom tools 1.2.0 完成 pack／validate。ZIP 157,032,574 bytes，SHA-256 `85b987d9c90c0e318411db3db8dc2cac9347c5f6edbf6b33cfd0901db27ab30b`。
 - 正式候選的跨來源 iframe 已複驗 q01、q11、q14、q19 對話和終章回顧，確認初次接取、領獎和接續接取的主要按鈕完整可見，以及營地和教官的互動方向與按鈕狀態。各改動流程以隔離存檔觸發，未重跑整段主線。[本機候選與瀏覽器證據](../../output/playwright/continuous-20261129/beta270-release/)
+- 一起推送 `main` 和附註版號標籤，發布提交為 `bed1858`。[GitHub Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46231755437) 成功，[GitHub Release](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.270) 標為 prerelease，包含唯一 `game.zip`（157,032,457 bytes）。下一項是戰鬥文字遮擋。
