@@ -89,7 +89,8 @@ describe('Frost Isles manual guide quests', () => {
 
     command({ type: 'acceptQuest', payload: { questId: 'q09' } });
     expect(gameplay.saveData.quests.q09?.status).toBe('active');
-    gameplay.saveData.player.bag = [...gameplay.saveData.player.bag, { itemId: 'frost-fang', quantity: 6 }];
+    expect(worldCatalog.quests.q09!.progressText).toContain('領獎時會扣除六枚霜牙');
+    gameplay.saveData.player.bag = [...gameplay.saveData.player.bag, { itemId: 'frost-fang', quantity: 7 }];
     expect(getQuestView(gameplay.saveData, 'q09', catalog).status).toBe('ready');
 
     gameplay.movement.position = { x: 1820, y: 600 };
@@ -105,7 +106,7 @@ describe('Frost Isles manual guide quests', () => {
     expect(gameplay.saveData.quests.q09?.status).toBe('claimed');
     expect(q09Claim.gameplay?.toast).toContain('已達等級上限，EXP不再累積');
     expect(q09Claim.gameplay?.toast).not.toMatch(/EXP\s+[\d,]+/);
-    expect(gameplay.saveData.player.bag.some(({ itemId }) => itemId === 'frost-fang')).toBe(false);
+    expect(gameplay.saveData.player.bag.find(({ itemId }) => itemId === 'frost-fang')?.quantity).toBe(1);
     expect(gameplay.saveData.player.coins).toBe(coinsBeforeQ09 + worldCatalog.quests.q09!.reward.coins);
     expect(gameplay.saveData.player.bag.some(({ itemId }) => itemId === 'large-red')).toBe(true);
     expect(gameplay.saveData.flags).toEqual(oldSave.flags);
@@ -127,6 +128,7 @@ describe('Frost Isles manual guide quests', () => {
     gameplay.movement.position = { x: 250, y: 600 };
     command({ type: 'acceptQuest', payload: { questId: 'q10' } });
     expect(gameplay.saveData.quests.q10?.status).toBe('active');
+    expect(worldCatalog.quests.q10!.progressText).toContain('領獎時會扣除四枚冰殼');
 
     for (let index = 0; index < 6; index += 1) {
       gameplay.saveData = {
@@ -134,15 +136,17 @@ describe('Frost Isles manual guide quests', () => {
         quests: recordQuestEvent(gameplay.saveData.quests, { type: 'killed', monsterId: 'frost-crab' }, worldCatalog),
       };
     }
-    gameplay.saveData.player.bag = [...gameplay.saveData.player.bag, { itemId: 'ice-shell', quantity: 4 }];
+    gameplay.saveData.player.bag = [...gameplay.saveData.player.bag, { itemId: 'ice-shell', quantity: 5 }];
     const q10View = getQuestView(gameplay.saveData, 'q10', catalog);
-    expect(q10View.objectives.map(({ current }) => current)).toEqual([6, 4]);
+    expect(q10View.objectives.map(({ current }) => current)).toEqual([6, 5]);
     expect(q10View.status).toBe('ready');
+    command({ type: 'interact', payload: {} });
+    expect(gameplay.interaction?.dialogue.join(' ')).toContain('領獎後，冰潮洞窟的通道才會開放');
 
     const coinsBeforeQ10 = gameplay.saveData.player.coins;
     command({ type: 'claimQuest', payload: { questId: 'q10' } });
     expect(gameplay.saveData.quests.q10?.status).toBe('claimed');
-    expect(gameplay.saveData.player.bag.some(({ itemId }) => itemId === 'ice-shell')).toBe(false);
+    expect(gameplay.saveData.player.bag.find(({ itemId }) => itemId === 'ice-shell')?.quantity).toBe(1);
     expect(gameplay.saveData.player.coins).toBe(coinsBeforeQ10 + worldCatalog.quests.q10!.reward.coins);
     expect(gameplay.saveData.flags).toEqual(oldSave.flags);
 

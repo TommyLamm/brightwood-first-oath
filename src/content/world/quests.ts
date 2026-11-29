@@ -105,7 +105,7 @@ export const quests: Record<Id, QuestDef> = {
     reward: { exp: 1500, coins: 750, items: [{ itemId: 'large-red', quantity: 6 }, { itemId: 'large-blue', quantity: 3 }] },
     summary: '交付六枚霜牙，替雪痕海岸打開通往霜松隘道的北方路線。',
     acceptText: '請從霜牙雪狼身上收集六枚霜牙。集齊後回雪痕海岸找雪芽交付，北方隘道才會開放。',
-    progressText: '背包裡還需要六枚霜牙；雪狼會在雪痕海岸一帶巡行。備齊後回雪痕海岸找雪芽報告，交付時霜牙會全部收走。',
+    progressText: '請從雪痕海岸的霜牙雪狼身上收集霜牙。備齊後回去找雪芽，領獎時會扣除六枚霜牙。',
     completeText: '六枚霜牙已備妥，請回雪痕海岸找雪芽交付並領取補給；交付後北路才會開通。接下航標委託後，可由隘道梯路登上高台調查，再回雪痕海岸報告。',
   },
   q10: {
@@ -118,8 +118,8 @@ export const quests: Record<Id, QuestDef> = {
     reward: { exp: 2200, coins: 1100, items: [{ itemId: 'large-red', quantity: 8 }, { itemId: 'large-blue', quantity: 5 }] },
     summary: '擊退六隻冰甲蟹並交付四枚冰殼，清出通往冰潮洞窟的道路。',
     acceptText: '請到霜松隘道擊退六隻冰甲蟹，並收集四枚冰殼作為清障證明。完成後回雪痕海岸找雪芽交付，洞窟通道便會打開。',
-    progressText: '隘道裡還有冰甲蟹擋路，目標是擊退六隻並持有四枚冰殼。備齊後回雪痕海岸找雪芽報告，交付時冰殼會全部收走。',
-    completeText: '六隻冰甲蟹已清退，四枚冰殼也完成交付，通往冰潮洞窟的道路已經開放。請回雪痕海岸找雪芽領取補給與金幣，再前往洞窟。',
+    progressText: '請在霜松隘道擊退六隻冰甲蟹並收集四枚冰殼。備齊後回雪痕海岸找雪芽，領獎時會扣除四枚冰殼。',
+    completeText: '六隻冰甲蟹已清退，四枚冰殼也已備齊。請回雪痕海岸找雪芽交付。領獎後，冰潮洞窟的通道才會開放，可從霜松隘道東側進入。',
   },
   q11: {
     id: 'q11', name: '冰潮的誓約', giverNpcId: 'frost-guide', turnInNpcId: 'frost-guide', prerequisiteIds: ['q10'], minLevel: 1,
