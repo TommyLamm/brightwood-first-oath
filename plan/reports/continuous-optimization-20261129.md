@@ -15,3 +15,5 @@
 - 第一章結算以任務名稱取代內部 ID，提示前往霜雪群島。人在雪痕海岸時，追蹤欄改為與雪芽交談。掃描遊戲畫面文案後未找到其他會顯示的字面任務 ID。
 - 第一章提示的回歸測試先失敗後通過。28 個聚焦測試、型別、內容檢查與本機 build 通過。以 1280×720 無頭 Chrome 在隔離的跨來源 iframe 領取第一章獎勵，核對結算和抵達雪痕海岸前後的追蹤文字。[第一章結算](../../output/playwright/continuous-20261129/chapter-copy/q08-chapter-copy.jpg) · [抵達雪痕海岸](../../output/playwright/continuous-20261129/chapter-copy/q09-arrival-copy.jpg)
 - 週用量已達 99%。已查 GitHub `main` 仍為 `07bb829`，beta.268 是帶 `game.zip` 的預覽版，遠端尚無 beta.269 標籤。先處理了較小的文案項目。下一項為本批發布驗收，後續回到 q01、q11、q14、q19 的領獎後交接。
+- `501dace` 完成第一章提示。`v1.0.0-beta.269` 候選以 Node v24.22.1 通過完整 `npm test`（108 份、779 案）、型別檢查、內容檢查及正式建置。檢查成品檔名與常見憑證字樣，固定 Playroom tools 1.2.0 完成 pack 與 validate。ZIP 157,031,692 bytes，SHA-256 `3651fa000a53b68f28943fd7739d49d41ae45f1cce751b83018a327eafd2f993`。[本機候選與瀏覽器證據](../../output/playwright/continuous-20261129/beta269-release/)
+- 正式候選以 1280×720 隔離無頭 Chrome，在版本子目錄及跨來源 sandbox iframe 驗收第一章與收集引導兩項流程，未出現頁面、console 或 HTTP 錯誤。未擴大至完整四區、音效、全螢幕與正式 Playroom 帳號。
