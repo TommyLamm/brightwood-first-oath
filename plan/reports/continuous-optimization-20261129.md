@@ -51,3 +51,10 @@
 - 以 beta.271 在全新隔離 origin 由標題建角。用射箭完成 q01，領獎後正常前往木葉鎮，向青翎接取 q02。以遊戲地形圖定位兩座梯子，以正常移動與射箭命中三靶，回青翎領獎，成為 Lv.10 弓箭手。裝備木葉長弓、分配敏捷並學習二連射後，向岩嶺教官接取 q03，走東側出口進入嫩芽林道。
 - 使用「查看地點」查找掉落，集齊林心種子後回報 q03，裝備輕革甲並從木葉鎮經嫩芽林道進入菌傘深林。用二連射、普通攻擊及拾取完成 q04 的 6 隻菌傘菇和 4 份孢子。返回木葉鎮領獎至 Lv.17，對話指向「穿越赤岩」及礦道守望者。這段實玩沒有頁面、console 或 HTTP 錯誤。從木葉鎮暫停畫面續玩 q05，二轉及後續未驗。[第一個狩獵區證據](../../output/playwright/continuous-20261129/classes/archer/q01-archer-hunt.jpg) · [一轉](../../output/playwright/continuous-20261129/classes/archer/q02-archer-job.jpg)
 - [最新正常進度](../../output/playwright/continuous-20261129/classes/archer/checkpoint-live.json) 從瀏覽器的隔離存檔原樣匯出。暫停的專用 session 為 `bw-cont-1129-archer`，遊戲與宿主只聽 48031／48032。用同目錄的 `play.ps1` 管理此 session。若服務已關閉，重新開啟同一 profile 後按「繼續冒險」。
+- 接續以正常攻擊擊倒八隻野豬完成 q05，Lv.21 領獎後換上精製獵弓。以同一二轉前存檔分別選擇神射與遊俠。在兩個分支都切換了第 3 格技能。神射在赤岩山徑以正常按鍵施放貫星狙擊，MP 90→72，並顯示施放中。遊俠在鎮上施放游擊連射，地形圖顯示向後移動約 93 單位。遊俠另有隔離存檔，未用它測後續戰鬥。[神射](../../output/playwright/continuous-20261129/classes/archer/marksman-slot3.jpg) · [遊俠](../../output/playwright/continuous-20261129/classes/archer-ranger/ranger-slot3.jpg)
+- 神射在赤岩山徑拾齊六枚徽記，領取 q06 獎勵後換上鐵甲。以地形圖找到古礦入口上下層的礦岩魔像與鏽甲哨兵，各擊敗六隻並完成 q07。換上鐵盔，Lv.29 接下 q08。這段沒有頁面、console 或 HTTP 錯誤。接著挑戰古礦守衛。
+- 神射以普通攻擊、二連射與貫星狙擊擊敗古礦守衛，升至 Lv.30 並收到守衛核心與守衛戰弓。按勝利卡的返城按鈕後依序穿過嫩芽林道、菌傘深林、赤岩山徑，向礦道守望者交付核心。由章節完成卡的路線進入雪痕海岸，接取 q09，實際擊敗雪狼並拾齊六枚霜牙，向雪芽領獎後接下 q10。這段沒有頁面、console 或 HTTP 錯誤。[章節完成卡](../../output/playwright/continuous-20261129/classes/archer/q08-archer-chapter.jpg) · [霜牙來源](../../output/playwright/continuous-20261129/classes/archer/q09-archer-frost-source.jpg)
+
+## 待發布・任務返程與開路指引
+
+- 上述實玩確認 q08 勝利卡指向赤岩山徑，主要按鈕卻先回木葉鎮。勝利卡現在補上先返城、再沿東路前往赤岩山徑找礦道守望者的步驟。返城目的地沿用既有設定。41 個相關測試、型別、內容和建置通過。以正常存檔複本重進祭壇並擊敗守衛，核對手上有核心時的文字和按鈕。未在瀏覽器重測缺核心或未接委託情境，兩者由聚焦測試覆蓋。[修正前](../../output/playwright/continuous-20261129/classes/archer/q08-archer-victory.jpg) · [修正後](../../output/playwright/continuous-20261129/guardian-victory/q08-archer-victory.jpg)

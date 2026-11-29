@@ -16,7 +16,7 @@ import { controlImage, decorateControl, installControlSkins } from './control-ar
 import { buildQuestRewards, buildVisualStats, buildVisualQuests, chooseJournalQuest, objectivePlaces, questActorPortrait } from './illustrated-panels.js';
 import { buildWorldMap } from './world-map.js';
 import { PLANNED_REGIONS, savedProgressDisplayMapId } from './world-map-model.js';
-import { deriveWorldProgress, frostRouteMarkerInspectCommand, groupWorldQuests, nextMainlineDialogueGuide, saveUpgradeConfirmCommand, saveUpgradePrompt } from './world-progress-model.js';
+import { deriveWorldProgress, frostRouteMarkerInspectCommand, groupWorldQuests, guardianVictoryGuide, nextMainlineDialogueGuide, saveUpgradeConfirmCommand, saveUpgradePrompt } from './world-progress-model.js';
 import {
   DEFAULT_KEY_BINDINGS,
   findKeyBindingConflict,
@@ -1895,22 +1895,13 @@ export function createUi(
             : '古礦守衛已被擊敗！';
         const guardianQuestStatus = view.questViews.find(({ questId }) => questId === 'q08')?.status;
         const hasGuardianCore = view.saveData?.player.bag.some(({ itemId }) => itemId === 'guardian-core');
-        const guardianLoot = hasGuardianCore ? '守衛核心已收入背包。' : '守衛核心仍待取得。';
         const body = bellResult
           ? '失序司鐘者已倒下。返回潮痕營站向芷衡回報委託，或再次挑戰司鐘者。'
           : frostResult
           ? '守望獸已沉入冰潮深處。返回雪痕海岸向雪芽回報，並可再次進入洞窟挑戰。'
           : sunwellResult
             ? '日井祭壇暫時歸於平靜。返回日井盆地後沿西路回琉砂手動領取日井誓刃與金幣，祭壇仍可再次挑戰。'
-            : guardianQuestStatus === 'active' || guardianQuestStatus === 'ready'
-              ? guardianLoot + (hasGuardianCore
-                ? '請回赤岩山徑找礦道守望者完成交付並領取獎勵。'
-                : '請再次挑戰並拾取核心，再回赤岩山徑交付。')
-              : guardianQuestStatus === 'available'
-                ? guardianLoot + '請先回赤岩山徑向礦道守望者接取委託，再重返祭壇完成挑戰。'
-                : guardianQuestStatus === 'claimed'
-                  ? '第一章已完成。祭壇仍可再次挑戰。'
-                  : guardianLoot + '請回赤岩山徑找礦道守望者查看前置任務。';
+            : guardianVictoryGuide(guardianQuestStatus, Boolean(hasGuardianCore));
         const returnLabel = view.returnMapName ? '返回' + view.returnMapName : '返回城鎮';
         const retryLabel = bellResult ? '再次挑戰司鐘者' : frostResult ? '再次挑戰守望獸' : sunwellResult ? '再次挑戰日井守衛' : '再次挑戰守衛';
         const card = makeScreenCard(document, title, body);

@@ -9,6 +9,7 @@ import {
   deriveWorldProgress,
   frostRouteMarkerInspectCommand,
   groupWorldQuests,
+  guardianVictoryGuide,
   nextMainlineDialogueGuide,
   saveUpgradeConfirmCommand,
   saveUpgradePrompt,
@@ -28,6 +29,17 @@ function quest(questId: string, status: QuestView['status']): Pick<QuestView, 'q
 }
 
 describe('four-region journal progress', () => {
+  it.each([
+    ['ready', true, '交付核心並領獎'],
+    ['active', false, '請再次挑戰並拾取核心'],
+    ['available', false, '接取委託'],
+  ] as const)('explains the actual return route after the Guardian fight for %s', (status, hasCore, nextAction) => {
+    const guide = guardianVictoryGuide(status, hasCore);
+    expect(guide).toContain('先返回木葉鎮，再沿東路前往赤岩山徑');
+    expect(guide).toContain('礦道守望者');
+    expect(guide).toContain(nextAction);
+  });
+
   it.each([
     [1, 'camp', 'guide', 3, '劍士的選擇', '東側出口前往木葉鎮找岩嶺教官', false],
     [11, 'frost-shore', 'frost-guide', 30, '琥珀鱗片的路標', '東側出口前往琥珀砂岸找琉砂', false],

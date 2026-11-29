@@ -36,6 +36,17 @@ const exitLabels: Readonly<Record<string, string>> = {
   east: '東側出口', west: '西側出口', north: '北側出口', south: '南方航路',
 };
 
+export function guardianVictoryGuide(status: QuestView['status'] | undefined, hasCore: boolean): string {
+  if (status === 'claimed') return '第一章已完成。祭壇仍可再次挑戰。';
+  const loot = hasCore ? '守衛核心已收入背包。' : '守衛核心仍待取得。';
+  const route = '先返回木葉鎮，再沿東路前往赤岩山徑';
+  if (status === 'active' || status === 'ready') {
+    return loot + (hasCore ? '請' : '請再次挑戰並拾取核心。取得後請') + route + '，向礦道守望者交付核心並領獎。';
+  }
+  if (status === 'available') return loot + '請' + route + '，向礦道守望者接取委託，再重返祭壇完成挑戰。';
+  return loot + '請' + route + '，向礦道守望者確認前置任務。';
+}
+
 export function nextMainlineDialogueGuide(
   { catalog, saveData, questViews }: Pick<UiSnapshot, 'catalog' | 'saveData' | 'questViews'>, npcId: string,
 ): { questId: string; title: string; text: string; atGiver: boolean } | undefined {
