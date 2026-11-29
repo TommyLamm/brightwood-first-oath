@@ -4,7 +4,7 @@ import { effectiveJob } from '../content/rules/jobs.js';
 import { canChooseSpecialization, specializationMentors } from '../content/rules/specializations.js';
 import { combatTrialActions } from '../content/world/class-quests.js';
 import { INSPECTION_ACTOR_KEY } from '../content/world/npcs.js';
-import { questLadderRoutes, type QuestTargets } from '../domain/quests/selection.js';
+import { isQuestMonsterTarget, questLadderRoutes, type QuestTargets } from '../domain/quests/selection.js';
 import { npcServiceCueAppearance, questCueStyle, type QuestNpcCueState } from '../render/quest-guidance.js';
 import { questActorPortrait, visualIcon } from './illustrated-panels.js';
 import { localMapPoint, type LocalMapFocus } from './local-map-model.js';
@@ -111,7 +111,7 @@ export function buildLocalMap(
   let monsterCount = 0;
   if (targets.monsters.size) {
     for (const spawn of map.monsters) {
-      if (!targets.monsters.has(spawn.monsterId)) continue;
+      if (!isQuestMonsterTarget(targets, map.id, spawn.monsterId)) continue;
       line({ x: spawn.roamLeft, y: spawn.y }, { x: spawn.roamRight, y: spawn.y }, 'is-monster-range');
       const monster = view.catalog.rules.monsters[spawn.monsterId];
       marker('monster', monsterCount, spawn, (monster?.name ?? spawn.monsterId) + '活動區', {

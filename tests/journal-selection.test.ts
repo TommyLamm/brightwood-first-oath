@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { QuestView } from '../src/contracts/definitions.js';
 import { rulesCatalog } from '../src/content/rules/index.js';
 import { worldCatalog } from '../src/content/world/index.js';
+import { isQuestMonsterTarget, questDestinationMapIds, questTargets } from '../src/domain/quests/selection.js';
 import { chooseJournalQuest, objectivePlaces } from '../src/ui/illustrated-panels.js';
+import { questObjectiveDropSource } from '../src/ui/quest-cue.js';
+
+const catalog = { rules: rulesCatalog, world: worldCatalog };
 
 function quest(questId: string, status: QuestView['status']): QuestView {
   return { questId, title: questId, status, objectives: [], reward: { exp: 0, coins: 0, items: [] } };
@@ -18,12 +22,21 @@ describe('visual quest journal selection', () => {
     expect(JSON.stringify(quests)).toBe(before);
   });
 
-  it('resolves new collectible quest locations from ordinary monster drops', () => {
-    const view = { catalog: { rules: rulesCatalog, world: worldCatalog } };
-    expect(objectivePlaces(view, 'q09', { type: 'collect', targetId: 'frost-fang', current: 0, required: 6 }))
-      .toBe('雪痕海岸');
-    expect(objectivePlaces(view, 'q10', { type: 'collect', targetId: 'ice-shell', current: 0, required: 4 }))
-      .toBe('霜松隘道');
+  it.each([
+    ['q03', 'forest-seed', 'slime', 'forest-edge', '嫩芽林道'],
+    ['q09', 'frost-fang', 'frost-wolf', 'frost-shore', '雪痕海岸'],
+    ['q10', 'ice-shell', 'frost-crab', 'frost-pine-pass', '霜松隘道'],
+    ['q12', 'amber-scale', 'sand-scorpion', 'sand-glass-shore', '琥珀砂岸'],
+    ['q20', 'muted-bell-fragment', 'ruins-bell-prowler', 'ruins-echo-gallery', '回聲長廊'],
+  ])('shares the %s collection source between guidance and map destinations', (questId, itemId, monsterId, mapId, place) => {
+    const objective = { type: 'collect', targetId: itemId, current: 0, required: 6 } as const;
+    // Leave only the collection unfinished, even when the quest also requires kills.
+    const active = { ...quest(questId, 'active'), objectives: [objective] };
+    const targets = questTargets(active, catalog);
+    expect(questObjectiveDropSource({ catalog }, questId, objective)?.id).toBe(monsterId);
+    expect(objectivePlaces({ catalog }, questId, objective)).toBe(place);
+    expect(isQuestMonsterTarget(targets, mapId, monsterId)).toBe(true);
+    expect(questDestinationMapIds(worldCatalog, targets)).toEqual(new Set([mapId]));
   });
   it('handles a new adventure, completed chapter and empty catalog', () => {
     expect(chooseJournalQuest([quest('q01', 'available'), quest('q02', 'locked')], null)?.questId).toBe('q01');

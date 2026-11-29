@@ -1,5 +1,10 @@
 import type { ContentCatalog, MapDef, Portal } from '../contracts/definitions.js';
 import type { SaveData } from '../contracts/types.js';
+import {
+  atlasScopeForMapId, isAncientRuinsMapId, isFrostMapId, isGoldSandMapId, type AtlasScope,
+} from '../content/world/maps.js';
+
+export { atlasScopeForMapId, isAncientRuinsMapId, isFrostMapId, isGoldSandMapId, type AtlasScope };
 
 export type MapLandmark = { x: number; y: number; description: string };
 
@@ -42,7 +47,6 @@ export const FROST_ISLES_WORLD_LANDMARK = { x: 82, y: 18 };
 export const GOLD_SAND_SEA_WORLD_LANDMARK = { x: 85, y: 53 };
 export const ANCIENT_RUINS_WORLD_LANDMARK = { x: 69, y: 86 };
 
-export type AtlasScope = 'world' | 'frost' | 'sand' | 'ruins';
 export type AtlasViewModel = {
   scope: AtlasScope;
   /** Real catalog maps in this scope which have an authored chart coordinate. */
@@ -58,25 +62,6 @@ export type AtlasViewModel = {
 /** Guardian arena saves are repaired to mine-gate when resumed; other saved maps keep their own label. */
 export function savedProgressDisplayMapId(mapId: string): string {
   return mapId === 'guardian-arena' ? 'mine-gate' : mapId;
-}
-
-export function isFrostMapId(mapId: string): boolean {
-  return mapId.startsWith('frost-');
-}
-
-export function isGoldSandMapId(mapId: string): boolean {
-  return mapId.startsWith('sand-');
-}
-
-export function isAncientRuinsMapId(mapId: string): boolean {
-  return mapId.startsWith('ruins-');
-}
-
-export function atlasScopeForMapId(mapId: string): AtlasScope {
-  if (isFrostMapId(mapId)) return 'frost';
-  if (isGoldSandMapId(mapId)) return 'sand';
-  if (isAncientRuinsMapId(mapId)) return 'ruins';
-  return 'world';
 }
 
 function landmarksForScope(scope: AtlasScope): Record<string, MapLandmark> {

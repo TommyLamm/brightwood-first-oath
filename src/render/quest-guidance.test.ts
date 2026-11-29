@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { QuestView } from '../contracts/definitions.js';
+import { rulesCatalog } from '../content/rules/index.js';
+import { worldCatalog } from '../content/world/index.js';
 import { questTargets, selectTrackerQuest } from '../domain/quests/selection.js';
 import { questEdgeCue, questExitCue, selectQuestEdgeTarget, type QuestEdgeTarget } from './quest-guidance.js';
+
+const catalog = { rules: rulesCatalog, world: worldCatalog };
 
 function quest(questId: string, status: QuestView['status'], objectives: QuestView['objectives'] = []): QuestView {
   return {
@@ -14,8 +18,8 @@ describe('in-world quest guidance', () => {
   it('uses the same selected quest and updates the NPC when it becomes ready', () => {
     const ready = quest('ready', 'ready');
     const available = quest('available', 'available');
-    expect(questTargets(selectTrackerQuest([ready, available], null)).npcs).toEqual(new Set(['recipient']));
-    expect(questTargets(selectTrackerQuest([ready, available], 'available')).npcs).toEqual(new Set(['giver']));
+    expect(questTargets(selectTrackerQuest([ready, available], null), catalog).npcs).toEqual(new Set(['recipient']));
+    expect(questTargets(selectTrackerQuest([ready, available], 'available'), catalog).npcs).toEqual(new Set(['giver']));
   });
 
   it('marks only unfinished targets and adds the monster that drops the needed quest item', () => {
@@ -24,12 +28,12 @@ describe('in-world quest guidance', () => {
       { type: 'kill', targetId: 'snail', current: 3, required: 3 },
       { type: 'inspect', targetId: 'practice-target', current: 0, required: 1 },
     ]);
-    expect(questTargets(active)).toEqual({
-      maps: new Set(), npcs: new Set(['practice-target']), monsters: new Set(['slime']), items: new Set(['forest-seed']),
+    expect(questTargets(active, catalog)).toEqual({
+      maps: new Set(), npcs: new Set(['practice-target']), monsters: new Map([['slime', new Set(['forest-edge'])]]), items: new Set(['forest-seed']),
     });
     active.objectives[0]!.current = 5;
-    expect(questTargets(active)).toEqual({
-      maps: new Set(), npcs: new Set(['practice-target']), monsters: new Set(), items: new Set(),
+    expect(questTargets(active, catalog)).toEqual({
+      maps: new Set(), npcs: new Set(['practice-target']), monsters: new Map(), items: new Set(),
     });
   });
 

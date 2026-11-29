@@ -1,12 +1,13 @@
-import type { MapDef, QuestView, SaveData, Vec2, WorldCatalog } from '../contracts/index.js';
+import type { ContentCatalog, MapDef, QuestView, SaveData, Vec2 } from '../contracts/index.js';
 import { findOpenQuestRoute } from '../app/quest-route.js';
 import { questDestinationMapIds, questTargets } from '../domain/quests/selection.js';
 
 export type LocalMapFocus = { kind: 'npc' | 'quest'; id: string };
 
-export function resolveQuestMapTarget(world: WorldCatalog, save: SaveData, quest: QuestView | undefined): MapDef | undefined {
+export function resolveQuestMapTarget(catalog: ContentCatalog, save: SaveData, quest: QuestView | undefined): MapDef | undefined {
   if (quest?.status !== 'active') return undefined;
-  const candidates = questDestinationMapIds(world, questTargets(quest));
+  const { world } = catalog;
+  const candidates = questDestinationMapIds(world, questTargets(quest, catalog));
   const target = findOpenQuestRoute(save, world, candidates)?.mapId
     ?? save.visitedMaps.find((mapId) => candidates.has(mapId))
     ?? candidates.values().next().value;

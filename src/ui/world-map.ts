@@ -1,6 +1,6 @@
 import type { UiSnapshot } from '../contracts/ports.js';
 import { findTrackedQuestRoute } from '../app/quest-route.js';
-import { questDestinationMapIds, questTargets, selectTrackerQuest, type QuestTargets } from '../domain/quests/selection.js';
+import { isQuestMonsterTarget, questDestinationMapIds, questTargets, selectTrackerQuest, type QuestTargets } from '../domain/quests/selection.js';
 import { combatTrialActions } from '../content/world/class-quests.js';
 import { INSPECTION_ACTOR_KEY } from '../content/world/npcs.js';
 import { questCueStyle, type QuestNpcCueState } from '../render/quest-guidance.js';
@@ -142,7 +142,7 @@ export function buildWorldMap(
 
   const quest = focus?.kind === 'quest' ? view.questViews.find(({ questId }) => questId === focus.id)
     : selectTrackerQuest(view.questViews, trackedQuestId);
-  const targets = questTargets(quest);
+  const targets = questTargets(quest, view.catalog);
   const npcState = quest?.status === 'available' || quest?.status === 'ready' ? quest.status : undefined;
   const questPinLabel = npcState === 'ready' ? '可交付任務' : npcState === 'available' ? '可接取任務' : '任務目標';
   const questPin = questCueStyle(npcState ? 'npc' : 'portal', npcState);
@@ -191,7 +191,7 @@ export function buildWorldMap(
     }
   }
 
-  const destination = questRoute?.mapId ?? resolveQuestMapTarget(view.catalog.world, data, quest)?.id;
+  const destination = questRoute?.mapId ?? resolveQuestMapTarget(view.catalog, data, quest)?.id;
   const questMapIds = destination ? new Set([destination])
     : questDestinationMapIds(view.catalog.world, targets);
   let hasQuestPin = false;
@@ -452,7 +452,10 @@ function buildDetails(
     if (npcNames.size) details.append(mapInhabitants(document, view, 'npc', npcNames, targets.npcs, terrainAvailable, npcState));
     if (trialNames.size) details.append(mapInhabitants(document, view, 'trial', trialNames, targets.npcs, terrainAvailable));
     if (inspectionNames.size) details.append(mapInhabitants(document, view, 'inspect', inspectionNames, targets.npcs, terrainAvailable));
-    if (monsterNames.size) details.append(mapInhabitants(document, view, 'monster', monsterNames, targets.monsters, terrainAvailable));
+    if (monsterNames.size) {
+      const questMonsters = new Set([...monsterNames.keys()].filter((id) => isQuestMonsterTarget(targets, selected.id, id)));
+      details.append(mapInhabitants(document, view, 'monster', monsterNames, questMonsters, terrainAvailable));
+    }
     const regionOverview = scope === 'frost' ? frostOverview : scope === 'sand' ? sandOverview : scope === 'ruins' ? ruinsOverview : null;
     const regionEntryMapId = scope === 'frost' ? 'frost-shore' : scope === 'sand' ? 'sand-glass-shore' : 'ruins-tide-camp';
     if (regionOverview && selected.id === regionEntryMapId && regionOverview.entryRequirement) {

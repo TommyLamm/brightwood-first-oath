@@ -3,8 +3,8 @@ import { classPortrait, playerClassLabel } from './class-presentation.js';
 import type { UiSnapshot } from '../contracts/ports.js';
 import { decorateControl } from './control-art.js';
 import type { QuestView } from '../contracts/definitions.js';
-import { questDropByQuest } from '../content/rules/index.js';
 import { combatTrialAttack, trialObjectiveTargetId } from '../content/world/class-quests.js';
+import { questCollectionSource, questStageMaps } from '../domain/quests/selection.js';
 import { previewApAllocation } from './ap-allocation-preview.js';
 import { inspectObjectiveAction } from './quest-tracker.js';
 import { makeQuestCueBadge, questObjectiveCue, questObjectiveDropSource } from './quest-cue.js';
@@ -227,41 +227,9 @@ export function objectivePlaces(
   if (objective.type === 'reach') return view.catalog.world.maps[objective.targetId]?.name ?? '';
   if (objective.type === 'equip') return '裝備欄';
 
-  const claimedPrerequisites = new Set<string>();
-  const addPrerequisites = (id: string): void => {
-    for (const prerequisite of view.catalog.world.quests[id]?.prerequisiteIds ?? []) {
-      if (claimedPrerequisites.has(prerequisite)) continue;
-      claimedPrerequisites.add(prerequisite);
-      addPrerequisites(prerequisite);
-    }
-  };
-  addPrerequisites(questId);
-
-  const reachableMaps = new Set<string>(['camp']);
-  const pendingMaps = ['camp'];
-  while (pendingMaps.length > 0) {
-    const mapId = pendingMaps.shift()!;
-    for (const portal of view.catalog.world.maps[mapId]?.portals ?? []) {
-      if (portal.requiredQuestId !== null && !claimedPrerequisites.has(portal.requiredQuestId)) continue;
-      if (!reachableMaps.has(portal.targetMapId)) {
-        reachableMaps.add(portal.targetMapId);
-        pendingMaps.push(portal.targetMapId);
-      }
-    }
-  }
-
-  const conditionalSource = questDropByQuest[questId];
-  const monsterIds = objective.type === 'kill'
-    ? new Set([objective.targetId])
-    : new Set([
-      ...(conditionalSource?.itemId === objective.targetId ? [conditionalSource.monsterId] : []),
-      ...Object.values(view.catalog.rules.monsters)
-        .filter((monster) => monster.drops.some((drop) => drop.itemId === objective.targetId && drop.chance > 0))
-        .map(({ id }) => id),
-    ]);
-  return Object.entries(view.catalog.world.maps)
-    .filter(([mapId, map]) => reachableMaps.has(mapId) && map.monsters.some(({ monsterId }) => monsterIds.has(monsterId)))
-    .map(([, map]) => map.name).join('／');
+  const maps = objective.type === 'collect' ? questCollectionSource(view.catalog, questId, objective.targetId)?.maps ?? []
+    : questStageMaps(view.catalog.world, questId).filter((map) => map.monsters.some(({ monsterId }) => monsterId === objective.targetId));
+  return maps.map(({ name }) => name).join('／');
 }
 export function buildVisualQuests(
   document: Document, view: UiSnapshot, selectedId: string | null, keyText: (action: 'attack' | 'skill1') => string,

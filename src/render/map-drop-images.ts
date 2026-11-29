@@ -14,6 +14,7 @@ export function mapDropImageKeys(map: MapDef, catalog: ContentCatalog): Set<stri
       for (const job of jobs) itemIds.add(classItemId(itemId, { job }));
     }
   }
+  // Ordinary quest materials are already covered by monster loot above.
   for (const { monsterId, itemId } of Object.values(questDropByQuest)) {
     if (monsterIds.has(monsterId)) itemIds.add(itemId);
   }

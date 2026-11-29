@@ -1,7 +1,7 @@
 import type { MonsterDef, QuestView } from '../contracts/definitions.js';
 import type { UiSnapshot } from '../contracts/ports.js';
-import { questDropByQuest } from '../content/rules/monsters.js';
 import { combatTrialActions } from '../content/world/class-quests.js';
+import { questCollectionSource } from '../domain/quests/selection.js';
 import { questCueStyle, type QuestCueKind, type QuestNpcCueState } from '../render/quest-guidance.js';
 
 type Objective = QuestView['objectives'][number];
@@ -15,9 +15,8 @@ export function questObjectiveCue(objective: Objective): QuestCueKind {
 }
 
 export function questObjectiveDropSource(view: Pick<UiSnapshot, 'catalog'>, questId: string, objective: Objective): MonsterDef | undefined {
-  const source = questDropByQuest[questId];
-  if (objective.type === 'collect' && objective.current < objective.required && source?.itemId === objective.targetId) {
-    return view.catalog.rules.monsters[source.monsterId];
+  if (objective.type === 'collect' && objective.current < objective.required) {
+    return questCollectionSource(view.catalog, questId, objective.targetId)?.monster;
   }
 }
 

@@ -414,3 +414,24 @@ function buildMap(blueprint: MapBlueprint): MapDef {
 export const maps: Record<Id, MapDef> = Object.fromEntries(
   blueprints.map((blueprint) => [blueprint.id, buildMap(blueprint)]),
 );
+
+export type AtlasScope = 'world' | 'frost' | 'sand' | 'ruins';
+
+export function isFrostMapId(mapId: string): boolean {
+  return mapId.startsWith('frost-');
+}
+
+export function isGoldSandMapId(mapId: string): boolean {
+  return mapId.startsWith('sand-');
+}
+
+export function isAncientRuinsMapId(mapId: string): boolean {
+  return mapId.startsWith('ruins-');
+}
+
+export function atlasScopeForMapId(mapId: string): AtlasScope {
+  if (isFrostMapId(mapId)) return 'frost';
+  if (isGoldSandMapId(mapId)) return 'sand';
+  if (isAncientRuinsMapId(mapId)) return 'ruins';
+  return 'world';
+}

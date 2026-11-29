@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { questLadderRoutes, questMarkerStates, questTargets, selectTrackerQuest, type QuestTargets } from '../domain/quests/selection.js';
+import { isQuestMonsterTarget, questLadderRoutes, questMarkerStates, questTargets, selectTrackerQuest, type QuestTargets } from '../domain/quests/selection.js';
 import { INSPECTION_ACTOR_KEY } from '../content/world/npcs.js';
 import { isLowHealth } from '../domain/combat/index.js';
 import { combatTrialActions } from '../content/world/class-quests.js';
@@ -1063,7 +1063,7 @@ export function createWorldRenderer(
         .filter(({ type, current, required }) => type === 'inspect' && current >= required)
         .map(({ targetId }) => targetId));
       const npcStatus = quest?.status === 'available' || quest?.status === 'ready' ? quest.status : undefined;
-      const targets = questTargets(quest);
+      const targets = questTargets(quest, catalog);
       const climbRoutes = questLadderRoutes(activeVisual.map, catalog.rules.movement, targets);
       questGuide = { views: snapshot.questViews, trackedId, targets, npcStatus,
         mapId: snapshot.mapId, climbRoutes, markers: questMarkerStates(snapshot.questViews, catalog.world.quests), tunedSteles };
@@ -1305,7 +1305,7 @@ export function createWorldRenderer(
       const startedAtMs = dead ? monster.deadAtMs ?? snapshot.nowMs : monsterIsAttacking ? attack?.startedAtMs : undefined;
       if (!isInViewport(position)) {
         actorAnimationStart(key, animationKey, snapshot.nowMs, startedAtMs);
-        if (!dead && targets.monsters.has(monster.monsterId)) {
+        if (!dead && isQuestMonsterTarget(targets, snapshot.mapId, monster.monsterId)) {
           guideTarget('monster', monster.monsterId, definition.name, definition.actorKey, { x: position.x, y: position.y - monster.height - 28 });
         }
         continue;
@@ -1347,7 +1347,7 @@ export function createWorldRenderer(
         hpGraphics.lineStyle(activeVisual.map.boss && isNamedBoss ? 2 : 1, activeVisual.map.boss && isNamedBoss ? 0xffd884 : 0x17151b, 0.95)
           .strokeRect(bar.x, bar.y, bar.width, bar.height);
         let questMarkerVisible = false;
-        if (targets.monsters.has(monster.monsterId)) {
+        if (isQuestMonsterTarget(targets, snapshot.mapId, monster.monsterId)) {
           const y = bar.y + bar.height / 2;
           const beside = bar.x - 15 < viewport.x + 12 ? bar.x + bar.width + 15 : bar.x - 15;
           questMarkerVisible = guideTarget('monster', monster.monsterId, definition.name, definition.actorKey,

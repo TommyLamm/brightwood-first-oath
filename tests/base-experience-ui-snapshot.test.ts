@@ -149,7 +149,7 @@ describe('base experience UI snapshot', () => {
     } };
     const retry = snapshotFor(gameplay)!;
     expect(retry.interactionHint?.trialAttack).toEqual({ action: 'skill1', label: '重試撤離' });
-    expect(questTargets(retry.questViews.find(({ questId }) => questId === 'q02')).npcs).toEqual(new Set(['rogue-target-double']));
+    expect(questTargets(retry.questViews.find(({ questId }) => questId === 'q02'), retry.catalog).npcs).toEqual(new Set(['rogue-target-double']));
 
     const center = { ...gameplay.movement.position };
     gameplay.rogueTrial = { position: center, startedAtMs: 0, resolveAtMs: 900 };

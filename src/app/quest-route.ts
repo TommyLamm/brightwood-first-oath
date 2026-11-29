@@ -36,7 +36,7 @@ export function findTrackedQuestRoute(
     return previous.route;
   }
   const quest = selectTrackerQuest(questViews, trackedQuestId);
-  const destinations = questDestinationMapIds(catalog.world, questTargets(quest));
+  const destinations = questDestinationMapIds(catalog.world, questTargets(quest, catalog));
   const route = findOpenQuestRoute(save, catalog.world, destinations);
   routes.set(catalog, { mapId, route, questViews, trackedQuestId, quests: save.quests, level: save.player.level });
   return route;

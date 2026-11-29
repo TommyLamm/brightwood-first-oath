@@ -49,7 +49,7 @@ describe('local terrain guide', () => {
     const save = started.gameplay.saveData;
     save.quests.q03 = { status: 'active', counters: {} };
     const quest = getQuestView(save, 'q03', catalog);
-    const target = resolveQuestMapTarget(worldCatalog, save, quest);
+    const target = resolveQuestMapTarget(catalog, save, quest);
     expect(target?.id).toBe('forest-edge');
     expect(canViewLocalMap(target!.id, save)).toBe(false);
   });
@@ -65,7 +65,7 @@ describe('local terrain guide', () => {
     save.quests.q22 = { status: 'active', counters: { 'sand-sunwell-basin': 1 } };
     const quest = getQuestView(save, 'q22', catalog);
     expect(quest.status).toBe('active');
-    expect(resolveQuestMapTarget(worldCatalog, save, quest)?.id).toBe('sand-sunwell-basin');
+    expect(resolveQuestMapTarget(catalog, save, quest)?.id).toBe('sand-sunwell-basin');
   });
 
   it('only exposes the current or already explored terrain and copies the live position outside saves', () => {

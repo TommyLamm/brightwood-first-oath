@@ -1167,7 +1167,7 @@ export function createUi(
     const npcPlace = npcId ? resolveNpcMapTarget(view.catalog.world, npcId) : null;
     const place = npcPlace ? '（' + npcPlace.mapName + '）' : '';
     const objectiveMap = quest?.status === 'active' && view.saveData
-      ? resolveQuestMapTarget(view.catalog.world, view.saveData, quest) : undefined;
+      ? resolveQuestMapTarget(view.catalog, view.saveData, quest) : undefined;
     const mapName = npcPlace?.mapName ?? objectiveMap?.name;
     questMapReview.hidden = !mapName;
     if (mapName && quest) {
@@ -2349,7 +2349,7 @@ export function createUi(
         if (!id) return;
         const focus: LocalMapFocus = { kind: action === 'review-npc-map' ? 'npc' : 'quest', id };
         const mapId = focus.kind === 'npc' ? resolveNpcMapTarget(world, id)?.mapId
-          : latestView.saveData && resolveQuestMapTarget(world, latestView.saveData,
+          : latestView.saveData && resolveQuestMapTarget(latestView.catalog, latestView.saveData,
             latestView.questViews.find(({ questId }) => questId === id))?.id;
         if (!mapId) return;
         selectedMapId = mapId;
@@ -3401,7 +3401,7 @@ function buildWorldJournal(document: Document, view: UiSnapshot, selectedQuestId
         actions.append(button);
       }
     } else {
-      const target = resolveQuestMapTarget(view.catalog.world, view.saveData, selectedQuest);
+      const target = resolveQuestMapTarget(view.catalog, view.saveData, selectedQuest);
       if (target) {
         const title = '查看目標區域：' + target.name;
         const button = makeButton(document, '地圖 · ' + target.name, 'review-quest-map', {
