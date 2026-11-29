@@ -1580,17 +1580,19 @@ function questRewardToast(
   levelAfter: number,
   catalog: ContentCatalog,
 ): string {
+  const maxLevel = catalog.rules.progression.maxLevel;
   const parts = [
-    ...(reward.exp > 0 ? ['EXP ' + reward.exp.toLocaleString('en-US')] : []),
+    ...(reward.exp > 0 && levelBefore < maxLevel ? ['EXP ' + reward.exp.toLocaleString('en-US')] : []),
     ...(reward.coins > 0 ? [reward.coins.toLocaleString('en-US') + ' 金幣'] : []),
     ...reward.items.map(({ itemId, quantity }) => (catalog.rules.items[itemId]?.name ?? itemId) + ' ×' + quantity),
   ];
   const levelUp = levelAfter > levelBefore ? '，升至 Lv.' + levelAfter : '';
-  const levelCap = reward.exp > 0 && levelAfter >= catalog.rules.progression.maxLevel
+  const levelCap = reward.exp > 0 && levelAfter >= maxLevel
     ? '，已達等級上限，EXP不再累積'
     : '';
   const job = reward.job ? '，正式成為' + jobs[reward.job].name : '';
-  return '完成「' + questName + '」：獲得 ' + parts.join('、') + levelUp + levelCap + job + '。';
+  const received = parts.length ? '：獲得 ' + parts.join('、') : '';
+  return '完成「' + questName + '」' + received + levelUp + levelCap + job + '。';
 }
 
 // Names the skill and the next step instead of a generic "not learned or not allowed".

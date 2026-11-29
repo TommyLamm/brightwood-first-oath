@@ -3472,12 +3472,6 @@ function buildWorldJournal(document: Document, view: UiSnapshot, selectedQuestId
     journal.append(section);
   }
 
-  if (selectedQuest && selectedQuest.reward.exp > 0
-    && view.saveData.player.level >= view.catalog.rules.progression.maxLevel) {
-    selectedCard.querySelector('.ms-journal-rewards')?.append(
-      makeElement(document, 'span', 'ms-journal-reward-extra', '已達等級上限，EXP 不再累積'),
-    );
-  }
   return journal;
 }
 

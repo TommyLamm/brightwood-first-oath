@@ -104,6 +104,7 @@ describe('Frost Isles manual guide quests', () => {
     const q09Claim = command({ type: 'claimQuest', payload: { questId: 'q09' } });
     expect(gameplay.saveData.quests.q09?.status).toBe('claimed');
     expect(q09Claim.gameplay?.toast).toContain('已達等級上限，EXP不再累積');
+    expect(q09Claim.gameplay?.toast).not.toMatch(/EXP\s+[\d,]+/);
     expect(gameplay.saveData.player.bag.some(({ itemId }) => itemId === 'frost-fang')).toBe(false);
     expect(gameplay.saveData.player.coins).toBe(coinsBeforeQ09 + worldCatalog.quests.q09!.reward.coins);
     expect(gameplay.saveData.player.bag.some(({ itemId }) => itemId === 'large-red')).toBe(true);
