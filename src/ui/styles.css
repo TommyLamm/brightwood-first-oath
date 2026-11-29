@@ -781,6 +781,8 @@
   scrollbar-width: thin;
 }
 
+.ms-panel[data-panel="dialogue"] .ms-panel__body { scroll-padding-block: 12px; }
+
 .ms-panel-content {
   display: grid;
   gap: 12px;

@@ -2198,6 +2198,8 @@ export function createUi(
     } else {
       preserveFocus(panelHost, buildPanel, panel === 'dialogue');
     }
+    const renderedBody = panelHost.querySelector<HTMLElement>('.ms-panel__body');
+    if (renderedBody && samePanel) renderedBody.scrollTop = scrollTop;
     if (panel === 'dialogue') {
       const dialogueButtons = Array.from(panelHost.querySelectorAll<HTMLButtonElement>(
         '.ms-panel[data-panel="dialogue"] button[data-ui-action]:not(:disabled)',
@@ -2205,14 +2207,13 @@ export function createUi(
       const focusFirstDialogueAction = (): void => {
         const firstAction = dialogueButtons.find((button) => button.dataset.uiAction !== 'close-panel')
           ?? dialogueButtons[0];
-        firstAction?.focus();
+        firstAction?.focus({ preventScroll: true });
+        firstAction?.scrollIntoView({ block: 'nearest' });
       };
       if (!samePanel) focusFirstDialogueAction();
       else if (previouslyFocusedDialogueControl && !dialogueButtons.some((button) =>
         button.dataset.focus === previouslyFocusedDialogueControl)) focusFirstDialogueAction();
     }
-    const renderedBody = panelHost.querySelector<HTMLElement>('.ms-panel__body');
-    if (renderedBody && samePanel) renderedBody.scrollTop = scrollTop;
     if (mapLinkReturn?.panel === panel) {
       const { focusKey, scrollTop } = mapLinkReturn;
       mapLinkReturn = null;
