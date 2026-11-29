@@ -127,3 +127,7 @@
 
 - 影刃完成日井古道，近身擊敗日井守衛，領取並裝備日井誓刃後搭南方航路。由潮痕營站通過盤根石道，正常調律兩座回聲碑並擊退兩隻斷弦木偶。擊敗失序司鐘者，回潮痕營站領 q18，再回木葉鎮領 q19。手帳顯示「世界旅程已完成」，隔離存檔 q01–q19 全部已領取，無頁面、console 或 HTTP 錯誤。[日井勝利](../../output/playwright/continuous-20261129/classes/rogue/q14-rogue-victory.jpg) · [司鐘者勝利](../../output/playwright/continuous-20261129/classes/rogue/q18-rogue-victory.jpg) · [影刃終章](../../output/playwright/continuous-20261129/classes/rogue/q19-rogue-world-completion.jpg)
 - 四個職業各有一份從標題到 q19 的正常通關。替代二轉的驗證止於技能切換與赤岩實戰，後半路線待驗。下一項用經遊戲驗證的低 HP 隔離樣本測試四位首領的預警、受擊、倒下、復活與正常重返路線。
+
+## 首領預警與復活
+
+- 已發布的 beta.274 封裝版，使用由遊戲 `prepareProfile` 驗證的 170 HP 隔離樣本。古礦守衛的實際傷害令 HP 依序降至 105、56，接著倒下。按返回木葉鎮後 HP／MP 回滿至 680／96，任務、金幣與背包一致，仍追蹤守衛的安息。從木葉鎮經四張前置地圖正常走回祭壇，到場剩 511 HP，守衛為 6,000／6,000。這次截到命中，預警起手畫面待補。其餘三個首領待驗。[受擊](../../output/playwright/continuous-20261129/boss-recovery/guardian-warning-21.jpg) · [倒下](../../output/playwright/continuous-20261129/boss-recovery/guardian-defeat.jpg) · [重返祭壇](../../output/playwright/continuous-20261129/boss-recovery/guardian-reentry.jpg)
