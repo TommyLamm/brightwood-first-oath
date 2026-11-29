@@ -78,3 +78,8 @@
 
 - 正常返程向琉砂領取 q14 日井誓弓並裝備，接 q15，按指引爬左側梯子搭南方航路到潮痕營站。向芷衡領獎後，在盤根石道擊退三隻苔陶蟲、回報 q16，再穿過石道東側進回聲長廊。向行舟接 q17，正常爬梯調律東西回聲碑並擊退兩隻斷弦木偶。向行舟領獎，接 q18 後走入誓鐘內殿。這段無頁面、console 或 HTTP 錯誤。接下來挑戰失序司鐘者及完成歸途。[日井領獎後路線](../../output/playwright/continuous-20261129/classes/archer/q14-archer-reward-route.jpg) · [東回聲碑](../../output/playwright/continuous-20261129/classes/archer/q17-east-stele.jpg)
 - 以神射正常擊敗失序司鐘者，返潮痕營站向芷衡領取並裝備守誓旅冠。接下歸途，搭航路回木葉鎮向岩嶺教官領取 q19 獎勵，開啟冒險手帳確認「世界旅程已完成」。隔離存檔顯示 q01–q19 全部已領，無頁面、console 或 HTTP 錯誤。弓箭手的神射已走完整條主線，遊俠另驗技能切換與施放。支線、刻意倒下與重試、純鍵盤及其他尺寸仍待專項驗證。下一個實玩職業是劍士。[司鐘者勝利](../../output/playwright/continuous-20261129/classes/archer/q18-archer-victory.jpg) · [世界旅程](../../output/playwright/continuous-20261129/classes/archer/q19-archer-world-completion.jpg) · [通關存檔](../../output/playwright/continuous-20261129/classes/archer/checkpoint-live.json)
+
+## 四職業實玩・劍士
+
+- 以 beta.273 在新隔離 origin 由標題建立劍士，正常近戰擊退三隻蝸牛並領取 q01，再到木葉鎮找岩嶺教官完成 q02，Lv.10 一轉。裝備鐵製長劍、分配力量並學習重斬，用正常移動、近戰與拾取集齊五枚林心種子。回木葉鎮交付 q03，Lv.13 接下 q04。無頁面、console 或 HTTP 錯誤。下一步裝備輕革甲並從木葉鎮前往菌傘深林；二轉分支及後續未驗。[一轉](../../output/playwright/continuous-20261129/classes/swordsman/q02-swordsman-job.jpg) · [林心種子](../../output/playwright/continuous-20261129/classes/swordsman/q03-swordsman-seeds.jpg)
+- 專用 session 為 `bw-cont-1129-swordsman`，遊戲與宿主只聽 48121／48122。用同目錄的 `play.ps1` 管理，進度以 [checkpoint-live.json](../../output/playwright/continuous-20261129/classes/swordsman/checkpoint-live.json) 原樣匯出。弓箭手測試視窗與伺服器已關閉。
