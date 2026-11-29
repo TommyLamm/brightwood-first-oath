@@ -103,7 +103,7 @@ describe('world atlas information', () => {
     expect(goldSandSeaOverview(catalog, data).entryRequirement).toEqual({ open: true, text: '通道已開放' });
     const duneRoute = worldCatalog.maps['sand-glass-shore']!.portals.find(({ targetMapId }) => targetMapId === 'sand-dune-pass')!;
     expect(duneRoute.requiredQuestId).toBe('q12');
-    expect(portalRequirements(duneRoute, data, catalog)).toEqual({ open: false, text: '需完成「琥珀鱗片的路標」並領獎' });
+    expect(portalRequirements(duneRoute, data, catalog)).toEqual({ open: false, text: '需完成「琥珀甲片的路標」並領獎' });
     data.quests.q12 = { status: 'claimed', counters: {} };
     expect(portalRequirements(duneRoute, data, catalog)).toEqual({ open: true, text: '通道已開放' });
     const basinRoute = worldCatalog.maps['sand-dune-pass']!.portals.find(({ targetMapId }) => targetMapId === 'sand-sunwell-basin')!;

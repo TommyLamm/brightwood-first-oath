@@ -64,3 +64,7 @@
 - 發布 ZIP 的跨來源 iframe 實際重打古礦守衛、領取冰甲蟹清障獎勵後進洞窟、重打冰潮守望獸並檢查戰利品提示，無頁面、console 或 HTTP 錯誤。未驗其他首領的留地戰利品畫面、音效、全螢幕、正式帳號與雲端存檔。[發布候選與截圖](../../output/playwright/continuous-20261129/beta272-release/)
 - `main` 和附註標籤一起推送，發布提交 `aedfa99`。[GitHub Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46257433027) 成功。[GitHub Release](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.272) 標為 prerelease，唯一 `game.zip` 已上傳（157,033,031 bytes）。
 - 原實玩存檔已從洞窟正常返程，向雪芽領取並裝備冰潮長弓，依東側指引進入琥珀砂岸接 q12。正常擊退三隻琥珀蠍、拾齊三枚琥珀甲片後重現領獎前的對話誤報砂丘關道已開，且怪物、材料名稱與追蹤目標不一致。下一項修正此處。[冰潮領獎指引](../../output/playwright/continuous-20261129/classes/archer/q11-archer-reward-route.jpg) · [砂丘關道關卡](../../output/playwright/continuous-20261129/classes/archer/q12-gate-before-claim.jpg) · [琉砂領獎前對話](../../output/playwright/continuous-20261129/classes/archer/q12-dialogue-before-fix.jpg)
+
+## 待發布・砂海主線指引
+
+- q12 的任務名稱、描述與對話沿用既有的琥珀甲片、琥珀蠍名稱，並說明向琉砂領獎後從砂岸東側進砂丘關道。50 個相關測試、型別、內容和建置通過。以正常進度的存檔複本核對可交付對話，實際領獎、接 q13 後走進砂丘關道。原實玩存檔也已到同一節點，下一項是日井古道。[更新後對話](../../output/playwright/continuous-20261129/sand-delivery/q12-dialogue-after-fix.jpg) · [領獎後進關道](../../output/playwright/continuous-20261129/sand-delivery/q12-pass-after-claim.jpg)

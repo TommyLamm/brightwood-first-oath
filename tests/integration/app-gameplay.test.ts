@@ -1126,6 +1126,12 @@ describe('app gameplay vertical slice', () => {
     expect(gameplay.saveData.quests.q12?.counters['sand-scorpion']).toBe(3);
     expect(gameplay.saveData.player.bag.find(({ itemId }) => itemId === 'amber-scale')?.quantity).toBe(3);
     expect(getQuestView(gameplay.saveData, 'q12', catalog).status).toBe('ready');
+    const quest = catalog.world.quests.q12!;
+    expect(quest.name).toContain(catalog.rules.items['amber-scale'].name);
+    for (const text of [quest.summary, quest.acceptText, quest.progressText, quest.completeText]) {
+      expect(text).toContain(catalog.rules.monsters['sand-scorpion'].name);
+      expect(text).toContain(catalog.rules.items['amber-scale'].name);
+    }
 
     gameplay.movement.position = { x: eastPortal.x, y: eastPortal.y };
     gameplay = run(gameplay, [{ seq: seq++, type: 'interact', payload: {} }], nowMs += 100);
@@ -1133,6 +1139,8 @@ describe('app gameplay vertical slice', () => {
     expect(getQuestView(gameplay.saveData, 'q12', catalog).status).toBe('ready');
 
     gameplay.movement.position = { x: guide.x, y: guide.y };
+    gameplay = run(gameplay, [{ seq: seq++, type: 'interact', payload: {} }], nowMs += 100);
+    expect(gameplay.interaction?.dialogue.join(' ')).toContain('領獎後，從琥珀砂岸東側前往砂丘關道');
     gameplay = run(gameplay, [{ seq: seq++, type: 'claimQuest', payload: { questId: 'q12' } }], nowMs += 100);
     expect(gameplay.saveData.quests.q12?.status).toBe('claimed');
     expect(gameplay.saveData.player.bag.some(({ itemId }) => itemId === 'amber-scale')).toBe(false);
