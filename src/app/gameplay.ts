@@ -1054,7 +1054,7 @@ function processCommand(
           saveData,
           interaction: refreshInteraction({ ...gameplay, saveData }, catalog),
           toast: isChapterComplete
-            ? '已完成第一章「守衛的誓約」，可繼續自由探索木葉世界。'
+            ? '已完成第一章「守衛的誓約」，下一站是霜雪群島。'
             : questRewardToast(quest.name, reward, player.level, claimedPlayer.level, catalog),
         },
         // Spec: claiming q08 shows the chapter settlement (world frozen until dismissed).

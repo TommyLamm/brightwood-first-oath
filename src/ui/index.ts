@@ -1197,8 +1197,8 @@ export function createUi(
     const objectives = remainingObjectives.length ? remainingObjectives : quest?.objectives ?? [];
     const detail = !quest
       ? (worldComplete ? '四區主線已完成；可自由探索並重看冒險手帳。'
-        : chapterComplete ? '古礦已重歸寧靜，可繼續自由探索木葉世界。' : '探索世界，尋找新的故事。')
-      : quest.status === 'available' && quest.questId === 'q09'
+        : chapterComplete ? '古礦已重歸寧靜，可沿守衛祭壇東側航路前往霜雪群島。' : '探索世界，尋找新的故事。')
+      : quest.status === 'available' && quest.questId === 'q09' && mapId !== npcPlace?.mapId
         ? '前往霜雪群島的雪痕海岸找' + giver + '，接續主線'
       : quest.status === 'available' ? '與' + giver + '交談'
       : quest.status === 'ready' ? '任務完成，向' + recipient + '回報'
@@ -1857,7 +1857,7 @@ export function createUi(
         const questIds = Object.keys(view.catalog.world.quests);
         const firstChapterClaimed = questIds.filter((id) => /^q0[1-8]$/.test(id)
           && view.saveData!.quests[id]?.status === 'claimed').length;
-        const card = makeScreenCard(document, '第一章「守衛的誓約」完成', '古礦守衛已被擊敗，守衛核心已交付，q08 獎勵也已手動領取。接續主線時，從赤岩山徑向東穿過古礦入口回到守衛祭壇，再走東側航路前往雪痕海岸找雪芽。');
+        const card = makeScreenCard(document, '第一章「守衛的誓約」完成', '已擊敗古礦守衛、交付守衛核心並領取獎勵。下一個主線任務是「北路的狼牙」。從赤岩山徑向東穿過古礦入口回到守衛祭壇，再走東側航路前往雪痕海岸找雪芽。');
         const summary = makeElement(document, 'ul', 'ms-help-list');
         for (const line of [
           '角色：' + player.name + '・Lv.' + player.level + '・' + playerClassLabel(player),

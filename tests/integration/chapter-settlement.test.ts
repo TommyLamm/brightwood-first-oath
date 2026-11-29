@@ -36,5 +36,6 @@ describe('chapter settlement', () => {
     expect(result.gameplay?.saveData.quests.q08?.status).toBe('claimed');
     expect(result.gameplay?.saveData.flags.chapterComplete).toBe(true);
     expect(result.screen).toBe('chapter');
+    expect(result.gameplay?.toast).toContain('霜雪群島');
   });
 });
