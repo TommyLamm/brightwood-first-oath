@@ -132,6 +132,19 @@ describe('shared interaction target', () => {
     expect(portalBlockMessage(startGameplay().saveData, portal, catalog)).toBe('需要等級 20 才能通過。');
   });
 
+  it('names the missing prerequisite before sending the player to a locked quest giver', () => {
+    const portal = catalog.world.maps.town!.portals.find(({ id }) => id === 'town:ruins')!;
+    expect(portalBlockMessage(startGameplay().saveData, portal, catalog))
+      .toBe('前往潮痕營站需完成「南方的錯拍」，請先完成「日井守衛的誓約」並領獎。');
+  });
+
+  it('reports the required quest level when the portal itself has a lower level gate', () => {
+    const portal = portalAt('quest-level-route', 0, 0, { requiredQuestId: 'q02' });
+    const save = saveForQuestStatus('claimed');
+    expect(portalBlockMessage({ ...save, player: { ...save.player, level: 2 } }, portal, catalog))
+      .toBe('達到 Lv.3 才能接取前往木葉鎮所需的「劍士的選擇」。');
+  });
+
   it.each([
     {
       status: 'available' as const,

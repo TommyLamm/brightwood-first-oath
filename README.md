@@ -1,6 +1,6 @@
 # Brightwood: First Oath
 
-本專案的唯一最新狀態入口：[當前狀態與驗收界線](plan/status.md#current-state)。Plan18 的工作範圍、候選與證據均由該入口維護；本輪流程交付見[Plan18 交接](plan/reports/plan18-process-handoff.md)。
+本輪收尾版本為 `1.0.0-beta.268`。[下載預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.268) · [當前狀態與驗收範圍](plan/status.md#current-state)
 
 ## 歷史快照（以下為當時記錄，現況見頂部入口）
 
@@ -10,13 +10,13 @@
 
 ## 遊戲簡介
 
-原創桌面單機 2D 劍士冒險遊戲，遊戲 ID：`brightwood-first-oath`。
+原創桌面單機 2D 橫向動作冒險，遊戲 ID 為 `brightwood-first-oath`。
 
 [公開 Repository](https://github.com/TommyLamm/brightwood-first-oath) · [歷史預發布：beta.5](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.5)
 
-目前來源包含木葉世界、霜雪群島、黃金沙海與遠古遺跡，共18張可玩地圖（7／3／4／4）、19個主線與q20／q21／q22三個支線。beta.19新增霜雪航標調查、日井盆地探索、四區任務手帳及q19完成後可重開的世界回顧。四區內容尚未完成整體遊戲驗收。
+木葉世界、霜雪群島、黃金沙海與遠古遺跡共 18 張可玩地圖、19 個主線任務、3 個支線任務及四位區域首領。可選劍士、弓箭手、法師或盜賊路線，達到 Lv.20 後在兩個二轉分支中擇一。主線結束後可重開世界旅程回顧。
 
-存檔格式為讀1–5、寫5。舊格式首次保存前須明確選擇備份升級；暫不升級可不保存地暫時遊玩。beta.18不能讀格式5，原始本機備份須保留；正式雲端另受已公開版本相容檢查，不因本機ZIP有效就代表已通過。
+目前讀取存檔格式 1–9，寫入格式 9。角色存檔各自獨立，共用倉庫依現有規則存放可轉移的道具。
 
 ## 本機執行
 
@@ -43,11 +43,7 @@ node tools/playroom/validate.mjs artifacts/game.zip
 
 ## 候選驗收與來源
 
-最新候選：`artifacts/world-completion-beta19/dist/`；ZIP `artifacts/world-completion-beta19/game-beta19.zip`（131,520,178 bytes），SHA-256 `68644dc701fb51fa8f11d69a0698819b4cb01203c8a258d9085c37c5aca6b53b`。相關focused案例、最終型別檢查、一次build及官方pack／完整validate已有證據；瀏覽器與圖片審核按實際完成範圍另記。見 [beta.19封包報告](plan/reports/world-completion-candidate.md)。
-
-封存 beta.18 候選的型別／建置／內容檢查、固定 Playroom tools 1.2.0 打包與完整 ZIP 驗證已通過；封包 SHA-256 為 `779361b5dedbf1a39465d5775a82ec08da920d1c77bb3afa01b26c6e72896f87`。該候選只做過有限本機 iframe／畫面檢查，且不包含目前工作區的後續修改。驗收範圍與未驗項詳見 [beta.18 封包交接](plan/reports/overnight-beta18-package-20261026.md) 與 [Plan16](plan/16-world-completion-roadmap.md)。
-
-正常角色已跨 beta.17／beta.18 分段完成 q01–q08、手動領完第一章獎勵並結算；這不是 beta.18 從零連續通關，也不是四區全流程驗收。完整四區操作、45–60 分鐘節奏、可聽音訊、精確首領轉場清理、原生全螢幕、正式平台 preview／雲端存檔及效能仍未完整驗證。未發布或上架。
+`beta.268` 的本機驗證、瀏覽器驗收範圍與待平台驗收項目見[狀態板](plan/status.md#current-state)。GitHub 預覽版提供 Playroom 可匯入的 `game.zip`。
 
 圖片原稿、提示詞及匯出證據保留在 `art-source/`，正式資源位於 `public/assets/`；音訊為可重現的原創合成內容。本專案不包含 Playroom 平台人工驗收或上架操作。
 
@@ -61,7 +57,7 @@ node tools/playroom/validate.mjs artifacts/game.zip
 
 按 M 或點選「世界地圖」開啟島嶼總覽；木葉世界有七張地圖，霜雪群島、黃金沙海與遠古遺跡各有獨立區域圖，分別包含 3、4、4 張地圖。選取地標可查看地區情報、等級、居民、探索狀態、相連區域及真實傳點條件；切換圖表或地標不會移動角色，實際移動仍須走已開放的場景傳點。「目前位置」會重新選取角色所在區域，Esc 關閉面板。
 
-世界總覽會按存檔中的訪問紀錄統計探索數，並顯示各區入口條件：霜雪入口要求 q08 已領獎；沙海入口要求 q11 已領獎及 Lv30；遺跡航路要求 q14 已領獎。條件及可玩地圖數來自現有世界資料；未完成的計畫區域僅保留為目錄 fallback，不會遮蓋已加入的四區內容。
+世界總覽按存檔的訪問紀錄統計探索數，並顯示各區入口條件。霜雪入口需領取 q08 獎勵。沙海入口需領取 q11 獎勵並達到 Lv.30。從沙海進入遺跡需領取 q14 獎勵，從木葉鎮直達潮痕營站則需領取 q15 獎勵。
 
 第一章首領戰勝利只取得守衛核心，不會代替q08回報及手動領獎；q08領獎後才完成第一章並開放霜雪航路。q11、q14、q19的目的地／回報與入口狀態依任務及傳點資料顯示；q19領獎後可查看世界旅程回顧並繼續完成未領支線，不要求先探索18/18或全部支線完成。
 

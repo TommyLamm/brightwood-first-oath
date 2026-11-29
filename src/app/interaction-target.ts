@@ -91,5 +91,15 @@ export function portalBlockMessage(
   const status = questView?.questId === questId ? questView.status : getQuestView(save, questId, catalog).status;
   if (status === 'ready') return '向' + npcName(quest.turnInNpcId) + '回報「' + quest.name + '」後才能前往' + place + '。';
   if (status === 'active') return '完成任務「' + quest.name + '」後才能前往' + place + '。';
+  if (status === 'locked') {
+    const prerequisite = quest.prerequisiteIds.find((id) => save.quests[id]?.status !== 'claimed');
+    if (prerequisite) {
+      const name = catalog.world.quests[prerequisite]?.name ?? prerequisite;
+      return '前往' + place + '需完成「' + quest.name + '」，請先完成「' + name + '」並領獎。';
+    }
+    if (save.player.level < quest.minLevel) {
+      return '達到 Lv.' + quest.minLevel + ' 才能接取前往' + place + '所需的「' + quest.name + '」。';
+    }
+  }
   return '向' + npcName(quest.giverNpcId) + '接取並完成「' + quest.name + '」後才能前往' + place + '。';
 }
