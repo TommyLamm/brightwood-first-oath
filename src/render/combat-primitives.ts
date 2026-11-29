@@ -33,6 +33,21 @@ export type DamageNumberGeometry = {
   scale: number;
 };
 
+export type CombatLabelBounds = Telegraph['rect'];
+
+/** Move an overlapping label straight up while keeping it centered on its owner. */
+export function combatLabelY(bounds: CombatLabelBounds, occupied: readonly CombatLabelBounds[]): number {
+  const gap = 4;
+  let y = bounds.y;
+  for (;;) {
+    const overlap = occupied.find((entry) => bounds.x < entry.x + entry.width + gap
+      && bounds.x + bounds.width + gap > entry.x && y < entry.y + entry.height + gap
+      && y + bounds.height + gap > entry.y);
+    if (!overlap) return y;
+    y = overlap.y - bounds.height - gap;
+  }
+}
+
 /** Places a procedural HP bar above an actor using its live snapshot HP and display size. */
 export function monsterHealthBarGeometry(
   position: Vec2,

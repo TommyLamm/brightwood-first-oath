@@ -33,12 +33,14 @@ import {
   visualEventEffectKey,
 } from './animation.js';
 import {
+  combatLabelY,
   DAMAGE_NUMBER_LIFETIME_MS,
   damageNumberGeometry,
   formatDamageNumber,
   isDamageNumberEvent,
   monsterHealthBarGeometry,
   telegraphCueGeometry,
+  type CombatLabelBounds,
 } from './combat-primitives.js';
 import { bodyOverlapsTelegraph } from '../domain/combat/telegraph.js';
 import {
@@ -1212,6 +1214,34 @@ export function createWorldRenderer(
     const right = viewport.x + viewport.width + margin;
     const bottom = viewport.y + viewport.height + margin;
     const isInViewport = ({ x, y }: Vec2): boolean => x >= left && x <= right && y >= top && y <= bottom;
+    const occupiedLabels: CombatLabelBounds[] = [];
+    const heroFeet = snapshot.player.movement.position;
+    let heroInWarning = false;
+    for (const telegraph of snapshot.telegraphs) {
+      const source = snapshot.monsters.find((monster) => monster.id === telegraph.sourceId);
+      const bossTelegraph = source ? isBossMonster(source.monsterId) : false;
+      const cue = telegraphCueGeometry(telegraph, snapshot.nowMs, source?.lastAttackAtMs, bossTelegraph);
+      if (!cue) continue;
+      heroInWarning ||= snapshot.player.hp > 0 && bodyOverlapsTelegraph(heroFeet, catalog.rules.movement, cue.rect);
+      const { x, y, width, height } = cue.rect;
+      if (x + width < left || x > right || y + height < top || y > bottom) continue;
+      const fillColor = bossTelegraph ? 0xd94442 : 0xef6459;
+      const borderColor = bossTelegraph ? 0xffd071 : 0xff8a73;
+      telegraphGraphics.fillStyle(fillColor, cue.fillAlpha).fillRect(x, y, width, height);
+      telegraphGraphics.lineStyle(cue.borderWidth + 3, 0x2b1e25, .84).strokeRect(x, y, width, height);
+      telegraphGraphics.lineStyle(cue.borderWidth, borderColor, cue.borderAlpha).strokeRect(x, y, width, height);
+      if (cue.progressWidth !== null && cue.progressWidth > 0) {
+        telegraphGraphics.fillStyle(borderColor, cue.borderAlpha).fillRect(x, y, cue.progressWidth, Math.min(4, height));
+      }
+    }
+    if (heroInWarning) {
+      const { x } = heroFeet;
+      const y = heroFeet.y - playerSprite.displayHeight - 15;
+      occupiedLabels.push({ x: x - 15, y: y - 13, width: 30, height: 25 });
+      telegraphGraphics.fillStyle(0x40291d, .96).fillTriangle(x, y - 11, x + 13, y + 10, x - 13, y + 10);
+      telegraphGraphics.lineStyle(2, 0xffe394, 1).strokeTriangle(x, y - 11, x + 13, y + 10, x - 13, y + 10);
+      telegraphGraphics.fillStyle(0xffe394, 1).fillRect(x - 1.5, y - 3, 3, 7).fillCircle(x, y + 7, 1.5);
+    }
     visibleQuestTargets.clear();
     nearestQuestTargets.clear();
     let mentorEdge: Pick<QuestEdgeTarget, 'label' | 'cue'> | undefined;
@@ -1282,7 +1312,10 @@ export function createWorldRenderer(
       const color = questState === 'ready' ? '#c7f8c5' : '#fff4d4';
       if (npcVisual.nameText.text !== label) npcVisual.nameText.setText(label);
       if (npcVisual.nameText.style.color !== color) npcVisual.nameText.setColor(color);
-      if (!questTarget || questMarkerVisible) showWorldObject(npcVisual.nameText);
+      if (!questTarget || questMarkerVisible) {
+        showWorldObject(npcVisual.nameText);
+        occupiedLabels.push(npcVisual.nameText.getBounds());
+      }
       const showMarker = !questTarget && questState !== undefined;
       if (showMarker) drawQuestCue(guidanceGraphics, 'npc', markerGeometry.x, markerGeometry.y, undefined, questState);
       const offset = questTarget || showMarker ? 24 : 0;
@@ -1310,7 +1343,7 @@ export function createWorldRenderer(
         }
         continue;
       }
-      const isNamedBoss = isBossMonster(monster.monsterId);
+      const isNamedBoss = activeVisual.map.boss && isBossMonster(monster.monsterId);
       drawActor(
         key,
         definition.actorKey,
@@ -1338,31 +1371,41 @@ export function createWorldRenderer(
           definition.maxHp,
           content?.width ?? image?.displayWidth ?? Math.max(monster.width, definition.width),
           content?.height ?? image?.displayHeight ?? Math.max(monster.height, definition.height),
-          activeVisual.map.boss && isNamedBoss,
+          isNamedBoss,
         );
+        const questMonster = isQuestMonsterTarget(targets, snapshot.mapId, monster.monsterId);
+        const markerAnchor = { x: bar.x + bar.width / 2, y: bar.y + bar.height / 2 };
+        const showName = isNamedBoss || Math.abs(position.x - heroFeet.x) <= MONSTER_NAME_RANGE_PX
+          || (questMonster && !questEdgeCue(markerAnchor, viewport));
+        const nameText = isNamedBoss ? bossNameText : showName ? monsterNameText(monster.spawnId) : null;
+        const nameGap = isNamedBoss ? 3 : 2;
+        if (nameText) {
+          const label = `${definition.name}${isNamedBoss ? '  ' : ' '}Lv.${definition.level}`;
+          if (nameText.text !== label) nameText.setText(label);
+        }
+        const nameHeight = nameText ? nameText.height + nameGap : 0;
+        const width = Math.max(bar.width + (questMonster ? 48 : 0), nameText?.width ?? 0);
+        const bounds = {
+          x: markerAnchor.x - width / 2, y: bar.y - nameHeight, width, height: nameHeight + bar.height,
+        };
+        const labelY = combatLabelY(bounds, occupiedLabels);
+        const lift = bounds.y - labelY;
+        occupiedLabels.push({ ...bounds, y: labelY });
+        bar.y -= lift;
+        bar.fillY -= lift;
         hpGraphics.fillStyle(0x261f2a, 0.88).fillRect(bar.x - 1, bar.y - 1, bar.width + 2, bar.height + 2);
         hpGraphics.fillStyle(0x342e32, 0.95).fillRect(bar.x, bar.y, bar.width, bar.height);
         hpGraphics.fillStyle(bar.ratio > 0.35 ? 0x76c36d : 0xe2625c, 1)
           .fillRect(bar.fillX, bar.fillY, bar.fillWidth, bar.fillHeight);
-        hpGraphics.lineStyle(activeVisual.map.boss && isNamedBoss ? 2 : 1, activeVisual.map.boss && isNamedBoss ? 0xffd884 : 0x17151b, 0.95)
+        hpGraphics.lineStyle(isNamedBoss ? 2 : 1, isNamedBoss ? 0xffd884 : 0x17151b, 0.95)
           .strokeRect(bar.x, bar.y, bar.width, bar.height);
-        let questMarkerVisible = false;
-        if (isQuestMonsterTarget(targets, snapshot.mapId, monster.monsterId)) {
+        if (questMonster) {
           const y = bar.y + bar.height / 2;
           const beside = bar.x - 15 < viewport.x + 12 ? bar.x + bar.width + 15 : bar.x - 15;
-          questMarkerVisible = guideTarget('monster', monster.monsterId, definition.name, definition.actorKey,
-            { x: bar.x + bar.width / 2, y }, { x: beside, y });
+          guideTarget('monster', monster.monsterId, definition.name, definition.actorKey, markerAnchor, { x: beside, y });
         }
-        if (activeVisual.map.boss && isNamedBoss) {
-          const label = `${definition.name}  Lv.${definition.level}`;
-          if (bossNameText.text !== label) bossNameText.setText(label);
-          bossNameText.setPosition(bar.x + bar.width / 2, bar.y - 3);
-          showWorldObject(bossNameText);
-        } else if (questMarkerVisible || Math.abs(position.x - snapshot.player.movement.position.x) <= MONSTER_NAME_RANGE_PX) {
-          const label = `${definition.name} Lv.${definition.level}`;
-          const nameText = monsterNameText(monster.spawnId);
-          if (nameText.text !== label) nameText.setText(label);
-          nameText.setPosition(bar.x + bar.width / 2, bar.y - 2);
+        if (nameText) {
+          nameText.setPosition(markerAnchor.x, bar.y - nameGap);
           showWorldObject(nameText);
         }
       }
@@ -1563,8 +1606,6 @@ export function createWorldRenderer(
         attackGraphics.lineStyle(3, 0x81dbe3, .45).beginPath().moveTo(x - arrow.facing * 42, y).lineTo(x, y).strokePath();
       }
     }
-    let heroInWarning = false;
-    const heroFeet = snapshot.player.movement.position;
     const { hp, maxHp } = snapshot.player;
     if (lowHealth) {
       const x = heroFeet.x - 19;
@@ -1573,32 +1614,7 @@ export function createWorldRenderer(
       hpGraphics.lineStyle(1, 0xffa091, 1).strokeRoundedRect(x, y, 38, 7, 2);
       hpGraphics.fillStyle(0xff756b, 1).fillRect(x + 2, y + 2, Math.max(1, 34 * hp / maxHp), 3);
     }
-    for (const telegraph of snapshot.telegraphs) {
-      const source = snapshot.monsters.find((monster) => monster.id === telegraph.sourceId);
-      const bossTelegraph = source ? isBossMonster(source.monsterId) : false;
-      const cue = telegraphCueGeometry(telegraph, snapshot.nowMs, source?.lastAttackAtMs, bossTelegraph);
-      if (!cue) continue;
-      heroInWarning ||= snapshot.player.hp > 0 && bodyOverlapsTelegraph(heroFeet, catalog.rules.movement, cue.rect);
-      const { x, y, width, height } = cue.rect;
-      if (x + width < left || x > right || y + height < top || y > bottom) continue;
-      const fillColor = bossTelegraph ? 0xd94442 : 0xef6459;
-      const borderColor = bossTelegraph ? 0xffd071 : 0xff8a73;
-      telegraphGraphics.fillStyle(fillColor, cue.fillAlpha).fillRect(x, y, width, height);
-      telegraphGraphics.lineStyle(cue.borderWidth + 3, 0x2b1e25, .84).strokeRect(x, y, width, height);
-      telegraphGraphics.lineStyle(cue.borderWidth, borderColor, cue.borderAlpha).strokeRect(x, y, width, height);
-      if (cue.progressWidth !== null && cue.progressWidth > 0) {
-        telegraphGraphics.fillStyle(borderColor, cue.borderAlpha).fillRect(x, y, cue.progressWidth, Math.min(4, height));
-      }
-    }
-    if (heroInWarning) {
-      const { x } = heroFeet;
-      const y = heroFeet.y - playerSprite.displayHeight - 15;
-      telegraphGraphics.fillStyle(0x40291d, .96).fillTriangle(x, y - 11, x + 13, y + 10, x - 13, y + 10);
-      telegraphGraphics.lineStyle(2, 0xffe394, 1).strokeTriangle(x, y - 11, x + 13, y + 10, x - 13, y + 10);
-      telegraphGraphics.fillStyle(0xffe394, 1).fillRect(x - 1.5, y - 3, 3, 7).fillCircle(x, y + 7, 1.5);
-    }
-
-    for (const event of snapshot.effects) processVisualEvent(event, snapshot.nowMs);
+    for (const event of snapshot.effects) processVisualEvent(event, snapshot.nowMs, occupiedLabels);
     prunePlayedVisualEventIds(playedVisualEventIds, snapshot.effects);
     pruneEvents(snapshot.nowMs);
     for (const visual of visibleWorldObjects) {
@@ -1691,7 +1707,7 @@ export function createWorldRenderer(
     showWorldObject(object);
   };
 
-  const processVisualEvent = (event: VisualEvent, nowMs: number): void => {
+  const processVisualEvent = (event: VisualEvent, nowMs: number, occupiedLabels: readonly CombatLabelBounds[]): void => {
     if (playedVisualEventIds.has(event.id)) return;
     const textLifetimeMs = event.kind === 'levelup' ? 1500 : EVENT_LIFETIME_MS;
     if (event.atMs + Math.max(textLifetimeMs, EVENT_LIFETIME_MS) <= nowMs) {
@@ -1766,6 +1782,8 @@ export function createWorldRenderer(
         color: '#fff4a8', fontFamily: 'system-ui, sans-serif', fontSize: '24px', fontStyle: 'bold',
         stroke: '#523c2b', strokeThickness: 4,
       }).setOrigin(0.5, 1).setDepth(WORLD_DEPTH.text);
+      const bounds = object.getBounds();
+      object.y += combatLabelY(bounds, occupiedLabels) - bounds.y;
       eventTexts.set(event.id, {
         object,
         expiresAtMs: event.atMs + textLifetimeMs,

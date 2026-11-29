@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Telegraph } from '../contracts/types.js';
 import {
+  combatLabelY,
   DAMAGE_NUMBER_LIFETIME_MS,
   damageNumberGeometry,
   formatDamageNumber,
@@ -11,6 +12,15 @@ import {
 import { bodyOverlapsTelegraph } from '../domain/combat/telegraph.js';
 
 describe('renderer combat primitives', () => {
+  it('stacks name and health blocks above overlapping labels and warnings', () => {
+    const label = { x: 80, y: 100, width: 70, height: 28 };
+    expect(combatLabelY(label, [{ ...label, x: 158 }])).toBe(100);
+    expect(combatLabelY(label, [label])).toBe(68);
+    const warning = { x: 120, y: 65, width: 18, height: 20 };
+    expect(combatLabelY(label, [label, warning])).toBe(33);
+    expect(combatLabelY(label, [warning, label])).toBe(33);
+  });
+
   it('anchors ordinary and boss HP bars above their displayed bodies and clamps HP ratio', () => {
     expect(monsterHealthBarGeometry({ x: 100, y: 300 }, 25, 100, 96, 96, false)).toEqual({
       x: 52,

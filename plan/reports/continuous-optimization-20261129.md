@@ -32,3 +32,9 @@
 - `3a39400` 完成互動提示。`v1.0.0-beta.270` 候選以 Node v24.22.1 通過完整 `npm test`（108 份、785 案）、型別、內容與建置。檢查成品檔名與常見憑證字樣後，以 Playroom tools 1.2.0 完成 pack／validate。ZIP 157,032,574 bytes，SHA-256 `85b987d9c90c0e318411db3db8dc2cac9347c5f6edbf6b33cfd0901db27ab30b`。
 - 正式候選的跨來源 iframe 已複驗 q01、q11、q14、q19 對話和終章回顧，確認初次接取、領獎和接續接取的主要按鈕完整可見，以及營地和教官的互動方向與按鈕狀態。各改動流程以隔離存檔觸發，未重跑整段主線。[本機候選與瀏覽器證據](../../output/playwright/continuous-20261129/beta270-release/)
 - 一起推送 `main` 和附註版號標籤，發布提交為 `bed1858`。[GitHub Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46231755437) 成功，[GitHub Release](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.270) 標為 prerelease，包含唯一 `game.zip`（157,032,457 bytes）。下一項是戰鬥文字遮擋。
+
+## 未發布批次・戰鬥資訊與獎勵
+
+- 怪物名稱與血條一起避開其他標記和攻擊預警。升級字樣在與 NPC 名稱重疊時上移。39 個聚焦測試、型別、內容與建置通過。用隔離無頭 Chrome 確認第一章升級與礦道守望者名稱、冰甲蟹預警與名稱可同時看清。營地實測看見三隻蝸牛的獨立標記，同位置疊放另由幾何測試覆蓋。[升級字樣](../../output/playwright/continuous-20261129/combat-labels/level-up-npc.jpg) · [冰甲蟹預警](../../output/playwright/continuous-20261129/combat-labels/ice-crab-warning.jpg)
+- 調查古礦通行。11/29 截圖依地圖分為 639→547→485 HP。用隔離存檔與正常向右／互動輸入做逐步執行，記錄實際命中來源。試玩裝備走完全程為 639→555→492，古礦入口由兩隻礦岩魔像和一隻鏽甲哨兵命中，守衛祭壇只中一次古礦守衛重擊。穿初始裝備且 AP 全未投資的合法 Lv.30 劍士，無攻擊、無喝藥也走完，HP 660→536→460。這兩個樣本都能離場，故不調整首領或通行規則。未實測瀕死或其他職業的通行。[命中及血量紀錄](../../output/playwright/continuous-20261129/guardian-passage/check-summary.jsonl)
+- 下一項處理滿級獎勵 EXP 說明，另核對訓練靶在 HUD 下的可讀性。
