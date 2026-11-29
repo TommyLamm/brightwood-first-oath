@@ -7,7 +7,7 @@
 - 開始時 5 小時用量 27%（11/29 14:29:28 重置），每週 97%（12/05 03:13:39 重置），仍可使用。香港時間 11/29 14:34:28、15:04:28 的續作已讀回核對，皆啟用、只執行一次，指向原對話。
 - 下一項是收集任務掉落來源，先涵蓋北路的狼牙、冰甲蟹清障、琥珀鱗片的路標及留給旅人的鈴聲。本輪尚未執行遊戲驗證或發布步驟。
 
-## 未發布批次・主線引導
+## v1.0.0-beta.269・主線引導
 
 - 收集任務共用掉落來源與可達地點。優先使用任務區域的來源，同區有多種來源時優先提示任務要求擊敗的怪物。普通掉落與條件掉落仍由原有遊戲邏輯產生。
 - 先以回歸測試重現缺口，修正後 27 個聚焦測試、型別、內容檢查與本機 build 通過。隔離的跨來源 iframe 確認 q09 正常接取後，追蹤、場上怪物、雪痕海岸三個地圖標記和手帳顯示同一來源。[追蹤與場上標記](../../output/playwright/continuous-20261129/drop-source/q09-tracker.jpg) · [地圖標記](../../output/playwright/continuous-20261129/drop-source/q09-map.jpg)
@@ -17,3 +17,4 @@
 - 週用量已達 99%。已查 GitHub `main` 仍為 `07bb829`，beta.268 是帶 `game.zip` 的預覽版，遠端尚無 beta.269 標籤。先處理了較小的文案項目。下一項為本批發布驗收，後續回到 q01、q11、q14、q19 的領獎後交接。
 - `501dace` 完成第一章提示。`v1.0.0-beta.269` 候選以 Node v24.22.1 通過完整 `npm test`（108 份、779 案）、型別檢查、內容檢查及正式建置。檢查成品檔名與常見憑證字樣，固定 Playroom tools 1.2.0 完成 pack 與 validate。ZIP 157,031,692 bytes，SHA-256 `3651fa000a53b68f28943fd7739d49d41ae45f1cce751b83018a327eafd2f993`。[本機候選與瀏覽器證據](../../output/playwright/continuous-20261129/beta269-release/)
 - 正式候選以 1280×720 隔離無頭 Chrome，在版本子目錄及跨來源 sandbox iframe 驗收第一章與收集引導兩項流程，未出現頁面、console 或 HTTP 錯誤。未擴大至完整四區、音效、全螢幕與正式 Playroom 帳號。
+- 週額度一度用完，自動審核中止推送，Git 指令未執行。使用者兌換 Full reset 後，讀回兩個視窗皆 0%，重新排定 11/29 香港時間 18:47:52 與 19:17:52 的一次性續作。重新核對遠端後一起推送 `main` 與附註標籤，提交 `07deecd`。[GitHub Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46230389588) 已成功，[GitHub Release](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.269) 標為 prerelease，包含唯一 `game.zip`（157,031,576 bytes）。下一項為領獎後的主線交接。
