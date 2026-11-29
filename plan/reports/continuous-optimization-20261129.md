@@ -45,3 +45,9 @@
 - `216e944` 完成訓練靶名稱。`v1.0.0-beta.271` 候選以 Node v24.22.1 通過完整 `npm test`（108 份、787 案）、型別、內容與建置。檢查成品檔名與常見憑證字樣，Playroom tools 1.2.0 完成 pack／validate。ZIP 157,033,051 bytes，SHA-256 `d8967da1a633e690607d7a4490a4cd9ccf8a7388479fff2a139f8daf92d85e75`。
 - 在正式候選的版本子目錄及跨來源 iframe 複驗冰甲蟹預警、第一章升級、營地怪物標記、盜賊訓練靶、未滿級與滿級任務獎勵。戰鬥與獎勵腳本均無頁面、console 或 HTTP 錯誤。未驗其他尺寸、四職業完整通關與正式平台帳號。[本機候選與瀏覽器證據](../../output/playwright/continuous-20261129/beta271-release/)
 - `main` 和附註標籤一起推送，發布提交 `a73c61e`。[GitHub Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46233115814) 成功，[GitHub Release](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.271) 標為 prerelease，包含唯一 `game.zip`（157,032,934 bytes）。下一步是弓箭手正常通關測試。
+
+## 四職業實玩・弓箭手
+
+- 以 beta.271 在全新隔離 origin 由標題建角。用射箭完成 q01，領獎後正常前往木葉鎮，向青翎接取 q02。以遊戲地形圖定位兩座梯子，以正常移動與射箭命中三靶，回青翎領獎，成為 Lv.10 弓箭手。裝備木葉長弓、分配敏捷並學習二連射後，向岩嶺教官接取 q03，走東側出口進入嫩芽林道。
+- 用「查看地點」查地上的林心種子，再正常移動及拾取，目前已持有 2／5，HP 166。這段實玩未出現頁面、console 或 HTTP 錯誤。下一步收集剩餘種子，回木葉鎮領獎後接菌林調查，後續二轉與 q04–q19 未完成。[第一個狩獵區證據](../../output/playwright/continuous-20261129/classes/archer/q01-archer-hunt.jpg) · [一轉](../../output/playwright/continuous-20261129/classes/archer/q02-archer-job.jpg)
+- [最新正常進度](../../output/playwright/continuous-20261129/classes/archer/checkpoint-live.json) 從瀏覽器的隔離存檔原樣匯出。暫停的專用 session 為 `bw-cont-1129-archer`，遊戲與宿主只聽 48031／48032。用同目錄的 `play.ps1` 管理此 session。若服務已關閉，重新開啟同一 profile 後按「繼續冒險」。
