@@ -65,8 +65,16 @@
 - `main` 和附註標籤一起推送，發布提交 `aedfa99`。[GitHub Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46257433027) 成功。[GitHub Release](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.272) 標為 prerelease，唯一 `game.zip` 已上傳（157,033,031 bytes）。
 - 原實玩存檔已從洞窟正常返程，向雪芽領取並裝備冰潮長弓，依東側指引進入琥珀砂岸接 q12。正常擊退三隻琥珀蠍、拾齊三枚琥珀甲片後重現領獎前的對話誤報砂丘關道已開，且怪物、材料名稱與追蹤目標不一致。下一項修正此處。[冰潮領獎指引](../../output/playwright/continuous-20261129/classes/archer/q11-archer-reward-route.jpg) · [砂丘關道關卡](../../output/playwright/continuous-20261129/classes/archer/q12-gate-before-claim.jpg) · [琉砂領獎前對話](../../output/playwright/continuous-20261129/classes/archer/q12-dialogue-before-fix.jpg)
 
-## 待發布・砂海主線指引
+## v1.0.0-beta.273・砂海主線指引
 
 - q12 的任務名稱、描述與對話沿用既有的琥珀甲片、琥珀蠍名稱，並說明向琉砂領獎後從砂岸東側進砂丘關道。50 個相關測試、型別、內容和建置通過。以正常進度的存檔複本核對可交付對話，實際領獎、接 q13 後走進砂丘關道。原實玩存檔也已到同一節點，下一項是日井古道。[更新後對話](../../output/playwright/continuous-20261129/sand-delivery/q12-dialogue-after-fix.jpg) · [領獎後進關道](../../output/playwright/continuous-20261129/sand-delivery/q12-pass-after-claim.jpg)
 - 原存檔正常擊退兩隻日井甲蟲並領取 q13 獎勵。領獎前，琉砂說會拿到經驗，獎勵列同時明示 Lv.30 EXP 停止累積。對話改為寫明領取金幣與開門條件。聚焦整合測試、型別及內容通過，修正後的單句計入發布驗收。實玩接下 q14，走過日井盆地並擊敗日井守衛。下一項核對勝利卡與不同職業的獎勵。[原始對話](../../output/playwright/continuous-20261129/classes/archer/q13-before-claim.jpg) · [日井守衛勝利卡](../../output/playwright/continuous-20261129/classes/archer/q14-archer-victory.jpg)
 - 弓箭手擊敗日井守衛後，原結算卡寫著回琉砂領取日井誓刃。勝利卡現在使用該職業的實際獎勵名與任務狀態，已領獎時顯示日井誓約完成。20 個相關測試、型別、內容與建置通過，四職業武器與已領獎分支由測試覆蓋。無頭隔離存檔重新打贏日井守衛，確認弓箭手勝利卡顯示日井誓弓與返程按鈕。也以驗證後的 q13 階段存檔複驗金幣與滿級 EXP 顯示。下一項是砂海三項修正的發布驗收。[日井古道對話](../../output/playwright/continuous-20261129/sunwell-victory/q13-dialogue-after-fix.jpg) · [修正後勝利卡](../../output/playwright/continuous-20261129/sunwell-victory/q14-archer-victory.jpg)
+- 三項修正分別提交 `fc12d63`、`e1b48aa`、`4ad1ceb`。以 Node v24.22.1 通過完整 npm test（108 份、795 案）、型別、內容、正式建置及 Playroom tools 1.2.0 pack／validate，成品檔名和常見憑證格式檢查無命中。本機 ZIP 157,033,155 bytes，SHA-256 `5befc3a9a5d6724ad093abbb3bd2e6dd577c2cd3f00bba4749d62d830bd8dcb7`。
+- 發布 ZIP 的跨來源 iframe 實際領取琥珀甲片任務獎勵後進關道、核對滿級日井古道的可交付對話，並重打日井守衛確認武器名與返程按鈕。無頁面、console 或 HTTP 錯誤。其他職業的同一結算卡由聚焦測試覆蓋，正式帳號、雲端存檔與音效未驗。[發布候選與截圖](../../output/playwright/continuous-20261129/beta273-release/)
+- `main` 和附註標籤一起推送，發布提交 `c109480`。[GitHub Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46258657647) 成功。[GitHub Release](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.273) 標為 prerelease，唯一 `game.zip` 已上傳（157,033,039 bytes）。
+
+## 四職業實玩・弓箭手第四區
+
+- 正常返程向琉砂領取 q14 日井誓弓並裝備，接 q15，按指引爬左側梯子搭南方航路到潮痕營站。向芷衡領獎後，在盤根石道擊退三隻苔陶蟲、回報 q16，再穿過石道東側進回聲長廊。向行舟接 q17，正常爬梯調律東西回聲碑並擊退兩隻斷弦木偶。向行舟領獎，接 q18 後走入誓鐘內殿。這段無頁面、console 或 HTTP 錯誤。接下來挑戰失序司鐘者及完成歸途。[日井領獎後路線](../../output/playwright/continuous-20261129/classes/archer/q14-archer-reward-route.jpg) · [東回聲碑](../../output/playwright/continuous-20261129/classes/archer/q17-east-stele.jpg)
+- 以神射正常擊敗失序司鐘者，返潮痕營站向芷衡領取並裝備守誓旅冠。接下歸途，搭航路回木葉鎮向岩嶺教官領取 q19 獎勵，開啟冒險手帳確認「世界旅程已完成」。隔離存檔顯示 q01–q19 全部已領，無頁面、console 或 HTTP 錯誤。弓箭手的神射已走完整條主線，遊俠另驗技能切換與施放。支線、刻意倒下與重試、純鍵盤及其他尺寸仍待專項驗證。下一個實玩職業是劍士。[司鐘者勝利](../../output/playwright/continuous-20261129/classes/archer/q18-archer-victory.jpg) · [世界旅程](../../output/playwright/continuous-20261129/classes/archer/q19-archer-world-completion.jpg) · [通關存檔](../../output/playwright/continuous-20261129/classes/archer/checkpoint-live.json)
