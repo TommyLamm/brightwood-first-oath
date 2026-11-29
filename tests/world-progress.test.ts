@@ -4,10 +4,12 @@ import type { SaveData } from '../src/contracts/types.js';
 import { rulesCatalog } from '../src/content/rules/index.js';
 import { worldCatalog } from '../src/content/world/index.js';
 import { startNewGame } from '../src/app/gameplay.js';
+import { getQuestViews } from '../src/domain/quests/index.js';
 import {
   deriveWorldProgress,
   frostRouteMarkerInspectCommand,
   groupWorldQuests,
+  nextMainlineDialogueGuide,
   saveUpgradeConfirmCommand,
   saveUpgradePrompt,
   worldQuestGroupId,
@@ -26,6 +28,35 @@ function quest(questId: string, status: QuestView['status']): Pick<QuestView, 'q
 }
 
 describe('four-region journal progress', () => {
+  it.each([
+    [1, 'camp', 'guide', 3, '劍士的選擇', '東側出口前往木葉鎮找岩嶺教官', false],
+    [11, 'frost-shore', 'frost-guide', 30, '琥珀鱗片的路標', '東側出口前往琥珀砂岸找琉砂', false],
+    [11, 'frost-shore', 'frost-guide', 29, '琥珀鱗片的路標', '需要等級 30 才能通過', false],
+    [14, 'sand-glass-shore', 'sands-guide', 30, '南方的錯拍', '先爬上左側梯子，再走南方航路前往潮痕營站找芷衡', true],
+  ] as const)('gives the next mainline handoff after quest %i', (claimed, mapId, npcId, level, title, route, atGiver) => {
+    const data = save();
+    data.player.level = level;
+    data.location = { mapId, spawnId: 'left' };
+    for (let i = 1; i <= claimed; i++) {
+      data.quests['q' + String(i).padStart(2, '0')] = { status: 'claimed', counters: {} };
+    }
+    const view = { catalog, saveData: data, questViews: getQuestViews(data, catalog) };
+    const guide = nextMainlineDialogueGuide(view, npcId);
+    expect(guide?.title).toBe(title);
+    expect(guide?.text).toContain(route);
+    expect(guide?.atGiver).toBe(atGiver);
+  });
+
+  it('keeps the existing world ending after the final mainline reward', () => {
+    const data = save();
+    data.location = { mapId: 'town', spawnId: 'left' };
+    for (let i = 1; i <= 19; i++) {
+      data.quests['q' + String(i).padStart(2, '0')] = { status: 'claimed', counters: {} };
+    }
+    expect(nextMainlineDialogueGuide({ catalog, saveData: data, questViews: getQuestViews(data, catalog) }, 'mentor')).toBeUndefined();
+    expect(deriveWorldProgress(data).worldComplete).toBe(true);
+  });
+
   it('derives each chapter only from its final claimed main quest', () => {
     const data = save();
     data.flags.chapterComplete = true;

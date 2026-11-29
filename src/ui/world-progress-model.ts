@@ -1,8 +1,12 @@
 import type { QuestView } from '../contracts/definitions.js';
 import type { CommandDraft } from '../contracts/commands.js';
 import type { SaveData } from '../contracts/types.js';
-import type { SaveUpgradeRequired } from '../contracts/ports.js';
+import type { SaveUpgradeRequired, UiSnapshot } from '../contracts/ports.js';
+import { portalBlockMessage } from '../app/interaction-target.js';
+import { findOpenQuestRoute } from '../app/quest-route.js';
+import { directLadderRoutes } from '../domain/movement/index.js';
 import { SAVE_FORMAT_VERSION } from '../persistence/validate.js';
+import { resolveNpcMapTarget } from './npc-map-target.js';
 
 export type WorldQuestGroupId = 'leaf' | 'frost' | 'sand' | 'ruins' | 'sidequests';
 
@@ -26,6 +30,48 @@ export const WORLD_QUEST_GROUPS: readonly WorldQuestGroupDefinition[] = [
   { id: 'ruins', label: '遠古遺跡主線', questIds: range(15, 19), kind: 'mainline', completionQuestId: 'q19' },
   { id: 'sidequests', label: '四區支線', questIds: ['q20', 'q21', 'q22'], kind: 'sidequest' },
 ];
+
+const mainlineQuestIds = WORLD_QUEST_GROUPS.filter(({ kind }) => kind === 'mainline').flatMap(({ questIds }) => questIds);
+const exitLabels: Readonly<Record<string, string>> = {
+  east: '東側出口', west: '西側出口', north: '北側出口', south: '南方航路',
+};
+
+export function nextMainlineDialogueGuide(
+  { catalog, saveData, questViews }: Pick<UiSnapshot, 'catalog' | 'saveData' | 'questViews'>, npcId: string,
+): { questId: string; title: string; text: string; atGiver: boolean } | undefined {
+  if (!saveData) return;
+  const nextIndex = mainlineQuestIds.findIndex((id) => saveData.quests[id]?.status !== 'claimed');
+  if (nextIndex < 1) return;
+  const previous = questViews.find(({ questId }) => questId === mainlineQuestIds[nextIndex - 1]);
+  const next = questViews.find(({ questId }) => questId === mainlineQuestIds[nextIndex]);
+  if (previous?.turnInNpcId !== npcId || next?.status !== 'available' || !next.giverNpcId) return;
+
+  const atGiver = next.giverNpcId === npcId;
+  const completedChapter = WORLD_QUEST_GROUPS.find(({ completionQuestId }) => completionQuestId === previous.questId);
+  const contactId = atGiver ? completedChapter?.nextNpcId : next.giverNpcId;
+  const contact = contactId && resolveNpcMapTarget(catalog.world, contactId);
+  if (!contact) return;
+
+  const guide = { questId: next.questId, title: next.title, atGiver };
+  const { mapId } = saveData.location;
+  if (mapId === contact.mapId) return { ...guide, text: '與' + contact.npcName + '交談。' };
+
+  const map = catalog.world.maps[mapId];
+  const firstStep = findOpenQuestRoute(saveData, catalog.world, new Set([contact.mapId]))?.steps[0];
+  const exit = map?.portals.find(({ id }) => id === firstStep?.exitId)
+    ?? map?.portals.find(({ targetMapId }) => targetMapId === contact.mapId);
+  const destination = contact.mapName + '找' + contact.npcName + '。';
+  if (!map || !exit) return { ...guide, text: '前往' + destination };
+
+  const direction = exitLabels[exit.id.split(/[:-]/).at(-1) ?? ''] ?? '前往' + catalog.world.maps[exit.targetMapId]?.name + '的出口';
+  const npc = map.npcs.find((placement) => placement.npcId === npcId);
+  const ladder = npc && exit.y < npc.y && directLadderRoutes(map, catalog.rules.movement, [exit])
+    .find((route) => route.direction === 'up')?.ladder;
+  const travel = ladder && npc ? '先爬上' + (ladder.x < npc.x ? '左側' : '右側') + '梯子，再走' : '從';
+  const via = exit.targetMapId === contact.mapId ? '' : (catalog.world.maps[exit.targetMapId]?.name ?? '') + '，再前往';
+  const condition = portalBlockMessage(saveData, exit, catalog) ?? '';
+  return { ...guide, text: condition + travel + direction + '前往' + via + destination };
+}
 
 export type WorldChapterProgress = WorldQuestGroupDefinition & {
   complete: boolean;

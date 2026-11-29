@@ -16,7 +16,7 @@ import { controlImage, decorateControl, installControlSkins } from './control-ar
 import { buildQuestRewards, buildVisualStats, buildVisualQuests, chooseJournalQuest, objectivePlaces, questActorPortrait } from './illustrated-panels.js';
 import { buildWorldMap } from './world-map.js';
 import { PLANNED_REGIONS, savedProgressDisplayMapId } from './world-map-model.js';
-import { deriveWorldProgress, frostRouteMarkerInspectCommand, groupWorldQuests, saveUpgradeConfirmCommand, saveUpgradePrompt } from './world-progress-model.js';
+import { deriveWorldProgress, frostRouteMarkerInspectCommand, groupWorldQuests, nextMainlineDialogueGuide, saveUpgradeConfirmCommand, saveUpgradePrompt } from './world-progress-model.js';
 import {
   DEFAULT_KEY_BINDINGS,
   findKeyBindingConflict,
@@ -4214,6 +4214,15 @@ function buildDialoguePanel(document: Document, view: UiSnapshot, parent: HTMLEl
     if (!shownInCards.has(line)) lines.append(makeElement(document, 'p', '', line));
   }
   parent.append(lines);
+  const nextMainline = nextMainlineDialogueGuide(view, interaction.npcId);
+  if (nextMainline && !nextMainline.atGiver) {
+    const guide = makeElement(document, 'article', 'ms-dialogue-quest');
+    guide.append(
+      makeElement(document, 'h4', '', '下一段主線「' + nextMainline.title + '」'),
+      makeElement(document, 'p', 'ms-detail-copy', nextMainline.text),
+    );
+    parent.append(guide);
+  }
   if (interaction.npcId === 'mentor') {
     const ending = buildWorldEndingFeedback(document, view, false);
     if (ending) parent.append(ending);
@@ -4261,6 +4270,9 @@ function buildDialoguePanel(document: Document, view: UiSnapshot, parent: HTMLEl
       makeElement(document, 'p', 'ms-detail-copy', npcText),
       makeElement(document, 'p', 'ms-panel-note', definition.summary),
     );
+    if (nextMainline?.atGiver && nextMainline.questId === quest.questId) {
+      card.append(makeElement(document, 'p', 'ms-panel-note', '接取後，' + nextMainline.text));
+    }
     if (quest.status === 'available') {
       card.append(makeDialogueObjectives(document, view, quest));
       card.append(buildQuestRewards(document, view, quest, 'h5'));
