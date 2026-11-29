@@ -91,6 +91,7 @@
 - 劍衛近戰打倒雪狼並拾齊六枚霜牙，領獎後進霜松隘道。正常擊退六隻冰甲蟹、拾到五枚冰殼，領獎後剩一枚。走入洞窟後以重斬、普通攻擊、戰吼及補給擊敗冰潮守望獸。依持續勝利提示返雪痕海岸，向雪芽領取冰潮長鋒並裝備，順利前往琥珀砂岸接 q12。這段無頁面、console 或 HTTP 錯誤。[冰甲蟹清障交付](../../output/playwright/continuous-20261129/classes/swordsman/q10-swordsman-delivery.jpg) · [守望獸勝利](../../output/playwright/continuous-20261129/classes/swordsman/q11-swordsman-warden-victory.jpg) · [跨區指引](../../output/playwright/continuous-20261129/classes/swordsman/q11-swordsman-reward-route.jpg)
 - 劍衛擊退三隻琥珀蠍、拾齊三枚琥珀甲片。測試腳本中斷後留在未暫停的砂岸，角色倒下。正常復活、穿回砂岸，確認 3 次擊倒、3 枚甲片與 9,723 金幣均保留。向琉砂領取 q12 獎勵、接 q13 並正常通過東側出口。下一項是日井古道。[砂岸領獎對話](../../output/playwright/continuous-20261129/classes/swordsman/q12-swordsman-dialogue.jpg)
 - 劍衛正常擊退兩隻日井甲蟲、領 q13、穿過日井盆地，靠近並面向日井守衛後以重斬、普通攻擊與戰吼獲勝。回琉砂領 q14 日井誓刃並裝備，爬左梯走南方航路，向芷衡完成 q15。從潮痕營站進盤根石道擊退三隻苔陶蟲，返營領 q16 並進回聲長廊。無頁面、console 或 HTTP 錯誤。下一項是兩段回聲。[日井勝利](../../output/playwright/continuous-20261129/classes/swordsman/q14-swordsman-victory.jpg) · [砂海南方航路](../../output/playwright/continuous-20261129/classes/swordsman/q14-swordsman-reward-route.jpg)
+- 劍衛以正常爬梯調律東西兩座回聲碑並擊退兩隻木偶，完成 q17。進誓鐘內殿近身擊敗失序司鐘者，回潮痕營站領取守誓旅冠，再由營站航路回木葉鎮向岩嶺教官領 q19。冒險手帳顯示「世界旅程已完成」，隔離存檔 q01–q19 全部已領。無頁面、console 或 HTTP 錯誤。狂劍已驗技能施放，實戰和後續路線待驗。[司鐘者勝利](../../output/playwright/continuous-20261129/classes/swordsman/q18-swordsman-victory.jpg) · [世界旅程](../../output/playwright/continuous-20261129/classes/swordsman/q19-swordsman-world-completion.jpg)
 
 ## 四職業實玩・法師
 
@@ -98,3 +99,4 @@
 - 專用 session 為 `bw-cont-1129-mage`，遊戲與宿主只聽 48141／48142。[正常進度存檔](../../output/playwright/continuous-20261129/classes/mage/checkpoint-live.json) 從該 session 原樣匯出。
 - 法師以魔力彈、普通魔杖彈及拾取集齊五枚林心種子，向教官領 q03。裝備輕革甲後進菌傘深林，擊退六隻菌傘菇並拾齊四份孢子，Lv.17 完成 q04。無頁面、console 或 HTTP 錯誤。下一項是穿越赤岩與二轉。[林心種子](../../output/playwright/continuous-20261129/classes/mage/q03-mage-seeds.jpg) · [菌林目標](../../output/playwright/continuous-20261129/classes/mage/q04-mage-mushrooms.jpg)
 - 法師在赤岩擊退八隻野豬完成 q05。以 Lv.21 的同一二轉前存檔分別選元素與秘法，正常切換第 3 格並施放極寒新星（MP 192→168）及汲魔彈（192→178）。秘法的實戰回魔及後續路線未驗。元素主線進行 q06 時曾倒下，正常復活回城保留兩枚印記。補紅藥、藍藥並把魔力彈升到 7，再返回赤岩。下一項是完成 q06。[元素](../../output/playwright/continuous-20261129/classes/mage/elementalist-slot3.jpg) · [秘法](../../output/playwright/continuous-20261129/classes/mage-arcanist/arcanist-slot3.jpg)
+- 元素法師以較遠站位繼續擊倒赤背野豬、拾齊六枚印記，裝備精製星晶杖向礦道守望者領 q06。確認六枚全數扣除，升 Lv.25 並接 q07。無頁面、console 或 HTTP 錯誤。下一步裝備鐵環甲並進古礦入口。[山徑印記](../../output/playwright/continuous-20261129/classes/mage/q06-mage-emblems.jpg)
