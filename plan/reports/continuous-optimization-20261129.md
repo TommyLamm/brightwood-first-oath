@@ -101,8 +101,10 @@
 - 法師在赤岩擊退八隻野豬完成 q05。以 Lv.21 的同一二轉前存檔分別選元素與秘法，正常切換第 3 格並施放極寒新星（MP 192→168）及汲魔彈（192→178）。秘法的實戰回魔及後續路線未驗。元素主線進行 q06 時曾倒下，正常復活回城保留兩枚印記。補紅藥、藍藥並把魔力彈升到 7，再返回赤岩。下一項是完成 q06。[元素](../../output/playwright/continuous-20261129/classes/mage/elementalist-slot3.jpg) · [秘法](../../output/playwright/continuous-20261129/classes/mage-arcanist/arcanist-slot3.jpg)
 - 元素法師以較遠站位繼續擊倒赤背野豬、拾齊六枚印記，裝備精製星晶杖向礦道守望者領 q06。確認六枚全數扣除，升 Lv.25 並接 q07。無頁面、console 或 HTTP 錯誤。下一步裝備鐵環甲並進古礦入口。[山徑印記](../../output/playwright/continuous-20261129/classes/mage/q06-mage-emblems.jpg)
 - 正常穿上鐵環甲後進古礦，上下層各路線以魔力彈與魔杖彈累計擊退六隻魔像與六隻哨兵，返山徑領 q07 並換上鐵盔。以普通魔杖彈、魔力彈和補給擊敗古礦守衛，升 Lv.30，收到守衛核心與守衛岩晶杖。依勝利卡返城走東路、手動交付 q08，再走祭壇東側航路到雪痕海岸。無頁面、console 或 HTTP 錯誤。下一項是霜雪群島。[古礦近況](../../output/playwright/continuous-20261129/classes/mage/q07-mage-mine.jpg) · [法師勝利](../../output/playwright/continuous-20261129/classes/mage/q08-mage-victory.jpg)
+- 法師正常完成六枚霜牙、六隻冰甲蟹及四枚冰殼的交付，走入洞窟用魔力彈擊敗冰潮守望獸，返雪芽領冰潮霜晶杖。進琥珀砂岸，擊退三隻琥珀蠍、拾齊三枚琥珀甲片，再於關道擊退兩隻日井甲蟲。領 q12、q13 後正常走到祭壇，擊敗日井守衛，勝利卡顯示日井誓杖。返回琉砂領取並裝備武器，搭南方航路到潮痕營站，向芷衡完成 q15。無頁面、console 或 HTTP 錯誤。下一項是盤根石道。[冰潮勝利](../../output/playwright/continuous-20261129/classes/mage/q11-mage-warden-victory.jpg) · [日井勝利](../../output/playwright/continuous-20261129/classes/mage/q14-mage-victory.jpg)
 
 ## 四職業實玩・盜賊
 
 - 以 beta.273 從標題在新隔離 origin 建立盜賊，正常近戰完成 q01，到木葉鎮爬梯找夜嵐接 q02。普攻命中近身靶，技能 1 兩段命中連刺靶，見紅框提示後正常走出範圍。手動領獎為 Lv.10 盜賊，裝備木葉雙刃、學雙刃連刺並分配敏捷。下梯找教官，從嫩芽林道拾齊林心種子，回木葉鎮領 q03。無頁面、console 或 HTTP 錯誤。接續菌林調查，二轉待驗。[撤離試煉](../../output/playwright/continuous-20261129/classes/rogue/q02-rogue-retreat.jpg) · [盜賊一轉](../../output/playwright/continuous-20261129/classes/rogue/q02-rogue-job.jpg)
 - 專用 session 為 `bw-cont-1129-rogue`，只聽 48161／48162。[正常進度存檔](../../output/playwright/continuous-20261129/classes/rogue/checkpoint-live.json) 從該遊戲原樣匯出。
+- 盜賊在菌林倒下後正常返回木葉鎮，保留四隻菌傘菇和四份孢子。補給並提升連刺後返林，累計擊退六隻並完成 q04。進赤岩擊退八隻野豬，Lv.21 領 q05。以同一二轉前存檔分別選影刃與飛鏢，切換第 3 格並施放淬毒突刺與迴旋三鏢，兩者 MP 均為 108→92。飛鏢的後續實戰待驗。主存檔以影刃補給、提升連刺到 8，接續 q06。[影刃](../../output/playwright/continuous-20261129/classes/rogue/shadowblade-slot3.jpg) · [飛鏢](../../output/playwright/continuous-20261129/classes/rogue-thrower/thrower-slot3.jpg)
