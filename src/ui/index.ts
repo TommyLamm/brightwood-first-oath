@@ -739,6 +739,7 @@ export function createUi(
   const returnTownButton = makeButton(document, '返回城鎮', 'return-town', { className: 'ms-button ms-button--secondary' });
   const returnTownText = returnTownButton.querySelector('.ms-control-label') ?? returnTownButton;
   const bossLootNotice = makeElement(document, 'span', 'ms-boss-loot-notice');
+  bossLootNotice.setAttribute('role', 'status');
   bossLootNotice.hidden = true;
   actionBar.append(returnTownButton, bossLootNotice);
   systemControls.append(keyGuide, pauseButton);
@@ -849,6 +850,7 @@ export function createUi(
   let lastFooterActionStatus: UiSnapshot['saveStatus'] | null = null;
   let lastStarterControls: KeyBindings | null = null;
   let lastBossLoot: UiSnapshot['pendingBossLoot'];
+  let lastDefeatedBossName: UiSnapshot['defeatedBossName'];
   let selectedBagIndex: number | null = null;
   let inventoryFilter: InventoryFilter = 'all';
   let shopFilter: ShopFilter = 'all';
@@ -1509,7 +1511,7 @@ export function createUi(
     const townVisited = view.saveData?.visitedMaps.includes('town') === true;
     const showDialogue = playing && view.canResumeDialogue === true;
     const actionControls = [playing, focusBlocked, Boolean(player), mapId, townVisited, view.canReturnTown,
-      view.returnMapName, view.pendingBossLoot, showDialogue, view.canTrade];
+      view.returnMapName, view.pendingBossLoot, view.defeatedBossName, showDialogue, view.canTrade];
     if (sameRenderInputs(actionControls, lastActionControls)) {
       updateInteractionHint(view);
       return;
@@ -1527,13 +1529,15 @@ export function createUi(
         ? '首領戰尚未結束，暫時不能返回城鎮。'
         : '目前狀態不允許回城。';
     const pendingLoot = playing ? view.pendingBossLoot : undefined;
-    if (lastBossLoot !== pendingLoot) {
+    if (lastBossLoot !== pendingLoot || lastDefeatedBossName !== view.defeatedBossName) {
       lastBossLoot = pendingLoot;
+      lastDefeatedBossName = view.defeatedBossName;
       bossLootNotice.hidden = !pendingLoot;
       if (pendingLoot) {
         const icon = makeInterfaceIcon(document, view, pendingLoot.iconKey, '', 'ms-boss-loot-notice__icon');
         icon.setAttribute('aria-hidden', 'true');
-        bossLootNotice.replaceChildren(icon, pendingLoot.name + '待拾取');
+        const title = (view.defeatedBossName ?? '首領') + '已擊敗';
+        bossLootNotice.replaceChildren(icon, title + ' · ' + pendingLoot.name + '待拾取');
       }
     }
     const mapPanelButton = panelButtons.get('map');

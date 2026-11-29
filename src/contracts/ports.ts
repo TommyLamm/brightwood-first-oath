@@ -280,6 +280,7 @@ export type UiSnapshot = {
   canReturnTown: boolean;
   returnMapName?: string;
   respawnMapName?: string;
+  defeatedBossName?: string;
   pendingBossLoot?: Pick<ItemDef, 'name' | 'iconKey'>;
   nowMs: number;
   skillReadyAtMs: Record<Id, number>;

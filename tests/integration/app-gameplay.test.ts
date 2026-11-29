@@ -694,6 +694,10 @@ describe('app gameplay vertical slice', () => {
     const warden = gameplay.monsters.find(({ monsterId }) => monsterId === 'frost-tide-warden')!;
     gameplay.monsters = [{ ...warden, hp: 1, movement: { ...warden.movement, position: { x: spawn.x, y: 600 } } }];
     gameplay.movement = { ...gameplay.movement, position: { x: spawn.x - 40, y: 600 }, facing: 1 };
+    gameplay.drops = [{
+      id: nextEntityId(), itemId: 'ice-shell', quantity: 1, coins: 0,
+      position: gameplay.movement.position, expiresAtMs: 10_000,
+    }];
     const originalCoins = gameplay.saveData.player.coins;
 
     let screen: ReturnType<typeof stepGameplay>['screen'] = 'playing';
@@ -711,36 +715,50 @@ describe('app gameplay vertical slice', () => {
       });
       gameplay = step.gameplay!;
       screen = step.screen;
-      if (screen === 'result') break;
+      if (gameplay.bossResult) break;
     }
 
-    expect(screen).toBe('result');
+    expect(screen).toBe('playing');
     expect(gameplay.bossResult).toBe(true);
     expect(gameplay.saveData.player.coins).toBeGreaterThan(originalCoins);
     expect(gameplay.saveData.flags).toEqual({ bossDefeated: true, chapterComplete: true });
     expect(createUiSnapshot({ ...createInitialAppState(45, 'warden-return-view'), catalog, gameplay, screen, gameTimeMs: nowMs })?.returnMapName)
       .toBe('雪痕海岸');
+    expect(createUiSnapshot({ ...createInitialAppState(45, 'warden-loot-view'), catalog, gameplay, screen, gameTimeMs: nowMs }))
+      .toMatchObject({ defeatedBossName: '冰潮守望獸', pendingBossLoot: { name: '冰殼' } });
+    const afterPickup = stepGameplay(gameplay, {
+      catalog,
+      commands: [{ seq: 2, type: 'pickup', payload: {} }],
+      input: { moveX: 0, climbY: 0, jumpPressed: false, downHeld: false },
+      dtSeconds: 1 / 60,
+      nowMs: nowMs + 10,
+      random: createSeededRandom(45),
+      nextEntityId,
+    });
+    expect(afterPickup.screen).toBe('result');
+    expect(afterPickup.gameplay?.saveData.player.bag).toContainEqual({ itemId: 'ice-shell', quantity: 1 });
+    gameplay = afterPickup.gameplay!;
 
     const retry = stepGameplay(gameplay, {
       catalog,
-      commands: [{ seq: 2, type: 'retryBoss', payload: {} }],
+      commands: [{ seq: 3, type: 'retryBoss', payload: {} }],
       input: { moveX: 0, climbY: 0, jumpPressed: false, downHeld: false },
       dtSeconds: 0,
-      nowMs: nowMs + 10,
+      nowMs: nowMs + 20,
       random: createSeededRandom(46),
       nextEntityId,
     }).gameplay!;
     expect(retry.pendingTransition).toMatchObject({ mapId: 'frost-tide-cavern', spawnId: 'left', after: 'retryBoss' });
-    const restarted = completeMapTransition(retry, catalog, nextEntityId, nowMs + 20).gameplay!;
+    const restarted = completeMapTransition(retry, catalog, nextEntityId, nowMs + 30).gameplay!;
     expect(restarted.bossResult).toBe(false);
     expect(restarted.saveData.flags).toEqual({ bossDefeated: true, chapterComplete: true });
 
     const returnFlow = stepGameplay(gameplay, {
       catalog,
-      commands: [{ seq: 3, type: 'returnTown', payload: {} }],
+      commands: [{ seq: 4, type: 'returnTown', payload: {} }],
       input: { moveX: 0, climbY: 0, jumpPressed: false, downHeld: false },
       dtSeconds: 0,
-      nowMs: nowMs + 30,
+      nowMs: nowMs + 40,
       random: createSeededRandom(47),
       nextEntityId,
     }).gameplay!;

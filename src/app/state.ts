@@ -247,6 +247,7 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
     : undefined;
   const firstLoot = groundLoot?.find(({ itemId }) => itemId && catalog.rules.items[itemId]?.kind === 'quest') ?? groundLoot?.[0];
   const pendingBossLoot = firstLoot?.itemId ? catalog.rules.items[firstLoot.itemId] : undefined;
+  const defeatedBossId = gameplay?.bossResult ? map?.monsters.find(({ monsterId }) => isBossMonster(monsterId))?.monsterId : undefined;
 
   return {
     screen: state.screen,
@@ -260,6 +261,7 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
     panelDanger,
     returnMapName,
     respawnMapName,
+    defeatedBossName: defeatedBossId ? catalog.rules.monsters[defeatedBossId]?.name : undefined,
     pendingBossLoot,
     bossVitals: boss && bossDefinition ? {
       name: bossDefinition.name,
