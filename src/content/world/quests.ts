@@ -106,7 +106,7 @@ export const quests: Record<Id, QuestDef> = {
     summary: '交付六枚霜牙，替雪痕海岸打開通往霜松隘道的北方路線。',
     acceptText: '請從霜牙雪狼身上收集六枚霜牙。集齊後回雪痕海岸找雪芽交付，北方隘道才會開放。',
     progressText: '請從雪痕海岸的霜牙雪狼身上收集霜牙。備齊後回去找雪芽，領獎時會扣除六枚霜牙。',
-    completeText: '六枚霜牙已備妥，請回雪痕海岸找雪芽交付並領取補給；交付後北路才會開通。接下航標委託後，可由隘道梯路登上高台調查，再回雪痕海岸報告。',
+    completeText: '六枚霜牙已備妥。回雪痕海岸找雪芽領獎後，就能前往霜松隘道。接著可向雪芽接主線「冰甲蟹清障」，也可另外接高台調查「風雪中的航標」。',
   },
   q10: {
     id: 'q10', name: '冰甲蟹清障', giverNpcId: 'frost-guide', turnInNpcId: 'frost-guide', prerequisiteIds: ['q09'], minLevel: 1,
