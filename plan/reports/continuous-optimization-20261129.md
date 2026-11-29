@@ -42,3 +42,5 @@
 - 17 個聚焦測試、型別、內容與建置通過。無頭跨來源 iframe 驗到未滿級的 q01 顯示 EXP 60，以及滿級的 q09 手帳、對話與領獎提示。金幣與補給仍有顯示。未逐項重玩其他任務。[滿級獎勵對話](../../output/playwright/continuous-20261129/reward-exp/q09-exp-at-cap.jpg)
 - `35330ee` 完成經驗獎勵提示。用盜賊試煉存檔重現連刺靶及撤離訓練標名稱被右上 HUD 遮擋。現在名稱與右上 HUD 範圍重疊時會移到其下方。41 個聚焦測試、型別、內容及建置通過。1280×720 的同一隔離存檔確認兩個名稱可同時讀到。其他尺寸與較大字級留待擴大測試。[修正前](../../output/playwright/continuous-20261129/training-label-before/town-training-names.jpg) · [修正後](../../output/playwright/continuous-20261129/training-label-after/town-training-names.jpg)
 - 本批三項修正已驗，下一步進行 beta.271 發布驗收，接著從弓箭手開始四職業實玩。
+- `216e944` 完成訓練靶名稱。`v1.0.0-beta.271` 候選以 Node v24.22.1 通過完整 `npm test`（108 份、787 案）、型別、內容與建置。檢查成品檔名與常見憑證字樣，Playroom tools 1.2.0 完成 pack／validate。ZIP 157,033,051 bytes，SHA-256 `d8967da1a633e690607d7a4490a4cd9ccf8a7388479fff2a139f8daf92d85e75`。
+- 在正式候選的版本子目錄及跨來源 iframe 複驗冰甲蟹預警、第一章升級、營地怪物標記、盜賊訓練靶、未滿級與滿級任務獎勵。戰鬥與獎勵腳本均無頁面、console 或 HTTP 錯誤。未驗其他尺寸、四職業完整通關與正式平台帳號。[本機候選與瀏覽器證據](../../output/playwright/continuous-20261129/beta271-release/)
