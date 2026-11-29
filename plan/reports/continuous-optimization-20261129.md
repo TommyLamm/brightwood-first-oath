@@ -103,8 +103,11 @@
 - 正常穿上鐵環甲後進古礦，上下層各路線以魔力彈與魔杖彈累計擊退六隻魔像與六隻哨兵，返山徑領 q07 並換上鐵盔。以普通魔杖彈、魔力彈和補給擊敗古礦守衛，升 Lv.30，收到守衛核心與守衛岩晶杖。依勝利卡返城走東路、手動交付 q08，再走祭壇東側航路到雪痕海岸。無頁面、console 或 HTTP 錯誤。下一項是霜雪群島。[古礦近況](../../output/playwright/continuous-20261129/classes/mage/q07-mage-mine.jpg) · [法師勝利](../../output/playwright/continuous-20261129/classes/mage/q08-mage-victory.jpg)
 - 法師正常完成六枚霜牙、六隻冰甲蟹及四枚冰殼的交付，走入洞窟用魔力彈擊敗冰潮守望獸，返雪芽領冰潮霜晶杖。進琥珀砂岸，擊退三隻琥珀蠍、拾齊三枚琥珀甲片，再於關道擊退兩隻日井甲蟲。領 q12、q13 後正常走到祭壇，擊敗日井守衛，勝利卡顯示日井誓杖。返回琉砂領取並裝備武器，搭南方航路到潮痕營站，向芷衡完成 q15。無頁面、console 或 HTTP 錯誤。下一項是盤根石道。[冰潮勝利](../../output/playwright/continuous-20261129/classes/mage/q11-mage-warden-victory.jpg) · [日井勝利](../../output/playwright/continuous-20261129/classes/mage/q14-mage-victory.jpg)
 
+- 元素法師完成盤根石道狩獵、回聲碑調律和木偶清除，進誓鐘內殿以魔力彈與補給擊敗失序司鐘者。回潮痕營站領 q18 獎勵，再回木葉鎮領 q19。冒險手帳顯示「世界旅程已完成」，隔離存檔 q01–q19 均已領取。無頁面、console 或 HTTP 錯誤。秘法分支已驗二轉及技能施放，實戰回魔與後續路線待驗。[法師世界旅程](../../output/playwright/continuous-20261129/classes/mage/q19-mage-world-completion.jpg)
+
 ## 四職業實玩・盜賊
 
 - 以 beta.273 從標題在新隔離 origin 建立盜賊，正常近戰完成 q01，到木葉鎮爬梯找夜嵐接 q02。普攻命中近身靶，技能 1 兩段命中連刺靶，見紅框提示後正常走出範圍。手動領獎為 Lv.10 盜賊，裝備木葉雙刃、學雙刃連刺並分配敏捷。下梯找教官，從嫩芽林道拾齊林心種子，回木葉鎮領 q03。無頁面、console 或 HTTP 錯誤。接續菌林調查，二轉待驗。[撤離試煉](../../output/playwright/continuous-20261129/classes/rogue/q02-rogue-retreat.jpg) · [盜賊一轉](../../output/playwright/continuous-20261129/classes/rogue/q02-rogue-job.jpg)
 - 專用 session 為 `bw-cont-1129-rogue`，只聽 48161／48162。[正常進度存檔](../../output/playwright/continuous-20261129/classes/rogue/checkpoint-live.json) 從該遊戲原樣匯出。
 - 盜賊在菌林倒下後正常返回木葉鎮，保留四隻菌傘菇和四份孢子。補給並提升連刺後返林，累計擊退六隻並完成 q04。進赤岩擊退八隻野豬，Lv.21 領 q05。以同一二轉前存檔分別選影刃與飛鏢，切換第 3 格並施放淬毒突刺與迴旋三鏢，兩者 MP 均為 108→92。飛鏢的後續實戰待驗。主存檔以影刃補給、提升連刺到 8，接續 q06。[影刃](../../output/playwright/continuous-20261129/classes/rogue/shadowblade-slot3.jpg) · [飛鏢](../../output/playwright/continuous-20261129/classes/rogue-thrower/thrower-slot3.jpg)
+- 影刃以雙刃連刺和普通攻擊拾齊六枚印記，裝備精鋼短刃後向礦道守望者領取 q06，升 Lv.25。換上鐵環甲進古礦，首次累計兩隻魔像與一隻哨兵。下一項是完成 q07 並進祭壇。
