@@ -68,3 +68,4 @@
 ## 待發布・砂海主線指引
 
 - q12 的任務名稱、描述與對話沿用既有的琥珀甲片、琥珀蠍名稱，並說明向琉砂領獎後從砂岸東側進砂丘關道。50 個相關測試、型別、內容和建置通過。以正常進度的存檔複本核對可交付對話，實際領獎、接 q13 後走進砂丘關道。原實玩存檔也已到同一節點，下一項是日井古道。[更新後對話](../../output/playwright/continuous-20261129/sand-delivery/q12-dialogue-after-fix.jpg) · [領獎後進關道](../../output/playwright/continuous-20261129/sand-delivery/q12-pass-after-claim.jpg)
+- 原存檔正常擊退兩隻日井甲蟲並領取 q13 獎勵。領獎前，琉砂說會拿到經驗，獎勵列同時明示 Lv.30 EXP 停止累積。對話改為寫明領取金幣與開門條件。聚焦整合測試、型別及內容通過，修正後的單句計入發布驗收。實玩接下 q14，走過日井盆地並擊敗日井守衛。下一項核對勝利卡與不同職業的獎勵。[原始對話](../../output/playwright/continuous-20261129/classes/archer/q13-before-claim.jpg) · [日井守衛勝利卡](../../output/playwright/continuous-20261129/classes/archer/q14-archer-victory.jpg)

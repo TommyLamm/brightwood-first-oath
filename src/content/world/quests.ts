@@ -150,7 +150,7 @@ export const quests: Record<Id, QuestDef> = {
     summary: '替琉砂擊退砂丘關道的日井甲蟲，探明通往日井盆地的古井遺跡。',
     acceptText: '砂丘關道深處有日井甲蟲擋住古井路徑。請在接取後擊退兩隻，再回琥珀砂岸找琉砂回報；領取謝禮後，東方通道便會開放。',
     progressText: '日井甲蟲仍守在砂丘關道，請擊退兩隻後回琥珀砂岸找琉砂報告。完成後由你親自領取謝禮，才會開放東門。',
-    completeText: '兩隻日井甲蟲已被擊退。請回琥珀砂岸找琉砂領取金幣與經驗，通往日井盆地的東門將在領獎後開放；開門後也可接下盆地歇腳委託，完成後再回岸邊報告。',
+    completeText: '兩隻日井甲蟲已被擊退。請回琥珀砂岸找琉砂領取金幣，通往日井盆地的東門將在領獎後開放。領獎後也可接下盆地歇腳委託，完成後再回岸邊報告。',
   },
   q14: {
     id: 'q14', name: '日井守衛的誓約', giverNpcId: 'sands-guide', turnInNpcId: 'sands-guide', prerequisiteIds: ['q13'], minLevel: 1,
