@@ -114,7 +114,11 @@
 - 影刃以雙刃連刺和普通攻擊拾齊六枚印記，裝備精鋼短刃後向礦道守望者領取 q06，升 Lv.25。換上鐵環甲進古礦，首次累計兩隻魔像與一隻哨兵。下一項是完成 q07 並進祭壇。
 - 影刃在古礦耗完紅藥後倒下，正常復活回木葉鎮，HP／MP 回滿為 425／123，保留六隻魔像、三隻哨兵及 1,183 金幣。向木葉商人補到 18 瓶大紅、6 瓶大藍，雙刃連刺升至 10 並分配敏捷。返礦完成 q07、領取鐵盔，Lv.29 進祭壇。確認近戰站位後擊敗古礦守衛，裝上守衛岩刃，返城走東路手動完成 q08，到雪痕海岸正常狩獵、交付六枚霜牙。下一項是霜松隘道清障。[古礦倒下](../../output/playwright/continuous-20261129/classes/rogue/q07-rogue-defeat.jpg) · [影刃守衛戰](../../output/playwright/continuous-20261129/classes/rogue/q08-rogue-victory.jpg)
 
-## 待發布・主線出發指引
+- 影刃依序擊倒六隻冰甲蟹、拾得六枚冰殼並交付四枚。正常進冰潮洞窟，在近戰範圍持續追擊並擊敗守望獸。回雪芽領取並裝備冰潮霜刃，前往琥珀砂岸狩獵三隻琥珀蠍、拾得三枚甲片，手動領 q12 並走入砂丘關道。無頁面、console 或 HTTP 錯誤。[影刃冰潮勝利](../../output/playwright/continuous-20261129/classes/rogue/q11-rogue-warden-victory.jpg) · [琥珀砂岸領獎](../../output/playwright/continuous-20261129/classes/rogue/q12-rogue-dialogue.jpg)
+- 從原有的隔離分支接續進赤岩山徑。遊俠的游擊連射、狂劍的狂風三斬、秘法的汲魔彈和飛鏢的迴旋三鏢都單獨擊倒野豬，並以正常拾取取得山徑印記。四個分支的後半主線未驗。[遊俠](../../output/playwright/continuous-20261129/classes/archer-ranger/branch-combat.js.log) · [狂劍](../../output/playwright/continuous-20261129/classes/swordsman-berserker/branch-combat-confirm.js.log) · [秘法](../../output/playwright/continuous-20261129/classes/mage-arcanist/branch-combat.js.log) · [飛鏢](../../output/playwright/continuous-20261129/classes/rogue-thrower/branch-combat-retry.js.log)
 
-- 劍衛與影刃都在古礦紅藥用盡後倒下，兩次皆確認能復活保留進度、補給後續打。q07 接取文字現在提示可裝備上一個委託的鐵環甲，並指出木葉商人。任務條件、獎勵及補給方式沿用原有設定。任務測試 16 項、型別及內容驗證通過，發布前待驗對話顯示。
-- 在 beta.273 的隔離存檔中，雪芽的 q09 領獎對話只預告航標支線。修正後寫明領獎才開通霜松隘道，並指出可向雪芽接「冰甲蟹清障」主線和選接「風雪中的航標」。霜雪任務測試 3 項、型別及內容驗證通過，發布前待驗更新後的領獎與接取按鈕。[舊版對話](../../output/playwright/continuous-20261129/quest-preparation/q09-before-dialogue.jpg)
+## v1.0.0-beta.274・主線出發指引
+
+- 劍衛與影刃都在古礦紅藥用盡後倒下，兩次皆確認能復活保留進度、補給後續打。q07 接取文字提示可裝備上一個委託送的鐵環甲並指出木葉商人。在 beta.273 的隔離存檔中，雪芽的 q09 領獎對話只預告航標支線。新版寫明領獎才開通霜松隘道，並指出下一個主線「冰甲蟹清障」和選接「風雪中的航標」。[舊版對話](../../output/playwright/continuous-20261129/quest-preparation/q09-before-dialogue.jpg)
+- 前置任務測試 16 項和霜雪任務測試 3 項通過。發布前以 Node 24.22.1 執行完整測試，108 份測試檔、795 項通過，型別、內容、正式建置、Playroom tools 1.2.0 pack／validate 通過。以正式 ZIP 的跨來源 iframe 在 1280×720 確認古礦新文字及主要按鈕完整可見，並以 Enter 領取霜牙獎勵，確認主線和支線的接取按鈕，無頁面、console 或 HTTP 錯誤。[古礦提示](../../output/playwright/continuous-20261129/quest-preparation/q07-after-dialogue.jpg) · [霜牙交付](../../output/playwright/continuous-20261129/quest-preparation/q09-after-dialogue.jpg) · [下個主線](../../output/playwright/continuous-20261129/quest-preparation/q09-after-next.jpg)
+- 版本提交 `ba4b7b8`。Actions `46314438031` 成功，GitHub 預覽發布的 `game.zip` 已上傳，大小 157,033,085 bytes。小視窗、較大字級、全螢幕、音效、正式 Playroom 帳號及雲端存檔未驗。下一項是影刃續走日井和終章，再查四位首領的預警、受擊及倒下後的路線。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.274) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46314438031)
