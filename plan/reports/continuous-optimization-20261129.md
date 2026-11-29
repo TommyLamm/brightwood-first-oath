@@ -122,3 +122,8 @@
 - 劍衛與影刃都在古礦紅藥用盡後倒下，兩次皆確認能復活保留進度、補給後續打。q07 接取文字提示可裝備上一個委託送的鐵環甲並指出木葉商人。在 beta.273 的隔離存檔中，雪芽的 q09 領獎對話只預告航標支線。新版寫明領獎才開通霜松隘道，並指出下一個主線「冰甲蟹清障」和選接「風雪中的航標」。[舊版對話](../../output/playwright/continuous-20261129/quest-preparation/q09-before-dialogue.jpg)
 - 前置任務測試 16 項和霜雪任務測試 3 項通過。發布前以 Node 24.22.1 執行完整測試，108 份測試檔、795 項通過，型別、內容、正式建置、Playroom tools 1.2.0 pack／validate 通過。以正式 ZIP 的跨來源 iframe 在 1280×720 確認古礦新文字及主要按鈕完整可見，並以 Enter 領取霜牙獎勵，確認主線和支線的接取按鈕，無頁面、console 或 HTTP 錯誤。[古礦提示](../../output/playwright/continuous-20261129/quest-preparation/q07-after-dialogue.jpg) · [霜牙交付](../../output/playwright/continuous-20261129/quest-preparation/q09-after-dialogue.jpg) · [下個主線](../../output/playwright/continuous-20261129/quest-preparation/q09-after-next.jpg)
 - 版本提交 `ba4b7b8`。Actions `46314438031` 成功，GitHub 預覽發布的 `game.zip` 已上傳，大小 157,033,085 bytes。小視窗、較大字級、全螢幕、音效、正式 Playroom 帳號及雲端存檔未驗。下一項是影刃續走日井和終章，再查四位首領的預警、受擊及倒下後的路線。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.274) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46314438031)
+
+## 四職業主線通關
+
+- 影刃完成日井古道，近身擊敗日井守衛，領取並裝備日井誓刃後搭南方航路。由潮痕營站通過盤根石道，正常調律兩座回聲碑並擊退兩隻斷弦木偶。擊敗失序司鐘者，回潮痕營站領 q18，再回木葉鎮領 q19。手帳顯示「世界旅程已完成」，隔離存檔 q01–q19 全部已領取，無頁面、console 或 HTTP 錯誤。[日井勝利](../../output/playwright/continuous-20261129/classes/rogue/q14-rogue-victory.jpg) · [司鐘者勝利](../../output/playwright/continuous-20261129/classes/rogue/q18-rogue-victory.jpg) · [影刃終章](../../output/playwright/continuous-20261129/classes/rogue/q19-rogue-world-completion.jpg)
+- 四個職業各有一份從標題到 q19 的正常通關。替代二轉的驗證止於技能切換與赤岩實戰，後半路線待驗。下一項用經遊戲驗證的低 HP 隔離樣本測試四位首領的預警、受擊、倒下、復活與正常重返路線。
