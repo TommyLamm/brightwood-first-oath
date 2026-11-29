@@ -88,3 +88,9 @@
 - 劍衛拾齊六枚山徑印記時，對話仍提示裝備條件。從背包實際換上精鋼長劍後，q06 可正常交付，六枚印記消耗且角色升至 Lv.25。換上鐵環甲與皮帽、接 q07，下一步進古礦入口。這段無頁面、console 或 HTTP 錯誤。[兩個條件都已達成](../../output/playwright/continuous-20261129/classes/swordsman/q06-swordsman-ready.jpg)
 - 劍衛在古礦入口耗盡藥水後倒下。正常復活回木葉鎮，HP／MP 回滿為 600／88，保留 2 隻魔像的任務進度與 2,598 金幣。向木葉商人購得 24 瓶大紅、18 瓶大藍，將重斬升至 10，再正常回礦。從原進度累計各擊退六隻魔像、哨兵，領取並裝備鐵盔。Lv.29 接 q08 並進祭壇。這段無頁面、console 或 HTTP 錯誤。[倒下畫面](../../output/playwright/continuous-20261129/classes/swordsman/q07-swordsman-current.jpg) · [繼續狩獵](../../output/playwright/continuous-20261129/classes/swordsman/q07-swordsman-mine.jpg)
 - 劍衛進祭壇後以地形圖與角色畫面確認距離，移近守衛，用重斬、普通攻擊與守護戰吼完成近戰。Lv.30 收到守衛核心與守衛之刃，依勝利卡返城、走東路找礦道守望者手動完成 q08。確認第一章完成卡與東側航路，正常前往雪痕海岸並接 q09。這段無頁面、console 或 HTTP 錯誤。下一項是霜雪群島。[劍衛勝利](../../output/playwright/continuous-20261129/classes/swordsman/q08-swordsman-victory.jpg) · [第一章完成](../../output/playwright/continuous-20261129/classes/swordsman/q08-swordsman-chapter.jpg)
+- 劍衛近戰打倒雪狼並拾齊六枚霜牙，領獎後進霜松隘道。正常擊退六隻冰甲蟹、拾到五枚冰殼，領獎後剩一枚。走入洞窟後以重斬、普通攻擊、戰吼及補給擊敗冰潮守望獸。依持續勝利提示返雪痕海岸，向雪芽領取冰潮長鋒並裝備，順利前往琥珀砂岸接 q12。這段無頁面、console 或 HTTP 錯誤。[冰甲蟹清障交付](../../output/playwright/continuous-20261129/classes/swordsman/q10-swordsman-delivery.jpg) · [守望獸勝利](../../output/playwright/continuous-20261129/classes/swordsman/q11-swordsman-warden-victory.jpg) · [跨區指引](../../output/playwright/continuous-20261129/classes/swordsman/q11-swordsman-reward-route.jpg)
+
+## 四職業實玩・法師
+
+- 以 beta.273 在新隔離 origin 從標題建立法師。以魔杖彈擊退三隻蝸牛並完成 q01，到木葉鎮找星蘅接 q02。正常站定施放，命中低位、高臺、遠臺三座靶並領獎。Lv.10 一轉後裝備木葉符文杖、分配智力並學習魔力彈，向岩嶺教官接林心的訊號，進嫩芽林道。無頁面、console 或 HTTP 錯誤。下一項是 q03；二轉分支及後續未驗。[法師一轉](../../output/playwright/continuous-20261129/classes/mage/q02-mage-job.jpg)
+- 專用 session 為 `bw-cont-1129-mage`，遊戲與宿主只聽 48141／48142。[正常進度存檔](../../output/playwright/continuous-20261129/classes/mage/checkpoint-live.json) 從該 session 原樣匯出。
