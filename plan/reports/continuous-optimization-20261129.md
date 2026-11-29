@@ -40,3 +40,5 @@
 - 下一項處理滿級獎勵 EXP 說明，另核對訓練靶在 HUD 下的可讀性。
 - `20d374f` 完成戰鬥標記。滿級時，手帳與對話明示 EXP 已停止累積，領獎訊息只列實際可取得的金幣與物品。較低等級仍會顯示經驗值。舊領獎紀錄無法推知領取時等級，滿級角色的已領卡片省略經驗數字。
 - 17 個聚焦測試、型別、內容與建置通過。無頭跨來源 iframe 驗到未滿級的 q01 顯示 EXP 60，以及滿級的 q09 手帳、對話與領獎提示。金幣與補給仍有顯示。未逐項重玩其他任務。[滿級獎勵對話](../../output/playwright/continuous-20261129/reward-exp/q09-exp-at-cap.jpg)
+- `35330ee` 完成經驗獎勵提示。用盜賊試煉存檔重現連刺靶及撤離訓練標名稱被右上 HUD 遮擋。現在名稱與右上 HUD 範圍重疊時會移到其下方。41 個聚焦測試、型別、內容及建置通過。1280×720 的同一隔離存檔確認兩個名稱可同時讀到。其他尺寸與較大字級留待擴大測試。[修正前](../../output/playwright/continuous-20261129/training-label-before/town-training-names.jpg) · [修正後](../../output/playwright/continuous-20261129/training-label-after/town-training-names.jpg)
+- 本批三項修正已驗，下一步進行 beta.271 發布驗收，接著從弓箭手開始四職業實玩。

@@ -1,8 +1,19 @@
 import type { AssetImage } from '../contracts/asset-manifest.js';
 import type { HeroAnchorCoordinateSpace, HeroAnchorFrame } from '../contracts/hero-anchors.js';
 import type { Foothold, Ladder, NpcPlacement, Portal } from '../contracts/definitions.js';
+import type { HudBounds } from '../contracts/ports.js';
 
 export type TerrainPoint = { x: number; y: number };
+
+/** Move a label below the right HUD when its natural position is covered. */
+export function labelYOutsideHud(label: HudBounds, viewport: HudBounds, hud: HudBounds): number {
+  const left = viewport.x + hud.x * viewport.width;
+  const right = left + hud.width * viewport.width;
+  const top = viewport.y + hud.y * viewport.height;
+  const bottom = top + hud.height * viewport.height;
+  return label.x < right && label.x + label.width > left && label.y < bottom && label.y + label.height > top
+    ? bottom + 4 : label.y;
+}
 
 export type SegmentTileGeometry = {
   x: number;

@@ -49,6 +49,7 @@ import {
   heroAnchorRotation,
   GROUND_TILE_OVERLAP,
   groundTilePositions,
+  labelYOutsideHud,
   ladderSpriteGeometry,
   npcNameGeometry,
   questMarkerGeometry,
@@ -1313,6 +1314,16 @@ export function createWorldRenderer(
       if (npcVisual.nameText.text !== label) npcVisual.nameText.setText(label);
       if (npcVisual.nameText.style.color !== color) npcVisual.nameText.setColor(color);
       if (!questTarget || questMarkerVisible) {
+        if (combatTrialActions.has(placement.npcId)) {
+          const name = npcVisual.nameText;
+          const anchor = npcNameGeometry(placement, image.displayHeight);
+          const naturalBounds = {
+            x: anchor.x - name.width * anchor.originX, y: anchor.y - name.height * anchor.originY,
+            width: name.width, height: name.height,
+          };
+          const y = snapshot.rightHudBounds ? labelYOutsideHud(naturalBounds, viewport, snapshot.rightHudBounds) : naturalBounds.y;
+          name.setY(y + name.height * anchor.originY);
+        }
         showWorldObject(npcVisual.nameText);
         occupiedLabels.push(npcVisual.nameText.getBounds());
       }

@@ -27,7 +27,7 @@ import {
 } from '../app/keyboard.js';
 import type { CommandDraft, PanelId } from '../contracts/commands.js';
 import { BAG_CAPACITY } from '../contracts/limits.js';
-import type { StorageLike, UiController, UiSnapshot } from '../contracts/ports.js';
+import type { HudBounds, StorageLike, UiController, UiSnapshot } from '../contracts/ports.js';
 import type { PlayerJob, PlayerProgress, Settings } from '../contracts/types.js';
 import { resolveQuestClaim } from '../domain/quests/claim.js';
 import { validatePlayerName } from '../domain/progression/index.js';
@@ -807,6 +807,19 @@ export function createUi(
   shell.append(hud, bottomBar, actionBar, panelHost, screenLayer, toast, focusBanner, footer);
   root.append(shell);
   shell.dataset.readingSize = readingPreference.size;
+  let rightHudBounds: HudBounds | undefined;
+  const hudResize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+    const surface = root.getBoundingClientRect();
+    const overlay = region.getBoundingClientRect();
+    rightHudBounds = surface.width && surface.height && overlay.width && overlay.height ? {
+      x: (overlay.x - surface.x) / surface.width,
+      y: (overlay.y - surface.y) / surface.height,
+      width: overlay.width / surface.width,
+      height: overlay.height / surface.height,
+    } : undefined;
+  });
+  hudResize?.observe(root);
+  hudResize?.observe(region);
   const gameSurface = document.getElementById('game-root');
   const modalFocus = createScreenModalFocus(screenLayer, [hud, bottomBar, actionBar, panelHost, toast, footer,
     ...(gameSurface && !gameSurface.contains(root) ? [gameSurface] : [])]);
@@ -3121,6 +3134,7 @@ export function createUi(
     get trackedQuestId() { return questTrackerState.trackedQuestId; },
     get contextTargetKey() { return contextTargetKey; },
     get contextPickupKey() { return contextPickupKey; },
+    get rightHudBounds() { return rightHudBounds; },
     render,
     setPanel(panel): void {
       dispatchDraft({ type: 'setPanel', payload: { panel } });
@@ -3150,6 +3164,7 @@ export function createUi(
       keyWindow?.removeEventListener('keydown', onEscapeKeyGuide, true);
       keyWindow?.removeEventListener('keydown', onModalTab, true);
       modalFocus.dispose();
+      hudResize?.disconnect();
       quickIconCache.clear();
       shell.remove();
       currentView = null;

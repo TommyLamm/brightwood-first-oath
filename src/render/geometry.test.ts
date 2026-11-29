@@ -5,6 +5,7 @@ import {
   GROUND_TILE_OVERLAP,
   groundTilePositions,
   ladderSpriteGeometry,
+  labelYOutsideHud,
   npcNameGeometry,
   PLATFORM_TILE_ACTIVE_PITCH,
   PLATFORM_TILE_DISPLAY_HEIGHT,
@@ -26,6 +27,15 @@ function foothold(x1: number, y1: number, x2: number, y2: number, dropThrough = 
 }
 
 describe('renderer terrain geometry', () => {
+  it('keeps a training label below the visible HUD only when their bounds overlap', () => {
+    const viewport = { x: 50, y: 100, width: 960, height: 540 };
+    const hud = { x: .75, y: .1, width: .24, height: .4 };
+    const label = { x: 780, y: 200, width: 95, height: 16 };
+    expect(labelYOutsideHud(label, viewport, hud)).toBe(374);
+    expect(labelYOutsideHud({ ...label, x: 600 }, viewport, hud)).toBe(200);
+    expect(labelYOutsideHud({ ...label, y: 390 }, viewport, hud)).toBe(390);
+  });
+
   it('keeps world layers at their fixed depth order', () => {
     expect(WORLD_DEPTH).toEqual({
       sky: 0,

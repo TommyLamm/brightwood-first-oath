@@ -6,7 +6,7 @@ import { makeWorldSnapshot, type GameplayState } from './gameplay.js';
 import { shouldAttemptMapVisualLoad } from './map-load-retry.js';
 import { canShowContextHints } from './movement-hint.js';
 import type { MapDef } from '../contracts/definitions.js';
-import type { UiController, WorldRenderer, WorldRendererFactory } from '../contracts/ports.js';
+import type { HudBounds, UiController, WorldRenderer, WorldRendererFactory } from '../contracts/ports.js';
 
 export type AppStatusReporter = (title: string, details: string) => void;
 
@@ -14,7 +14,7 @@ export type AppStatusReporter = (title: string, details: string) => void;
 export function createAppScenes(
   app: GameApp,
   reportStatus: AppStatusReporter,
-  guidance: () => Pick<UiController, 'trackedQuestId' | 'contextTargetKey' | 'contextPickupKey'>,
+  guidance: () => Pick<UiController, 'trackedQuestId' | 'contextTargetKey' | 'contextPickupKey' | 'rightHudBounds'>,
 ) {
   class BootScene extends Phaser.Scene {
     private statusText?: Phaser.GameObjects.Text;
@@ -50,7 +50,8 @@ export function createAppScenes(
     private rendererReady = false;
     private awaitingFirstRender = true;
     private lastWorldFrame?: { gameplay: GameplayState; time: number; scrollX: number; scrollY: number;
-      trackedQuestId: string | null; showMovementGuide: boolean; contextTargetKey: string | null; contextPickupKey: string | null };
+      trackedQuestId: string | null; showMovementGuide: boolean; contextTargetKey: string | null; contextPickupKey: string | null;
+      rightHudBounds?: HudBounds };
     private transitionKey: string | null = null;
     private activeMapId: string | null = null;
     private readonly failedMapIds = new Set<string>();
@@ -163,7 +164,7 @@ export function createAppScenes(
         || this.activeMapId !== gameplay.saveData.location.mapId) return;
       const { scrollX, scrollY } = this.cameras.main;
       const hints = guidance();
-      const trackedQuestId = hints.trackedQuestId;
+      const { trackedQuestId, rightHudBounds } = hints;
       const showMovementGuide = canShowContextHints(state);
       const contextTargetKey = showMovementGuide ? hints.contextTargetKey : null;
       const contextPickupKey = showMovementGuide ? hints.contextPickupKey : null;
@@ -171,11 +172,14 @@ export function createAppScenes(
       if (!this.awaitingFirstRender && last?.gameplay === gameplay && last.time === state.gameTimeMs
         && last.scrollX === scrollX && last.scrollY === scrollY && last.trackedQuestId === trackedQuestId
         && last.showMovementGuide === showMovementGuide && last.contextTargetKey === contextTargetKey
-        && last.contextPickupKey === contextPickupKey) return;
-      this.lastWorldFrame = { gameplay, time: state.gameTimeMs, scrollX, scrollY, trackedQuestId, showMovementGuide, contextTargetKey, contextPickupKey };
-      this.worldRenderer.render(makeWorldSnapshot(gameplay, catalog, state.gameTimeMs, {
+        && last.contextPickupKey === contextPickupKey && last.rightHudBounds === rightHudBounds) return;
+      this.lastWorldFrame = { gameplay, time: state.gameTimeMs, scrollX, scrollY, trackedQuestId, showMovementGuide,
+        contextTargetKey, contextPickupKey, rightHudBounds };
+      const snapshot = makeWorldSnapshot(gameplay, catalog, state.gameTimeMs, {
         trackedQuestId, showMovementGuide, contextTargetKey, contextPickupKey,
-      }));
+      });
+      snapshot.rightHudBounds = rightHudBounds;
+      this.worldRenderer.render(snapshot);
       this.awaitingFirstRender = false;
     }
 

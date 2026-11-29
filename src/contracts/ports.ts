@@ -152,6 +152,8 @@ export type MovementGuide =
   | ClimbHint & { ladder: MapDef['ladders'][number] }
   | DropHint & { position: Vec2 };
 
+export type HudBounds = { x: number; y: number; width: number; height: number };
+
 export type WorldSnapshot = {
   poisonedIds?: EntityId[];
   mapId: Id;
@@ -164,6 +166,8 @@ export type WorldSnapshot = {
   movementGuide?: MovementGuide | null;
   contextTargetKey?: string | null;
   contextPickupKey?: string | null;
+  /** Top-right HUD bounds as proportions of the game surface. */
+  rightHudBounds?: HudBounds;
   player: {
     id: EntityId;
     movement: MovementState;
@@ -293,6 +297,7 @@ export type UiController = {
   readonly trackedQuestId: Id | null;
   readonly contextTargetKey: string | null;
   readonly contextPickupKey: string | null;
+  readonly rightHudBounds?: HudBounds;
   render(view: UiSnapshot): void;
   setPanel(panel: PanelId | null): void;
   isInputCaptured(): boolean;
