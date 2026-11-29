@@ -3,13 +3,13 @@
 <a id="current-state"></a>
 ## 當前狀態（唯一全局入口）
 
-2026-11-29，最新 GitHub 預覽版為 `v1.0.0-beta.270`。GitHub Actions 執行成功，`game.zip` 已上傳。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.270)
+2026-11-29，最新 GitHub 預覽版為 `v1.0.0-beta.271`。GitHub Actions 執行成功，`game.zip` 已上傳。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.271)
 
 - **世界和職業**　四區 18 張地圖、19 個主線任務、3 個支線任務及四位區域首領均接入正式內容。q19 領獎後可查看世界旅程回顧。四條職業路線各有兩個 Lv.20 二轉分支。角色上限為六欄，共享倉庫為 24 格，存檔讀取格式 1–9、寫入格式 9。[四區計畫](16-world-completion-roadmap.md) · [多職業補完](54-class-completion.md)
-- **最新改動**　主線領獎後顯示下一個任務、NPC 與出口。接續出現的主要對話按鈕保持完整可見。離互動對象太遠時，提示最近對象及方向，並收起過期的對話按鈕。
-- **發布前驗收**　108 份測試檔、785 個自動測試通過。型別、內容、正式建置及 Playroom tools 1.2.0 封裝驗證通過。以隔離跨來源 iframe 核對領獎交接、對話按鈕與互動提示。四區完整通關、音效、全螢幕、正式 Playroom 帳號和雲端存檔未驗。
+- **最新改動**　怪物名稱、血條、攻擊預警和升級字樣避開彼此。木葉鎮訓練靶名稱避開右上 HUD，滿級獎勵顯示 EXP 已停止累積。
+- **發布前驗收**　108 份測試檔、787 個自動測試通過。型別、內容、正式建置及 Playroom tools 1.2.0 封裝驗證通過。以隔離跨來源 iframe 複驗戰鬥標記、訓練靶和滿級獎勵。四區完整通關、音效、全螢幕、正式 Playroom 帳號和雲端存檔未驗。
 
-持續優化中。下一批處理戰鬥資訊的文字遮擋與滿級獎勵顯示。[持續優化紀錄](reports/continuous-optimization-20261129.md)
+持續優化中。從弓箭手開始四職業正常實玩，依發現排入下一批修正。[持續優化紀錄](reports/continuous-optimization-20261129.md)
 
 ## 歷史狀態
 
