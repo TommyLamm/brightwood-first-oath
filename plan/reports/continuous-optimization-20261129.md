@@ -209,3 +209,9 @@
 - `47c6ff4` 讓戰鬥浮字顯示實得 EXP，已達 30 級時省略。`0e1516f` 在首領戰後的戰利品提示補上物品與目前設定的拾取鍵。
 - Node 24.22.1 完整測試 109 檔、910 項，型別、內容、建置和 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 驗過差 5 EXP 升滿級、滿級後擊倒，以及 640×360 下以自訂 X 鍵拾取冰殼後進入冰潮勝利卡。狂劍正常擊倒日井守衛，搭船到潮痕營站並領完 q15。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta284-release/validation.log) · [升到滿級](../../output/playwright/continuous-20261129/beta284-release/exp-combat-level-29.jpg) · [640×360 拾取提示](../../output/playwright/continuous-20261129/beta284-release/boss-loot-pickup-key-640.jpg)
 - 版本提交 `02f7b81`，Actions `46463420489` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,747 bytes。下一項核對領獎時仍叫玩家回去找面前 NPC 的對話，並接續狂劍遺跡實玩。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.284) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46463420489)
+
+## v1.0.0-beta.285・雪芽與琉砂的領獎指引
+
+- `e54cf9f` 更清楚地交代霜雪群島三次領獎後的路。`656757d` 更新琉砂的交付說明，補上東側通道的 Lv.30 條件與南方航路所在高台。`cbe9f19` 把兩個整合測試的文案斷言更新為現行路線。
+- Node 24.22.1 完整測試 109 檔、910 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 從 q09 到 q14 共六份隔離存檔，均以 Space 開啟對話、Enter 領獎並驗到下一段指引。弓箭手看到日井誓弓。狂劍完成司鐘者與 q19，替代法師和投擲盜賊領完 q06。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta285-release/validation.log) · [雪芽領獎](../../output/playwright/continuous-20261129/beta285-release/frost-q10-ready-dialogue.jpg) · [日井古道通行提示](../../output/playwright/continuous-20261129/beta285-release/sands-q13-ready-dialogue.jpg) · [狂劍結局紀錄](../../output/playwright/continuous-20261129/berserker-long-run/q19-wrap-up.js.log)
+- 版本提交 `4dc7617`，Actions `46510584102` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,754 bytes。下一項接續兩個替代分支在古礦以後的實玩與潮痕營站報到指引。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.285) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46510584102)
