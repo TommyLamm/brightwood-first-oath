@@ -3,6 +3,7 @@ import type { ContentCatalog, GameCommand, InputFrame } from '../src/contracts/i
 import { rulesCatalog } from '../src/content/rules/index.js';
 import { worldCatalog } from '../src/content/world/index.js';
 import { startNewGame, stepGameplay, type GameplayState } from '../src/app/gameplay.js';
+import { deriveCombatUiState } from '../src/app/combat-ui-state.js';
 import { KeyboardInputState } from '../src/app/keyboard.js';
 import { deriveStats } from '../src/domain/progression/index.js';
 import { applyMonsterHit, createMonster, stepActors } from '../src/domain/actors/index.js';
@@ -48,6 +49,34 @@ describe('archer skills', () => {
     expect(stopped.combat.projectiles![0]!.id).toMatch(/:arrow:0$/);
     expect(stopped.combat.attacks).toHaveLength(0);
     expect(stopped.saveData.player.mp).toBe(cast.saveData.player.mp);
+  });
+
+  it.each([
+    [220, 1, 'archer-double-shot'],
+    [380, 2, undefined],
+  ] as const)('shows an interrupted double shot at %i ms only before the second arrow fires', (hitAt, arrows, expectedCue) => {
+    const gameplay = game();
+    const map = worldCatalog.maps.camp!;
+    const snail = createMonster(nextId(), map.monsters[0]!, map, rulesCatalog);
+    snail.movement.position = { x: gameplay.movement.position.x - 32, y: gameplay.movement.position.y };
+    snail.idleUntilMs = 100000;
+    gameplay.movement.facing = 1;
+    gameplay.monsters = [snail];
+
+    const cast = tick(gameplay, 0, 0, 'archer-double-shot');
+    const first = tick(cast, 180, .016);
+    const current = arrows === 1 ? first : tick(first, 300, .016);
+    expect(current.combat.projectiles).toHaveLength(arrows);
+    current.combat.attacks.push({
+      id: nextId(), sourceId: snail.id, skillId: 'enemy-melee',
+      startedAtMs: hitAt - rulesCatalog.skills['enemy-melee']!.windupMs,
+      origin: { ...snail.movement.position }, facing: 1, rank: 1, hitIds: [],
+    });
+
+    const hit = tick(current, hitAt, .016);
+    expect(hit.saveData.player.hp).toBeLessThan(current.saveData.player.hp);
+    expect(hit.combat.projectiles).toHaveLength(arrows);
+    expect(deriveCombatUiState(hit, catalog, hitAt).interruptedSkillId).toBe(expectedCue);
   });
 
   it('charges aim with simulation time, clears it on movement, and snapshots mastery plus one first-arrow bonus', () => {

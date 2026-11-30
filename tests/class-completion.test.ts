@@ -8,6 +8,7 @@ import { applyProgressAction, createPlayer, deriveStats } from '../src/domain/pr
 import { createCombatState, stepCombat, tryAttack } from '../src/domain/combat/index.js';
 import { createMonster } from '../src/domain/actors/index.js';
 import { startNewGame, stepGameplay, type GameplayState } from '../src/app/gameplay.js';
+import { deriveCombatUiState } from '../src/app/combat-ui-state.js';
 import { characterFromSave, createEmptyProfile } from '../src/persistence/profile.js';
 import { applyProfileAction, type ProfileAction } from '../src/persistence/profile-actions.js';
 import { measureProfile, prepareProfile } from '../src/persistence/validate.js';
@@ -217,5 +218,40 @@ describe('second advancement and combat', () => {
     let state = flurry.value.state; let hits = 0; let previous = 0;
     for (const now of [250,410,570]) { const step = stepCombat(state,[sword,target],rules,(now-previous)/1000,now,{next:()=>.5}); hits += step.hits.length; state = step.state; previous = now; }
     expect(hits).toBe(3);
+  });
+
+  it.each([
+    [330, 'berserker-flurry'],
+    [660, undefined],
+  ] as const)('shows a flurry interruption at %i ms only if a later strike is still pending', (hitAt, expectedCue) => {
+    const gameplay = fresh();
+    gameplay.saveData.player = advance('berserker');
+    gameplay.movement.position = { x: 300, y: 600 };
+    gameplay.movement.mode = 'grounded';
+    gameplay.movement.footholdId = 'camp:ground';
+    const map = world.maps.camp!;
+    const snail = createMonster(nextId(), map.monsters[0]!, map, rules);
+    snail.movement.position = { x: 335, y: 600 };
+    snail.hp = 2000;
+    snail.idleUntilMs = 100000;
+    gameplay.monsters = [snail];
+
+    const cast = tick(gameplay, 0, 0, 'berserker-flurry');
+    let current = tick(cast, 250, .016);
+    expect(current.monsters[0]!.hp).toBeLessThan(snail.hp);
+    if (hitAt > 600) {
+      current = tick(current, 410, .016);
+      current = tick(current, 570, .016);
+    }
+    current.combat.attacks.push({
+      id: nextId(), sourceId: snail.id, skillId: 'enemy-melee',
+      startedAtMs: hitAt - rules.skills['enemy-melee']!.windupMs,
+      origin: { ...snail.movement.position }, facing: -1, rank: 1, hitIds: [],
+    });
+
+    const hit = tick(current, hitAt, .016);
+    expect(hit.saveData.player.hp).toBeLessThan(current.saveData.player.hp);
+    expect(hit.combat.attacks.some(({ sourceId }) => sourceId === hit.playerEntityId)).toBe(false);
+    expect(deriveCombatUiState(hit, catalog, hitAt).interruptedSkillId).toBe(expectedCue);
   });
 });

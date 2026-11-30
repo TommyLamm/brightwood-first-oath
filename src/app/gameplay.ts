@@ -516,10 +516,11 @@ export function stepGameplay(
       gameplay.invulnerableUntilMs = input.nowMs + 800;
       gameplay.attackOrDamageAtMs = input.nowMs;
       delete gameplay.jumpAssist;
-      const windingUp = windingUpPlayerSkill(gameplay, catalog.rules, input.nowMs);
+      const pendingSkill = windingUpPlayerSkill(gameplay, catalog.rules, input.nowMs)
+        ?? pendingFollowUpSkill(gameplay, catalog.rules, input.nowMs);
       interruptPlayerCast(gameplay);
-      if (windingUp && !gameplay.combat.attacks.includes(windingUp)) {
-        gameplay.interruptedSkill = { skillId: windingUp.skillId, expiresAtMs: input.nowMs + CAST_INTERRUPTION_CUE_MS };
+      if (pendingSkill && !gameplay.combat.attacks.includes(pendingSkill)) {
+        gameplay.interruptedSkill = { skillId: pendingSkill.skillId, expiresAtMs: input.nowMs + CAST_INTERRUPTION_CUE_MS };
       }
       gameplay.movement = {
         ...gameplay.movement,
@@ -634,6 +635,18 @@ export function windingUpPlayerSkill(gameplay: GameplayState, rules: ContentCata
   return gameplay.combat.attacks.find((attack) => attack.sourceId === gameplay.playerEntityId
     && !BASIC_ATTACK_IDS.has(attack.skillId) && attack.startedAtMs <= nowMs
     && nowMs < attack.startedAtMs + (rules.skills[attack.skillId]?.windupMs ?? 0));
+}
+
+function pendingFollowUpSkill(gameplay: GameplayState, rules: ContentCatalog['rules'], nowMs: number) {
+  if (gameplay.saveData.player.hp <= 0) return undefined;
+  return gameplay.combat.attacks.find((attack) => {
+    if (attack.sourceId !== gameplay.playerEntityId || BASIC_ATTACK_IDS.has(attack.skillId)) return false;
+    const skill = rules.skills[attack.skillId];
+    if (!skill) return false;
+    const elapsedSinceWindup = nowMs - attack.startedAtMs - skill.windupMs;
+    return (skill.projectile?.shotOffsetsMs.length ?? 0) > (attack.firedShots ?? 0)
+      || skill.meleeWindows?.some(({ offsetMs }) => offsetMs > elapsedSinceWindup) === true;
+  });
 }
 
 function interruptPlayerCast(gameplay: GameplayState): void {
