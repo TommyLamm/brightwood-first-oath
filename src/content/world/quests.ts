@@ -177,7 +177,7 @@ export const quests: Record<Id, QuestDef> = {
     summary: '清理盤根石道三隻苔陶蟲，讓往長廊的回聲路徑重新安定。',
     acceptText: '盤根石道的苔陶蟲正擾亂傳訊路徑。接取後請擊退三隻，再回潮痕營站找芷衡交代狀況。',
     progressText: '石道上的苔陶蟲仍未清除。擊退三隻後回潮痕營站找芷衡報告，途中可沿西側門自由返航。',
-    completeText: '三隻苔陶蟲已清退，盤根石道的路徑暫時穩定。請回潮痕營站找芷衡手動領取金幣，並準備下一段調查。',
+    completeText: '三隻苔陶蟲已清退，盤根石道的路徑暫時穩定。向潮痕營站的芷衡回報並領取金幣後，可從盤根石道東側前往回聲長廊。',
   },
   q17: {
     id: 'q17', name: '兩段回聲', giverNpcId: 'ruins-pathfinder', turnInNpcId: 'ruins-pathfinder', prerequisiteIds: ['q16'], minLevel: 1,
