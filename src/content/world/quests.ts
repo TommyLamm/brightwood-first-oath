@@ -106,7 +106,7 @@ export const quests: Record<Id, QuestDef> = {
     summary: '交付六枚霜牙，替雪痕海岸打開通往霜松隘道的北方路線。',
     acceptText: '請從霜牙雪狼身上收集六枚霜牙。集齊後回雪痕海岸找雪芽交付，北方隘道才會開放。',
     progressText: '請從雪痕海岸的霜牙雪狼身上收集霜牙。備齊後回去找雪芽，領獎時會扣除六枚霜牙。',
-    completeText: '六枚霜牙已備妥。回雪痕海岸找雪芽領獎後，就能前往霜松隘道。接著可向雪芽接主線「冰甲蟹清障」，也可另外接高台調查「風雪中的航標」。',
+    completeText: '六枚霜牙已備妥。向雪痕海岸的雪芽回報並領獎後，就能前往霜松隘道。接著可接下主線「冰甲蟹清障」與高台調查「風雪中的航標」。',
   },
   q10: {
     id: 'q10', name: '冰甲蟹清障', giverNpcId: 'frost-guide', turnInNpcId: 'frost-guide', prerequisiteIds: ['q09'], minLevel: 1,
@@ -119,7 +119,7 @@ export const quests: Record<Id, QuestDef> = {
     summary: '擊退六隻冰甲蟹並交付四枚冰殼，清出通往冰潮洞窟的道路。',
     acceptText: '請到霜松隘道擊退六隻冰甲蟹，並收集四枚冰殼作為清障證明。完成後回雪痕海岸找雪芽交付，洞窟通道便會打開。',
     progressText: '請在霜松隘道擊退六隻冰甲蟹並收集四枚冰殼。備齊後回雪痕海岸找雪芽，領獎時會扣除四枚冰殼。',
-    completeText: '六隻冰甲蟹已清退，四枚冰殼也已備齊。請回雪痕海岸找雪芽交付。領獎後，冰潮洞窟的通道才會開放，可從霜松隘道東側進入。',
+    completeText: '六隻冰甲蟹已清退，四枚冰殼也已備齊。向雪痕海岸的雪芽回報並交付冰殼。領獎後可從霜松隘道東側進入冰潮洞窟。',
   },
   q11: {
     id: 'q11', name: '冰潮的誓約', giverNpcId: 'frost-guide', turnInNpcId: 'frost-guide', prerequisiteIds: ['q10'], minLevel: 1,
@@ -128,7 +128,7 @@ export const quests: Record<Id, QuestDef> = {
     summary: '擊敗冰潮守望獸，為霜雪群島的航道立下新的守望誓約。',
     acceptText: '請再次深入冰潮洞窟，擊敗冰潮守望獸，讓潮汐航道恢復平靜。完成後回雪痕海岸找雪芽報告，領取最後的謝禮。',
     progressText: '冰潮洞窟深處的守望獸仍在守著航道。擊敗牠後回雪痕海岸找雪芽回報；她會為群島的旅人準備一份實用謝禮。',
-    completeText: '冰潮守望獸已被擊敗，群島航道也恢復平靜。請回雪痕海岸找雪芽領取冰潮長鋒與金幣；完成交付後，達到 Lv30 可由東門前往琥珀砂岸。',
+    completeText: '冰潮守望獸已被擊敗，群島航道也恢復平靜。向雪痕海岸的雪芽回報並領取冰潮長鋒與金幣後，達到 Lv.30 便可從海岸東側出口前往琥珀砂岸。',
   },
   q12: {
     id: 'q12', name: '琥珀甲片的路標', giverNpcId: 'sands-guide', turnInNpcId: 'sands-guide', prerequisiteIds: ['q11'], minLevel: 1,
