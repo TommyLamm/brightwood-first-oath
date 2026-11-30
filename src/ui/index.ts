@@ -855,6 +855,7 @@ export function createUi(
   let lastStarterControls: KeyBindings | null = null;
   let lastBossLoot: UiSnapshot['pendingBossLoot'];
   let lastDefeatedBossName: UiSnapshot['defeatedBossName'];
+  let lastBossLootPickupKey = '';
   let selectedBagIndex: number | null = null;
   let inventoryFilter: InventoryFilter = 'all';
   let shopFilter: ShopFilter = 'all';
@@ -1518,8 +1519,10 @@ export function createUi(
     const mapId = view.saveData?.location.mapId;
     const townVisited = view.saveData?.visitedMaps.includes('town') === true;
     const showDialogue = playing && view.canResumeDialogue === true;
+    const pendingLoot = playing ? view.pendingBossLoot : undefined;
+    const pickupKey = pendingLoot ? effectiveKeyText(bindings, 'pickup') : '';
     const actionControls = [playing, focusBlocked, Boolean(player), mapId, townVisited, view.canReturnTown,
-      view.returnMapName, view.pendingBossLoot, view.defeatedBossName, showDialogue, view.canTrade];
+      view.returnMapName, pendingLoot, view.defeatedBossName, pickupKey, showDialogue, view.canTrade];
     if (sameRenderInputs(actionControls, lastActionControls)) {
       updateInteractionHint(view);
       return;
@@ -1536,16 +1539,18 @@ export function createUi(
       : mapId === 'guardian-arena'
         ? '首領戰尚未結束，暫時不能返回城鎮。'
         : '目前狀態不允許回城。';
-    const pendingLoot = playing ? view.pendingBossLoot : undefined;
-    if (lastBossLoot !== pendingLoot || lastDefeatedBossName !== view.defeatedBossName) {
+    if (lastBossLoot !== pendingLoot || lastDefeatedBossName !== view.defeatedBossName || lastBossLootPickupKey !== pickupKey) {
       lastBossLoot = pendingLoot;
       lastDefeatedBossName = view.defeatedBossName;
+      lastBossLootPickupKey = pickupKey;
       bossLootNotice.hidden = !pendingLoot;
       if (pendingLoot) {
         const icon = makeInterfaceIcon(document, view, pendingLoot.iconKey, '', 'ms-boss-loot-notice__icon');
         icon.setAttribute('aria-hidden', 'true');
         const title = (view.defeatedBossName ?? '首領') + '已擊敗';
-        bossLootNotice.replaceChildren(icon, title + ' · ' + pendingLoot.name + '待拾取');
+        const instructions = makeElement(document, 'span', '', title + ' · 靠近' + pendingLoot.name + '，按 ');
+        instructions.append(makeElement(document, 'kbd', 'ms-quest-guide-key', pickupKey), ' 拾取');
+        bossLootNotice.replaceChildren(icon, instructions);
       }
     }
     const mapPanelButton = panelButtons.get('map');
