@@ -1980,7 +1980,9 @@ export function createUi(
       || (!view.error && !['loadError', 'saveError', 'conflict', 'localConflict'].includes(view.saveStatus));
     if (footer.hidden !== hideFooter) footer.hidden = hideFooter;
     const toastText = view.toast ?? '';
-    const hideToast = retryInDialog || !toastText;
+    const repeatsBossLootNotice = view.screen === 'playing' && view.pendingBossLoot !== undefined
+      && view.defeatedBossName !== undefined && toastText === view.defeatedBossName + '已倒下。';
+    const hideToast = retryInDialog || !toastText || repeatsBossLootNotice;
     const starterControls = view.starterControls ? view.saveData?.settings.bindings ?? DEFAULT_KEY_BINDINGS : null;
     if (starterControls && starterControls !== lastStarterControls) {
       toast.replaceChildren(...STARTER_CONTROL_TIPS.map((tip) => {
