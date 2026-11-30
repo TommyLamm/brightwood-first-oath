@@ -16,7 +16,10 @@ import { controlImage, decorateControl, installControlSkins } from './control-ar
 import { buildQuestRewards, buildVisualStats, buildVisualQuests, chooseJournalQuest, objectivePlaces, questActorPortrait } from './illustrated-panels.js';
 import { buildWorldMap } from './world-map.js';
 import { PLANNED_REGIONS, savedProgressDisplayMapId } from './world-map-model.js';
-import { deriveWorldProgress, frostRouteMarkerInspectCommand, groupWorldQuests, guardianVictoryGuide, nextMainlineDialogueGuide, saveUpgradeConfirmCommand, saveUpgradePrompt, sunwellVictoryGuide } from './world-progress-model.js';
+import {
+  bellKeeperVictoryGuide, deriveWorldProgress, frostRouteMarkerInspectCommand, frostVictoryGuide, groupWorldQuests,
+  guardianVictoryGuide, nextMainlineDialogueGuide, saveUpgradeConfirmCommand, saveUpgradePrompt, sunwellVictoryGuide,
+} from './world-progress-model.js';
 import {
   DEFAULT_KEY_BINDINGS,
   findKeyBindingConflict,
@@ -1900,9 +1903,9 @@ export function createUi(
         const guardianQuestStatus = view.questViews.find(({ questId }) => questId === 'q08')?.status;
         const hasGuardianCore = view.saveData?.player.bag.some(({ itemId }) => itemId === 'guardian-core');
         const body = bellResult
-          ? '失序司鐘者已倒下。返回潮痕營站向芷衡回報委託，或再次挑戰司鐘者。'
+          ? bellKeeperVictoryGuide(view.questViews.find(({ questId }) => questId === 'q18')?.status)
           : frostResult
-          ? '守望獸已沉入冰潮深處。返回雪痕海岸向雪芽回報，並可再次進入洞窟挑戰。'
+          ? frostVictoryGuide(view.questViews.find(({ questId }) => questId === 'q11')?.status)
           : sunwellResult
             ? sunwellVictoryGuide(view.questViews.find(({ questId }) => questId === 'q14'), view.catalog.rules.items)
             : guardianVictoryGuide(guardianQuestStatus, Boolean(hasGuardianCore));

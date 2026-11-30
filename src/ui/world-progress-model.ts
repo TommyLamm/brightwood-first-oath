@@ -60,6 +60,21 @@ export function sunwellVictoryGuide(quest: QuestView | undefined, items: Readonl
   return route + '確認日井誓約的進度。' + retry;
 }
 
+export function frostVictoryGuide(status: QuestView['status'] | undefined): string {
+  if (status === 'claimed') return '冰潮的誓約已完成。返回雪痕海岸後，可走東側出口前往琥珀砂岸。';
+  const route = '返回雪痕海岸找雪芽';
+  if (status === 'available') return route + '接取「冰潮的誓約」，再回洞窟挑戰。';
+  if (status === 'ready') return route + '領取「冰潮的誓約」獎勵。';
+  return route + '確認「冰潮的誓約」進度。';
+}
+
+export function bellKeeperVictoryGuide(status: QuestView['status'] | undefined): string {
+  if (status === 'claimed') return '「讓誓鐘歇息」已完成。可以返回潮痕營站，或再次挑戰司鐘者。';
+  if (status === 'available') return '返回潮痕營站後，沿東路到回聲長廊找行舟接取「讓誓鐘歇息」，再回內殿挑戰。';
+  if (status === 'ready') return '返回潮痕營站找芷衡領取「讓誓鐘歇息」獎勵。';
+  return '返回潮痕營站找芷衡確認「讓誓鐘歇息」進度。';
+}
+
 export function nextMainlineDialogueGuide(
   { catalog, saveData, questViews }: Pick<UiSnapshot, 'catalog' | 'saveData' | 'questViews'>, npcId: string,
 ): { questId: string; title: string; text: string; atGiver: boolean } | undefined {

@@ -1398,12 +1398,8 @@ function applyDeathEvent(
       };
     }
     gameplay.bossResult = true;
-    if (monster.monsterId === 'frost-tide-warden') {
-      gameplay.toast = '冰潮守望獸已倒下，可返回雪痕海岸向雪芽回報。';
-    } else if (monster.monsterId === 'sunwell-sentinel') {
-      gameplay.toast = '日井守衛已倒下，可返回日井盆地並回琉砂完成誓約。';
-    } else if (monster.monsterId === 'ruins-bell-keeper') {
-      gameplay.toast = '失序司鐘者已倒下，誓鐘恢復了寧靜。';
+    if (monster.monsterId === 'frost-tide-warden' || monster.monsterId === 'sunwell-sentinel' || monster.monsterId === 'ruins-bell-keeper') {
+      gameplay.toast = definition.name + '已倒下。';
     } else if (remainingDrops.some(({ itemId }) => itemId === 'guardian-core')) {
       gameplay.toast = '背包空間不足，請先整理背包並拾取守衛核心。';
     } else if (remainingDrops.some(({ itemId }) => itemId !== null)) {

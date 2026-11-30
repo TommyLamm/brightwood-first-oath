@@ -6,8 +6,10 @@ import { worldCatalog } from '../src/content/world/index.js';
 import { startNewGame } from '../src/app/gameplay.js';
 import { getQuestView, getQuestViews } from '../src/domain/quests/index.js';
 import {
+  bellKeeperVictoryGuide,
   deriveWorldProgress,
   frostRouteMarkerInspectCommand,
+  frostVictoryGuide,
   groupWorldQuests,
   guardianVictoryGuide,
   nextMainlineDialogueGuide,
@@ -60,6 +62,15 @@ describe('four-region journal progress', () => {
     data.quests.q14 = { status: 'claimed', counters: { 'sunwell-sentinel': 1 } };
     const quest = getQuestView(data, 'q14', catalog);
     expect(sunwellVictoryGuide(quest, catalog.rules.items)).toBe('日井誓約已完成。祭壇仍可再次挑戰。');
+  });
+
+  it.each([
+    ['available', '雪芽接取「冰潮的誓約」', '行舟接取「讓誓鐘歇息」'],
+    ['ready', '雪芽領取「冰潮的誓約」', '芷衡領取「讓誓鐘歇息」'],
+    ['claimed', '冰潮的誓約已完成', '讓誓鐘歇息」已完成'],
+  ] as const)('gives the return instructions for %s Ice Tide and Bell Keeper quests', (status, frost, bell) => {
+    expect(frostVictoryGuide(status)).toContain(frost);
+    expect(bellKeeperVictoryGuide(status)).toContain(bell);
   });
 
   it.each([
