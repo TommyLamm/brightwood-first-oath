@@ -233,3 +233,9 @@
 - `3d95e3f` 讓鄰近金幣的各筆金額可個別閱讀。`ad9acce` 在顯示首領戰利品拾取提示時省略重複的獲勝橫幅。
 - Node 24.22.1 完整測試 109 檔、910 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 驗過營地兩疊各五金幣分行，拾取後 HUD 由 120 增為 130，也在 640×360 用自訂 X 鍵拾取冰殼並進入勝利卡。替代法師已領完 q17，投擲盜賊已領完 q13。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta288-release/validation.log) · [金幣標籤](../../output/playwright/continuous-20261129/beta288-release/camp-coins-before-pickup.jpg) · [小視窗戰利品](../../output/playwright/continuous-20261129/beta288-release/boss-loot-pickup-key-640.jpg)
 - 版本提交 `31c3307`，Actions `46517513318` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,836 bytes。下一項接續回聲長廊與司鐘者領獎後的方向指引。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.288) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46517513318)
+
+## v1.0.0-beta.289・內殿入口與歸途
+
+- `3d2cf51` 讓行舟領獎時指出下一項內殿委託及長廊東側入口。`fb92e0e` 讓芷衡領獎時指出歸途任務和左側直航。
+- Node 24.22.1 完整測試 109 檔、910 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 實測長廊交付後出現內殿任務，以及領取司鐘者獎勵、接取歸途後搭船回木葉鎮。秘法已正常領完 q19。投擲盜賊的日井守衛戰耗盡大紅後倒下，保留進度與金幣，補給後已重新走到日井祭壇。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta289-release/validation.log) · [內殿入口](../../output/playwright/continuous-20261129/beta289-release/q17-ready-dialogue.jpg) · [芷衡直航指引](../../output/playwright/continuous-20261129/beta289-release/q18-ready-dialogue.jpg)
+- 版本提交 `f9aa0d1`，Actions `46518926617` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,846 bytes。下一項核對純補給任務的獎勵顯示，並接續投擲盜賊日井戰。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.289) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46518926617)
