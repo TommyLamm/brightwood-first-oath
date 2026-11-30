@@ -221,3 +221,9 @@
 - `dd1266a` 換成依序搭航路、抵達、找芷衡報到的說明，營站補給領獎時交代盤根石道與木葉鎮的出口。`c6014cb` 在盤根清障領獎時指出通往回聲長廊的東側出口。
 - Node 24.22.1 完整測試 109 檔、910 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 驗過正常爬梯、搭南方航路、領補給，以及回報三隻苔陶蟲後走到回聲長廊。替代法師與投擲盜賊均擊倒古礦守衛。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta286-release/validation.log) · [營站補給指引](../../output/playwright/continuous-20261129/beta286-release/q15-tide-ready.jpg) · [回聲長廊出口](../../output/playwright/continuous-20261129/beta286-release/q16-before-claim.jpg)
 - 版本提交 `2558d72`，Actions `46512520370` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,752 bytes。下一項為首領房直返按鈕目的地與戰鬥期間的解鎖提示。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.286) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46512520370)
+
+## v1.0.0-beta.287・直返與復活提示
+
+- `7764b87` 讓首領房直返按鈕及地圖顯示實際目的地和解鎖條件。`198833d` 把復活地點寫在主要動作上，為生命和魔力預覽提供明確的輔助技術標籤。
+- Node 24.22.1 完整測試 109 檔、910 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 驗過冰潮戰中直返鎖定、勝利後返回雪痕海岸，以及以 Tab、Enter 在晨光營地和木葉鎮復活。兩次復活的生命與魔力回滿，任務進度及金幣保留。替代法師也在實玩中保留冰潮擊敗計數，復活後成功領獎並收齊琥珀甲片。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta287-release/validation.log) · [戰中直返](../../output/playwright/continuous-20261129/beta287-release/frost-return-disabled-in-atlas.jpg) · [木葉鎮復活](../../output/playwright/continuous-20261129/beta287-release/revive-town.jpg)
+- 版本提交 `c57a37b`，Actions `46515102152` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,757 bytes。下一項為鄰近掉落的金幣標籤重疊，並接續替代分支實玩。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.287) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46515102152)
