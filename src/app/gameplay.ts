@@ -1342,7 +1342,7 @@ function applyDeathEvent(
     type: 'gainReward',
     reward: { exp: definition.exp, coins: 0, items: [] },
   }, catalog.rules);
-  const levelBefore = gameplay.saveData.player.level;
+  const { level: levelBefore, exp: expBefore } = gameplay.saveData.player;
   const toastBeforeKill = gameplay.toast;
   if (rewarded.ok) gameplay.saveData = { ...gameplay.saveData, player: rewarded.value };
   const beforeKill = gameplay.saveData;
@@ -1426,8 +1426,13 @@ function applyDeathEvent(
       expiresAtMs: nowMs + 120_000,
     }))];
   }
-  // The reward used to be emitted as 'damage', so a kill printed its EXP in the hero's hurt colour.
-  if (rewarded.ok && definition.exp > 0) addEffect(gameplay, monster.id, 'exp', definition.exp, nowMs, nextEntityId);
+  if (rewarded.ok && definition.exp > 0) {
+    let gainedExp = rewarded.value.exp - expBefore;
+    for (let level = levelBefore; level < rewarded.value.level; level++) {
+      gainedExp += catalog.rules.progression.expToNext[level]!;
+    }
+    if (gainedExp > 0) addEffect(gameplay, monster.id, 'exp', gainedExp, nowMs, nextEntityId);
+  }
   if (gameplay.saveData.player.level > levelBefore) {
     addEffect(gameplay, gameplay.playerEntityId, 'levelup', gameplay.saveData.player.level, nowMs, nextEntityId);
     // Say what the level bought and where to spend it, unless this kill already raised a notice

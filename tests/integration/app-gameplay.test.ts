@@ -681,11 +681,16 @@ describe('app gameplay vertical slice', () => {
     expect(respawned.gameplay?.guardUntilMs).toBe(0);
   });
 
-  it('gives the Frost Tide boss a separate result and retry route without changing Guardian flags', () => {
+  it.each([
+    [29, rulesCatalog.progression.expToNext[29]! - 25, [25]],
+    [30, 0, []],
+  ] as const)('gives Frost Tide rewards and a separate retry route for a level %i player', (level, exp, shownExperience) => {
     const nextEntityId = createNextEntityId('warden-result');
     const started = startNewGame('旅人', catalog, nextEntityId);
     if ('error' in started) throw new Error(started.error);
     let gameplay = started.gameplay;
+    gameplay.saveData.player.level = level;
+    gameplay.saveData.player.exp = exp;
     gameplay.saveData.flags = { bossDefeated: true, chapterComplete: true };
     gameplay.saveData.visitedMaps = ['camp', 'town', 'frost-shore', 'frost-pine-pass'];
     gameplay.pendingTransition = { mapId: 'frost-tide-cavern', spawnId: 'left', after: 'travel' };
@@ -720,6 +725,9 @@ describe('app gameplay vertical slice', () => {
 
     expect(screen).toBe('playing');
     expect(gameplay.bossResult).toBe(true);
+    expect(gameplay.saveData.player.level).toBe(30);
+    expect(gameplay.saveData.player.exp).toBe(0);
+    expect(gameplay.effects.filter(({ kind }) => kind === 'exp').map(({ value }) => value)).toEqual(shownExperience);
     expect(gameplay.saveData.player.coins).toBeGreaterThan(originalCoins);
     expect(gameplay.saveData.flags).toEqual({ bossDefeated: true, chapterComplete: true });
     expect(createUiSnapshot({ ...createInitialAppState(45, 'warden-return-view'), catalog, gameplay, screen, gameTimeMs: nowMs })?.returnMapName)
