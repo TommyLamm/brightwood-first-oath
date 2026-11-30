@@ -695,6 +695,12 @@ describe('app gameplay vertical slice', () => {
     gameplay.saveData.visitedMaps = ['camp', 'town', 'frost-shore', 'frost-pine-pass'];
     gameplay.pendingTransition = { mapId: 'frost-tide-cavern', spawnId: 'left', after: 'travel' };
     gameplay = completeMapTransition(gameplay, catalog, nextEntityId, 1000).gameplay!;
+    const inBattle = createUiSnapshot({ ...createInitialAppState(45, 'warden-gate-view'), catalog, gameplay, screen: 'playing' });
+    expect(inBattle).toMatchObject({
+      canReturnTown: false,
+      returnMapName: '雪痕海岸',
+      returnBlockMessage: '擊敗首領後可直接返回雪痕海岸。',
+    });
     const spawn = catalog.world.maps['frost-tide-cavern']!.monsters.find(({ monsterId }) => monsterId === 'frost-tide-warden')!;
     const warden = gameplay.monsters.find(({ monsterId }) => monsterId === 'frost-tide-warden')!;
     gameplay.monsters = [{ ...warden, hp: 1, movement: { ...warden.movement, position: { x: spawn.x, y: 600 } } }];

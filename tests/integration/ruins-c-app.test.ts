@@ -45,7 +45,11 @@ describe('Ruins Bell Keeper app integration', () => {
       gameplay,
       screen: 'playing',
     });
-    expect(inBattle?.canReturnTown).toBe(false);
+    expect(inBattle).toMatchObject({
+      canReturnTown: false,
+      returnMapName: '潮痕營站',
+      returnBlockMessage: '擊敗首領後可直接返回潮痕營站。',
+    });
 
     gameplay.bossResult = true;
     const result = createUiSnapshot({
@@ -54,7 +58,8 @@ describe('Ruins Bell Keeper app integration', () => {
       gameplay,
       screen: 'result',
     });
-    expect(result?.canReturnTown).toBe(true);
+    expect(result).toMatchObject({ canReturnTown: true, returnMapName: '潮痕營站' });
+    expect(result?.returnBlockMessage).toBeUndefined();
 
     const returned = step(gameplay, createNextEntityId('bell-return-command'), 'returnTown', 3000).gameplay;
     expect(returned?.pendingTransition).toMatchObject({ mapId: 'ruins-tide-camp', spawnId: 'left', after: 'travel' });

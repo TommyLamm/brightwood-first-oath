@@ -1522,7 +1522,7 @@ export function createUi(
     const pendingLoot = playing ? view.pendingBossLoot : undefined;
     const pickupKey = pendingLoot ? effectiveKeyText(bindings, 'pickup') : '';
     const actionControls = [playing, focusBlocked, Boolean(player), mapId, townVisited, view.canReturnTown,
-      view.returnMapName, pendingLoot, view.defeatedBossName, pickupKey, showDialogue, view.canTrade];
+      view.returnMapName, view.returnBlockMessage, pendingLoot, view.defeatedBossName, pickupKey, showDialogue, view.canTrade];
     if (sameRenderInputs(actionControls, lastActionControls)) {
       updateInteractionHint(view);
       return;
@@ -1536,9 +1536,7 @@ export function createUi(
     if (returnTownText.textContent !== returnLabel) returnTownText.textContent = returnLabel;
     returnTownButton.title = view.canReturnTown
       ? returnLabel + (view.pendingBossLoot ? ' · 場上還有戰利品' : '')
-      : mapId === 'guardian-arena'
-        ? '首領戰尚未結束，暫時不能返回城鎮。'
-        : '目前狀態不允許回城。';
+      : view.returnBlockMessage ?? '';
     if (lastBossLoot !== pendingLoot || lastDefeatedBossName !== view.defeatedBossName || lastBossLootPickupKey !== pickupKey) {
       lastBossLoot = pendingLoot;
       lastDefeatedBossName = view.defeatedBossName;
@@ -1925,7 +1923,7 @@ export function createUi(
         card.append(makeButton(document, returnLabel, 'return-town', {
           className: 'ms-button ms-button--primary',
           disabled: !view.canReturnTown,
-          title: view.canReturnTown ? returnLabel : '首領戰尚未結束，暫時不能返回。',
+          title: view.canReturnTown ? returnLabel : view.returnBlockMessage,
         }));
         card.append(makeButton(document, retryLabel, 'retry-boss', { className: 'ms-button ms-button--secondary' }));
         card.append(makeButton(document, '返回標題', 'return-title', { className: 'ms-button ms-button--secondary' }));
@@ -2146,7 +2144,7 @@ export function createUi(
       panel, view.catalog, view.interfaceManifest, view.actorManifest,
       inventoryQuest?.questId, inventoryQuest?.status, (inventory || shop) && view.canTrade,
       (panel === 'skills' || panel === 'dialogue') && view.nearSpecializationMentor === true, view.canReturnTown,
-      view.returnMapName, view.pendingBossLoot,
+      view.returnMapName, view.returnBlockMessage, view.pendingBossLoot,
       selectedBagIndex, selectedMapId, selectedMapFocus, selectedQuestId, trackedQuestId, inventoryFilter,
       readingPreference.size, view.holdBasicAttack ?? false, view.backgroundMotion ?? true,
       panel === 'stats' ? view.activeGuard?.defenseBonus ?? 0 : 0,

@@ -239,7 +239,12 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
     // Before the hero has reached 木葉鎮, 返回城鎮 would skip camp's q01 gate.
     && (mapId === 'ruins-bell-sanctum' && gameplay.bossResult && state.screen === 'result'
       || saveData?.visitedMaps.includes('town') === true);
-  const returnMapName = canReturnTown && mapId ? catalog.world.maps[returnDestination(mapId).mapId]?.name : undefined;
+  const returnMapName = mapId ? catalog.world.maps[returnDestination(mapId).mapId]?.name : undefined;
+  const returnBlockMessage = canReturnTown ? undefined
+    : mapId === 'town' ? '目前已在木葉鎮。'
+      : gameplay && map?.boss && !gameplay.bossResult && returnMapName
+        ? '擊敗首領後可直接返回' + returnMapName + '。'
+        : '目前狀態不允許直接返回。';
   const respawnMapName = state.screen === 'dead' && saveData
     ? catalog.world.maps[respawnDestination(saveData.visitedMaps).mapId]?.name : undefined;
   const groundLoot = gameplay?.bossResult
@@ -260,6 +265,7 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
     passiveRecovery,
     panelDanger,
     returnMapName,
+    returnBlockMessage,
     respawnMapName,
     defeatedBossName: defeatedBossId ? catalog.rules.monsters[defeatedBossId]?.name : undefined,
     pendingBossLoot,

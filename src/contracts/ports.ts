@@ -281,6 +281,7 @@ export type UiSnapshot = {
   nearSpecializationMentor?: boolean;
   canReturnTown: boolean;
   returnMapName?: string;
+  returnBlockMessage?: string;
   respawnMapName?: string;
   defeatedBossName?: string;
   pendingBossLoot?: Pick<ItemDef, 'name' | 'iconKey'>;

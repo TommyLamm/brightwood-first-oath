@@ -499,9 +499,9 @@ function buildDetails(
   decorateControl(returnTown, returnLabel, 'return-town');
   returnTown.dataset.focus = 'atlas-return-town';
   returnTown.disabled = !view.canReturnTown;
-  returnTown.title = view.canReturnTown ? returnLabel : view.saveData?.location.mapId === 'town' ? '目前已在木葉鎮' : view.saveData?.location.mapId === 'guardian-arena' || view.saveData?.location.mapId === 'sand-sunwell-altar' || view.saveData?.location.mapId === 'ruins-bell-sanctum' || view.saveData?.location.mapId === 'frost-tide-cavern' ? '首領戰尚未結束，不能返回安全地點。' : '目前狀態不允許回城。';
+  returnTown.title = view.canReturnTown ? returnLabel : view.returnBlockMessage ?? '';
   details.append(returnTown);
-  if (returnTown.disabled) details.append(element(document, 'p', 'ms-atlas-return-note', returnTown.title));
+  if (returnTown.disabled && view.returnBlockMessage) details.append(element(document, 'p', 'ms-atlas-return-note', view.returnBlockMessage));
   if (view.pendingBossLoot) {
     details.append(element(document, 'p', 'ms-atlas-return-note', view.pendingBossLoot.name + '還在場上，離開前可先拾取。'));
   }
