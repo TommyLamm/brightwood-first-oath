@@ -166,9 +166,9 @@ export const quests: Record<Id, QuestDef> = {
     objectives: [{ type: 'reach', targetId: 'ruins-tide-camp', count: 1 }], consumeItems: [],
     reward: { exp: 0, coins: 0, items: [{ itemId: 'large-red', quantity: 6 }, { itemId: 'large-blue', quantity: 3 }] },
     summary: '沿南方航標前往潮痕營站，找到芷衡調查傳來錯拍鐘聲的古遺跡。',
-    acceptText: '日井安靜了，南方舊航標卻傳來錯拍鐘聲。請先抵達潮痕營站，再回營站找芷衡報到。',
-    progressText: '你已踏上南方的路線；若先前到過營站，請直接回潮痕營站找芷衡報到，讓她記下你的抵達。',
-    completeText: '你已抵達潮痕營站並完成會合。請回營站找芷衡手動領取藥水補給，之後可直航木葉鎮或前往盤根石道。',
+    acceptText: '日井安靜了，南方舊航標卻傳來錯拍鐘聲。請搭南方航路前往潮痕營站，抵達後向芷衡回報。',
+    progressText: '從琥珀砂岸高台搭南方航路前往潮痕營站，抵達後向芷衡回報。先前到過營站的旅人可直接向芷衡報到。',
+    completeText: '已抵達潮痕營站。向營站的芷衡回報並領取藥水補給後，可從東側前往盤根石道，或搭船直航木葉鎮。',
   },
   q16: {
     id: 'q16', name: '盤根之下', giverNpcId: 'ruins-archivist', turnInNpcId: 'ruins-archivist', prerequisiteIds: ['q15'], minLevel: 1,
