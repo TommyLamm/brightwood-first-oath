@@ -8,6 +8,7 @@
 
 .maple-ui[data-reading-size="large"] :is(
   .ms-panel-note, .ms-empty-state, .ms-journal-next, .ms-journal-locked p,
+  .ms-dialogue-quest > .ms-detail-copy,
   .ms-journal-contact strong, .ms-journal-contact span:not(.ms-visual-actor),
   .ms-journal-objective__target strong, .ms-journal-objective__target small,
   .ms-journal-rewards h4, .ms-journal-rewards .ms-visual-token,
