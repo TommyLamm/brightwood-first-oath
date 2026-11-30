@@ -203,3 +203,9 @@
 - `110ef3c` 讓冰潮勝利卡沿用東側出口的通行判定。`138d708` 在手帳列出砂丘關道與日井盆地，並為關道內可計數的甲蟲加上標記，前往盆地的路線維持可見。
 - Node 24.22.1 完整測試 109 檔、909 項，型別、內容、建置和 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 驗過 29 級重戰冰潮守望獸後的門檻提示，以及在關道打滿兩隻甲蟲、抵達盆地、回琥珀砂岸領獎。遊俠正常完成 q19。狂劍擊倒冰潮守望獸後被冰甲蟹擊倒，從木葉鎮復活時保留首領計數和 7,453 金幣，回雪芽領獎後抵達琥珀砂岸。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta283-release/validation.log) · [冰潮勝利卡](../../output/playwright/continuous-20261129/beta283-release/q11-warden-victory.jpg) · [日井地圖](../../output/playwright/continuous-20261129/beta283-release/q22-pass-markers-and-basin-route.jpg) · [狂劍復活與回報](../../output/playwright/continuous-20261129/berserker-long-run/q11-revive-and-return.js.log)
 - 版本提交 `60b05f8`，Actions `46461168187` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,616 bytes。下一項為滿級戰鬥的 EXP 浮字與首領戰後拾取提示。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.283) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46461168187)
+
+## v1.0.0-beta.284・戰鬥獎勵回饋
+
+- `47c6ff4` 讓戰鬥浮字顯示實得 EXP，已達 30 級時省略。`0e1516f` 在首領戰後的戰利品提示補上物品與目前設定的拾取鍵。
+- Node 24.22.1 完整測試 109 檔、910 項，型別、內容、建置和 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 驗過差 5 EXP 升滿級、滿級後擊倒，以及 640×360 下以自訂 X 鍵拾取冰殼後進入冰潮勝利卡。狂劍正常擊倒日井守衛，搭船到潮痕營站並領完 q15。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta284-release/validation.log) · [升到滿級](../../output/playwright/continuous-20261129/beta284-release/exp-combat-level-29.jpg) · [640×360 拾取提示](../../output/playwright/continuous-20261129/beta284-release/boss-loot-pickup-key-640.jpg)
+- 版本提交 `02f7b81`，Actions `46463420489` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,747 bytes。下一項核對領獎時仍叫玩家回去找面前 NPC 的對話，並接續狂劍遺跡實玩。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.284) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46463420489)
