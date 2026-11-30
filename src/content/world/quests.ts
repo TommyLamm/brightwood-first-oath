@@ -242,8 +242,8 @@ export const quests: Record<Id, QuestDef> = {
     consumeItems: [],
     reward: { exp: 0, coins: 600, items: [{ itemId: 'large-red', quantity: 4 }, { itemId: 'large-blue', quantity: 2 }] },
     summary: '抵達日井盆地並擊退兩隻甲蟲，替往來旅人清出一處安全歇腳點。',
-    acceptText: '日井盆地旁有處舊歇腳地，請先抵達盆地，再擊退接取後遇見的兩隻日井甲蟲。完成後回琥珀砂岸找琉砂報告。',
-    progressText: '請抵達日井盆地並擊退兩隻日井甲蟲，清出可歇腳的空地。兩項目標完成後回琥珀砂岸找琉砂報告。',
+    acceptText: '請抵達日井盆地，並在接取後擊退兩隻日井甲蟲。砂丘關道和日井盆地的甲蟲都算，兩項目標次序不限。完成後回琥珀砂岸找琉砂報告。',
+    progressText: '請擊退兩隻日井甲蟲。砂丘關道和日井盆地的甲蟲都算。若已到過日井盆地，抵達目標便已記錄。兩項目標完成後回琥珀砂岸找琉砂報告。',
     completeText: '日井盆地的歇腳處已清理妥當，旅人能在此短暫休整。請回琥珀砂岸找琉砂手動領取四瓶大紅、兩瓶大藍與六百金幣。',
   },
 };
