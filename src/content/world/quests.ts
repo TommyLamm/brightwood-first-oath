@@ -229,8 +229,8 @@ export const quests: Record<Id, QuestDef> = {
     objectives: [{ type: 'inspect', targetId: 'frost-route-marker', count: 1 }], consumeItems: [],
     reward: { exp: 0, coins: 500, items: [{ itemId: 'large-red', quantity: 3 }, { itemId: 'large-blue', quantity: 2 }] },
     summary: '調查霜松隘道高台的航標，辨認風雪中的舊航線並向雪芽回報。',
-    acceptText: '請沿霜松隘道既有梯路登上高台，調查一次霜松航標，記下它指向的舊航線。完成後回雪痕海岸找雪芽報告。',
-    progressText: '霜松隘道高台的霜松航標尚未調查；沿隘道既有梯路上行後，靠近航標讀取石刻。完成後回雪痕海岸找雪芽報告。',
+    acceptText: '沿霜松隘道往東走，爬上靠近冰潮洞窟入口的梯子。登上高台後往左調查霜松航標，記下舊航線，再回雪痕海岸找雪芽報告。',
+    progressText: '霜松航標在隘道東端的高台。從冰潮洞窟入口附近爬梯，登頂後往左調查航標，再回雪痕海岸找雪芽報告。',
     completeText: '霜松航標的方向已記錄，風雪中的舊航線也重新辨明。請回雪痕海岸找雪芽手動領取三瓶大紅、兩瓶大藍與五百金幣。',
   },
   q22: {

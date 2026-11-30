@@ -4274,7 +4274,7 @@ function buildDialoguePanel(document: Document, view: UiSnapshot, parent: HTMLEl
     const inspected = objective !== undefined && objective.current >= objective.required;
     parent.append(makeElement(document, 'p', 'ms-panel-note', inspected
       ? '航標方向已記錄。回雪痕海岸找雪芽報告。'
-      : '沿霜松隘道梯路登上高台，調查航標一次，再回雪痕海岸找雪芽報告。'));
+      : '調查眼前的霜松航標，記下舊航線，再回雪痕海岸找雪芽報告。'));
     if (!inspected) {
       parent.append(makeButton(document, '調查航標', 'inspect-route-marker', {
         className: 'ms-button ms-button--primary',
