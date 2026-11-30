@@ -179,3 +179,9 @@
 - `bce598d` 補上狂風三斬、二連射及其他多段技能取消剩餘攻擊時的快捷列提示。已結束的揮擊、已離弦的箭與原本的傷害判定照常。`984e105` 釐清游擊連射需要站穩並留出後退空間，後撤受擊會中斷剩餘射擊。
 - Node 24.22.1 完整測試 109 檔、900 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 實測狂風三斬前搖結束約 116 毫秒後受擊，快捷列顯示「已中斷」。遊俠的技能面板顯示新文案，正常後撤消耗 18 MP。二連射與游擊連射的受擊和保留已飛行箭矢由自動測試驗證。音效、全螢幕、正式帳號與雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta279-release/validation.log) · [狂風三斬實戰](../../output/playwright/continuous-20261129/beta279-release/flurry-interrupted-after-windup.jpg) · [遊俠技能說明](../../output/playwright/continuous-20261129/beta279-release/ranger-volley-rules.jpg)
 - 版本提交 `1381de2`，Actions `46447012262` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,033,983 bytes。下一項處理首領與玩家在貼身戰鬥時的角色遮擋。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.279) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46447012262)
+
+## v1.0.0-beta.280・貼身可見性與滿包指引
+
+- `d247987` 讓首領場內的玩家與裝備在重疊時仍可見。`182f81a` 補上滿包領獎時的木葉商人地圖指引，`500f5a4` 讓「整理背包」與「查看木葉商人位置」同時完整可見。
+- Node 24.22.1 完整測試 109 檔、900 項，型別、內容、建置與 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 實測古礦守衛貼身，也在 1280×720、640×360 驗過滿包按鈕、商人圖例高亮與 Esc 返回原地對話。另在冰潮、日井及誓鐘的候選建置取樣角色與攻擊預警。音效、全螢幕、正式帳號、雲端及較大字級滿包對話未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta280-release/final-validation.log) · [貼身角色](../../output/playwright/continuous-20261129/beta280-release/guardian-with-player-visible.jpg) · [滿包操作](../../output/playwright/continuous-20261129/beta280-release/full-bag-merchant-action.jpg) · [窄視窗滿包操作](../../output/playwright/continuous-20261129/full-bag-narrow/full-bag-merchant-action.jpg)
+- 版本提交 `ce17f2f`，Actions `46449961002` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,107 bytes。發布前週用量 99%，下一項核對較大字級的滿包對話、鍵盤操作。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.280) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46449961002)
