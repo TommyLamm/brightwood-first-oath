@@ -4330,6 +4330,15 @@ function buildDialoguePanel(document: Document, view: UiSnapshot, parent: HTMLEl
         });
         bag.append(makeJournalIcon(document, 'inventory'), document.createTextNode('整理背包'));
         card.append(bag);
+        const merchant = !view.canTrade && resolveNpcMapTarget(view.catalog.world, 'merchant');
+        if (merchant) {
+          const merchantMap = makeButton(document, '查看' + merchant.npcName + '位置', 'review-npc-map', {
+            className: 'ms-button ms-button--small ms-context-button',
+            title: '前往' + merchant.mapName + '向' + merchant.npcName + '出售物品。',
+            data: { npcId: 'merchant', focus: 'dialogue-claim-merchant-' + quest.questId },
+          });
+          card.append(merchantMap);
+        }
       }
     } else {
       card.append(makeDialogueObjectives(document, view, quest));
