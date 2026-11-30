@@ -17,7 +17,7 @@ import { buildQuestRewards, buildVisualStats, buildVisualQuests, chooseJournalQu
 import { buildWorldMap } from './world-map.js';
 import { PLANNED_REGIONS, savedProgressDisplayMapId } from './world-map-model.js';
 import {
-  bellKeeperVictoryGuide, deriveWorldProgress, frostRouteMarkerInspectCommand, frostVictoryGuide, groupWorldQuests,
+  bellKeeperVictoryGuide, deriveWorldProgress, dialogueQuestsForNpc, frostRouteMarkerInspectCommand, frostVictoryGuide, groupWorldQuests,
   guardianVictoryGuide, nextMainlineDialogueGuide, saveUpgradeConfirmCommand, saveUpgradePrompt, sunwellVictoryGuide,
 } from './world-progress-model.js';
 import {
@@ -4224,13 +4224,7 @@ function buildDialoguePanel(document: Document, view: UiSnapshot, parent: HTMLEl
   }
   head.append(makeElement(document, 'h3', '', npc?.name ?? interaction.npcId));
   parent.append(head);
-  const relevant = view.questViews.filter((quest) => {
-    const definition = view.catalog.world.quests[quest.questId];
-    if (!definition) return false;
-    return (quest.status === 'available' && definition.giverNpcId === interaction.npcId)
-      || (quest.status === 'ready' && definition.turnInNpcId === interaction.npcId)
-      || (quest.status === 'active' && definition.giverNpcId === interaction.npcId);
-  });
+  const relevant = dialogueQuestsForNpc(view, interaction.npcId);
   const questNpcText = (quest: UiSnapshot['questViews'][number]): string => {
     const definition = view.catalog.world.quests[quest.questId]!;
     return quest.status === 'ready' ? definition.completeText

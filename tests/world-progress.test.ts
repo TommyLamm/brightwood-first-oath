@@ -8,6 +8,7 @@ import { getQuestView, getQuestViews } from '../src/domain/quests/index.js';
 import {
   bellKeeperVictoryGuide,
   deriveWorldProgress,
+  dialogueQuestsForNpc,
   frostRouteMarkerInspectCommand,
   frostVictoryGuide,
   groupWorldQuests,
@@ -32,6 +33,18 @@ function quest(questId: string, status: QuestView['status']): Pick<QuestView, 'q
 }
 
 describe('four-region journal progress', () => {
+  it('offers the ready Sands quest before accepting another quest from the same NPC', () => {
+    const data = save();
+    data.player.level = 30;
+    for (let i = 1; i <= 13; i++) {
+      data.quests['q' + String(i).padStart(2, '0')] = { status: 'claimed', counters: {} };
+    }
+    data.quests.q22 = { status: 'active', counters: { 'sunwell-beetle': 2, 'sand-sunwell-basin': 1 } };
+    const snapshot = { catalog, questViews: getQuestViews(data, catalog) };
+    expect(dialogueQuestsForNpc(snapshot, 'sands-guide').map(({ questId, status }) => [questId, status]))
+      .toEqual([['q22', 'ready'], ['q14', 'available']]);
+  });
+
   it.each([
     ['ready', true, '交付核心並領獎'],
     ['active', false, '請再次挑戰並拾取核心'],

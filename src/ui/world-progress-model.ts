@@ -75,6 +75,15 @@ export function bellKeeperVictoryGuide(status: QuestView['status'] | undefined):
   return '返回潮痕營站找芷衡確認「讓誓鐘歇息」進度。';
 }
 
+export function dialogueQuestsForNpc({ catalog, questViews }: Pick<UiSnapshot, 'catalog' | 'questViews'>, npcId: string): QuestView[] {
+  return questViews.filter((quest) => {
+    const definition = catalog.world.quests[quest.questId];
+    if (!definition) return false;
+    return quest.status === 'ready' ? definition.turnInNpcId === npcId
+      : (quest.status === 'available' || quest.status === 'active') && definition.giverNpcId === npcId;
+  }).sort((left, right) => Number(right.status === 'ready') - Number(left.status === 'ready'));
+}
+
 export function nextMainlineDialogueGuide(
   { catalog, saveData, questViews }: Pick<UiSnapshot, 'catalog' | 'saveData' | 'questViews'>, npcId: string,
 ): { questId: string; title: string; text: string; atGiver: boolean } | undefined {
