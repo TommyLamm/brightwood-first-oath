@@ -5,7 +5,7 @@ import { worldCatalog } from '../src/content/world/index.js';
 import { startNewGame, stepGameplay, type GameplayState } from '../src/app/gameplay.js';
 import { deriveCombatUiState } from '../src/app/combat-ui-state.js';
 import { KeyboardInputState } from '../src/app/keyboard.js';
-import { deriveStats } from '../src/domain/progression/index.js';
+import { applyProgressAction, deriveStats } from '../src/domain/progression/index.js';
 import { applyMonsterHit, createMonster, stepActors } from '../src/domain/actors/index.js';
 
 const catalog: ContentCatalog = { rules: rulesCatalog, world: worldCatalog };
@@ -52,10 +52,16 @@ describe('archer skills', () => {
   });
 
   it.each([
-    [220, 1, 'archer-double-shot'],
-    [380, 2, undefined],
-  ] as const)('shows an interrupted double shot at %i ms only before the second arrow fires', (hitAt, arrows, expectedCue) => {
+    ['archer-double-shot', 220, 1, 'archer-double-shot'],
+    ['archer-double-shot', 380, 2, undefined],
+    ['ranger-volley', 213, 1, 'ranger-volley'],
+  ] as const)('handles damage during %s at %i ms without removing arrows already fired', (skillId, hitAt, arrows, expectedCue) => {
     const gameplay = game();
+    if (skillId === 'ranger-volley') {
+      const branch = applyProgressAction(gameplay.saveData.player, { type: 'advanceJob', specialization: 'ranger' }, rulesCatalog);
+      if (!branch.ok) throw Error(branch.message);
+      gameplay.saveData.player = branch.value;
+    }
     const map = worldCatalog.maps.camp!;
     const snail = createMonster(nextId(), map.monsters[0]!, map, rulesCatalog);
     snail.movement.position = { x: gameplay.movement.position.x - 32, y: gameplay.movement.position.y };
@@ -63,8 +69,9 @@ describe('archer skills', () => {
     gameplay.movement.facing = 1;
     gameplay.monsters = [snail];
 
-    const cast = tick(gameplay, 0, 0, 'archer-double-shot');
+    const cast = tick(gameplay, 0, 0, skillId);
     const first = tick(cast, 180, .016);
+    if (skillId === 'ranger-volley') expect(first.movement.position.x).toBeLessThan(gameplay.movement.position.x);
     const current = arrows === 1 ? first : tick(first, 300, .016);
     expect(current.combat.projectiles).toHaveLength(arrows);
     current.combat.attacks.push({
