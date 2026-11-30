@@ -191,7 +191,7 @@ export const quests: Record<Id, QuestDef> = {
     summary: '調律西、東兩座回聲碑並擊退兩隻斷弦木偶，三項目標次序不限。',
     acceptText: '請在回聲長廊調律西、東兩座碑並擊退兩隻斷弦木偶，三項目標次序不限。完成後回到回聲長廊找行舟報告。',
     progressText: '兩座碑與斷弦木偶的目標仍未全數完成，三項目標可依方便順序進行。完成後回到回聲長廊找行舟報告，親自領取藥水與金幣。',
-    completeText: '兩段碑文與長廊清障都已完成。請回到回聲長廊找行舟手動領取四瓶大紅、兩瓶大藍與八百金幣。',
+    completeText: '兩座回聲碑已調律，兩隻斷弦木偶也已擊退。向回聲長廊的行舟回報並領獎後，可接下「讓誓鐘歇息」，再從長廊東側出口進入誓鐘內殿。',
   },
   q18: {
     id: 'q18', name: '讓誓鐘歇息', giverNpcId: 'ruins-pathfinder', turnInNpcId: 'ruins-archivist', prerequisiteIds: ['q17'], minLevel: 1,
