@@ -4,6 +4,7 @@ import { buildRosterManager } from './roster-manager.js';
 import { specializationPanel } from './specialization-panel.js';
 import { isSpecialization, playerSkillRank, specializationMentors, specializations } from '../content/rules/specializations.js';
 import { canEquipForJob, effectiveJob, jobs, resolveSkillSlot } from '../content/rules/jobs.js';
+import { isArcherRetreatSkill } from '../contracts/archery.js';
 import './journal.css';
 import './world-map.css';
 import './illustrated-panels.css';
@@ -1363,12 +1364,15 @@ export function createUi(
     const lowHealth = showRecoveryCues && player && view.stats
       && isLowHealth(player.hp, view.stats.maxHp);
     const stanceBlock = view.combatUi?.stanceBlock;
-    const stanceReason = stanceBlock ? { airborne: '需站穩', climbing: '攀爬中', knockback: '受擊硬直' }[stanceBlock] : '';
+    const commonStanceReason = stanceBlock ? { airborne: '需站穩', climbing: '攀爬中', knockback: '受擊硬直' }[stanceBlock] : '';
+    const retreatBlock = view.combatUi?.archerRetreatBlock;
+    const retreatReason = retreatBlock ? { airborne: '需站穩', 'no-space': '後方空間不足' }[retreatBlock] : '';
     let needsMana = false;
     for (const [slotIndex, entry] of quickButtons.entries()) {
       const { slot, button, key, iconHost, label, state, cooldownTrack } = entry;
       const definitionId = slot.id;
       const slotId = player && slotIndex < 4 ? resolveSkillSlot(player, slotIndex as 0|1|2|3) : definitionId;
+      const stanceReason = commonStanceReason || (isArcherRetreatSkill(slotId) ? retreatReason : '');
       const basic = slot.kind === 'attack';
       const trial = slotId === 'rogue-double-stab' && player?.job === 'beginner' && effectiveJob(player) === 'rogue'
         && view.saveData?.location.mapId === 'town' && view.saveData.quests.q02?.status === 'active';
@@ -1391,7 +1395,7 @@ export function createUi(
       const actionLock = Math.max(0, (view.combatUi?.actionLockUntilMs ?? 0) - view.nowMs);
       const skillReady = canAct && slot.kind === 'skill' && rank > 0 && readyAt > 0 && cooldown === 0
         && view.nowMs - readyAt < SKILL_READY_CUE_MS && actionLock === 0
-        && effectLeftSec === 0 && !stanceBlock && !lacksMana && !windingUp && !interrupted;
+        && effectLeftSec === 0 && !stanceReason && !lacksMana && !windingUp && !interrupted;
       const healthPotion = slotId === 'small-red';
       const showRecoveryCue = healthPotion ? lowHealth === true : showRecoveryCues && needsMana;
       const full = slot.kind === 'item' && Boolean(player && view.stats
@@ -1407,7 +1411,7 @@ export function createUi(
         view.catalog, view.interfaceManifest, quickbarBlock, bindings, slotId, rank, trial, lacksMana, basic && view.aimReady, iconKey,
         Math.ceil(cooldown / 100),
         Math.ceil(actionLock / 100),
-        effectLeftSec, activeDefense, queued, stanceBlock, windingUp, interrupted, skillReady,
+        effectLeftSec, activeDefense, queued, stanceReason, windingUp, interrupted, skillReady,
       ];
       if (sameRenderInputs(inputs, entry.previousInputs)) continue;
       entry.previousInputs = inputs;

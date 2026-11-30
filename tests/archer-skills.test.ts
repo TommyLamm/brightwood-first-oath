@@ -32,6 +32,30 @@ function tick(current: GameplayState, nowMs: number, dtSeconds: number, skillId?
 }
 
 describe('archer skills', () => {
+  it.each(['archer-retreat-shot', 'ranger-volley'] as const)('blocks the %s slot in the air while regular archery remains available', (skillId) => {
+    const current = game();
+    if (skillId === 'ranger-volley') {
+      const branch = applyProgressAction(current.saveData.player, { type: 'advanceJob', specialization: 'ranger' }, rulesCatalog);
+      if (!branch.ok) throw Error(branch.message);
+      current.saveData.player = branch.value;
+    }
+    expect(deriveCombatUiState(current, catalog, 0)).not.toHaveProperty('archerRetreatBlock');
+    const jumping = tick(current, 16, .016, undefined, { ...idle, jumpPressed: true });
+    expect(jumping.movement.mode).toBe('airborne');
+    expect(deriveCombatUiState(jumping, catalog, 16)).toMatchObject({ stanceBlock: null, archerRetreatBlock: 'airborne' });
+    const tried = tick(jumping, 85, .016, skillId);
+    expect(tried.saveData.player.mp).toBe(jumping.saveData.player.mp);
+  });
+
+  it('reports missing space behind the retreat slot while the player is on the ground', () => {
+    const current = game();
+    current.movement.facing = 1;
+    current.movement.position.x = rulesCatalog.movement.width / 2;
+    expect(deriveCombatUiState(current, catalog, 0)).toMatchObject({ archerRetreatBlock: 'no-space' });
+    current.movement.position.x += 20;
+    expect(deriveCombatUiState(current, catalog, 0)).not.toHaveProperty('archerRetreatBlock');
+  });
+
   it('fires twice for one MP/cooldown transaction and cancels the unfired second arrow after interruption', () => {
     const original = game();
     const cast = tick(original, 0, 0, 'archer-double-shot');

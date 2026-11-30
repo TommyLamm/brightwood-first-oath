@@ -1,4 +1,4 @@
-import { ARCHER_MUZZLE } from '../contracts/archery.js';
+import { ARCHER_MUZZLE, isArcherRetreatSkill } from '../contracts/archery.js';
 import type {
   CombatActor,
   CombatState,
@@ -806,7 +806,7 @@ function processCommand(
           }
         }
       }
-      if (skill.id === 'archer-retreat-shot' || skill.id === 'ranger-volley') {
+      if (isArcherRetreatSkill(skill.id)) {
         const map = catalog.world.maps[gameplay.saveData.location.mapId];
         if (!map || !canStartRetreat(gameplay.movement, map, catalog.rules.movement, context.nowMs)) {
           return withToast(gameplay, '後撤射擊需要站穩，並在身後保留空間。');
@@ -887,7 +887,7 @@ function processCommand(
       if (mp.value !== player) gameplay.saveData = { ...gameplay.saveData, player: mp.value };
       if (skill.projectile) {
         delete gameplay.aimStillMs; delete gameplay.aimReady;
-        if (skill.id === 'archer-retreat-shot' || skill.id === 'ranger-volley') gameplay.retreat = {
+        if (isArcherRetreatSkill(skill.id)) gameplay.retreat = {
           startedAtMs: context.nowMs, facing: gameplay.movement.facing, distance: 0, jumped: false,
         };
       }

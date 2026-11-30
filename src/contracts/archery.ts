@@ -6,6 +6,10 @@ export function archerMuzzle(position: Vec2, facing: Facing): Vec2 {
   return { x: position.x + ARCHER_MUZZLE.x * facing, y: position.y + ARCHER_MUZZLE.y };
 }
 
+export function isArcherRetreatSkill(skillId: string): boolean {
+  return skillId === 'archer-retreat-shot' || skillId === 'ranger-volley';
+}
+
 /** Draw/hold/release/recover, including a second draw on the actual shot schedule. */
 export function archeryFrame(elapsedMs: number, windupMs: number, offsets: readonly number[]): number {
   if (elapsedMs < windupMs * 0.4) return 0;
