@@ -4,7 +4,7 @@ import type { UiSnapshot } from '../contracts/ports.js';
 import { decorateControl } from './control-art.js';
 import type { QuestView } from '../contracts/definitions.js';
 import { combatTrialAttack, trialObjectiveTargetId } from '../content/world/class-quests.js';
-import { questCollectionSource, questStageMaps } from '../domain/quests/selection.js';
+import { questCollectionSource, questKillMaps } from '../domain/quests/selection.js';
 import { previewApAllocation } from './ap-allocation-preview.js';
 import { inspectObjectiveAction } from './quest-tracker.js';
 import { makeQuestCueBadge, questObjectiveCue, questObjectiveDropSource } from './quest-cue.js';
@@ -230,7 +230,7 @@ export function objectivePlaces(
   if (objective.type === 'equip') return '裝備欄';
 
   const maps = objective.type === 'collect' ? questCollectionSource(view.catalog, questId, objective.targetId)?.maps ?? []
-    : questStageMaps(view.catalog.world, questId).filter((map) => map.monsters.some(({ monsterId }) => monsterId === objective.targetId));
+    : questKillMaps(view.catalog.world, questId, objective.targetId);
   return maps.map(({ name }) => name).join('／');
 }
 export function buildVisualQuests(

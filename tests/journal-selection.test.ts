@@ -38,6 +38,10 @@ describe('visual quest journal selection', () => {
     expect(isQuestMonsterTarget(targets, mapId, monsterId)).toBe(true);
     expect(questDestinationMapIds(worldCatalog, targets)).toEqual(new Set([mapId]));
   });
+  it('shows the mine as the golem objective location for the mine investigation', () => {
+    const objective = { type: 'kill', targetId: 'golem', current: 0, required: 6 } as const;
+    expect(objectivePlaces({ catalog }, 'q07', objective)).toBe('古礦入口');
+  });
   it('handles a new adventure, completed chapter and empty catalog', () => {
     expect(chooseJournalQuest([quest('q01', 'available'), quest('q02', 'locked')], null)?.questId).toBe('q01');
     expect(chooseJournalQuest([quest('q01', 'claimed'), quest('q02', 'claimed')], null)?.questId).toBe('q02');

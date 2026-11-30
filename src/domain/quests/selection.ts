@@ -66,6 +66,18 @@ export function questStageMaps(world: WorldCatalog, questId: string): MapDef[] {
   return Object.values(world.maps).filter(({ id }) => reachable.has(id));
 }
 
+/** Prefer an explicit destination or a single reachable map that contains every kill target. */
+export function questKillMaps(world: WorldCatalog, questId: string, monsterId: string): MapDef[] {
+  const objectives = world.quests[questId]?.objectives ?? [];
+  const candidates = questStageMaps(world, questId).filter((map) => map.monsters.some((spawn) => spawn.monsterId === monsterId));
+  const destinations = candidates.filter((map) => objectives.some((objective) => objective.type === 'reach' && objective.targetId === map.id));
+  if (destinations.length) return destinations;
+  const kills = objectives.filter(({ type }) => type === 'kill');
+  if (kills.length < 2) return candidates;
+  const shared = candidates.filter((map) => kills.every(({ targetId }) => map.monsters.some((spawn) => spawn.monsterId === targetId)));
+  return shared.length ? shared : candidates;
+}
+
 /** The preferred source for guidance, including the maps open at this quest stage. */
 export function questCollectionSource(
   { world, rules }: ContentCatalog, questId: string, itemId: string,
@@ -97,6 +109,11 @@ export function questTargets(quest: QuestView | undefined, catalog: ContentCatal
   const npcs = new Set<string>();
   const monsters = new Map<string, Set<string> | null>();
   const items = new Set<string>();
+  const addMonster = (monsterId: string, sourceMaps: readonly MapDef[]): void => {
+    const known = monsters.get(monsterId);
+    monsters.set(monsterId, sourceMaps.length && known !== null
+      ? new Set([...(known ?? []), ...sourceMaps.map(({ id }) => id)]) : null);
+  };
   if (quest?.status === 'available' && quest.giverNpcId) npcs.add(quest.giverNpcId);
   if (quest?.status === 'ready' && quest.turnInNpcId) npcs.add(quest.turnInNpcId);
   if (quest?.status === 'active') {
@@ -105,15 +122,11 @@ export function questTargets(quest: QuestView | undefined, catalog: ContentCatal
       switch (objective.type) {
         case 'reach': maps.add(objective.targetId); break;
         case 'inspect': npcs.add(trialObjectiveTargetId(objective.targetId)); break;
-        case 'kill': monsters.set(objective.targetId, null); break;
+        case 'kill': addMonster(objective.targetId, questKillMaps(catalog.world, quest.questId, objective.targetId)); break;
         case 'collect': {
           items.add(objective.targetId);
           const source = questCollectionSource(catalog, quest.questId, objective.targetId);
-          if (!source) break;
-          const knownMaps = monsters.get(source.monster.id);
-          if (knownMaps !== null) {
-            monsters.set(source.monster.id, new Set([...(knownMaps ?? []), ...source.maps.map(({ id }) => id)]));
-          }
+          if (source) addMonster(source.monster.id, source.maps);
           break;
         }
         case 'equip': items.add(objective.targetId); break;

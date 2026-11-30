@@ -154,3 +154,7 @@
 
 - 在同一台 Windows 電腦的 1280×720 無頭 Chrome 量測 beta.275。木葉鎮與回聲長廊的正常移動、攻擊樣本約 71–72 FPS，p95 幀間隔 14.0ms。三段不重載、合計 10 分 16 秒的木葉鎮／嫩芽林道／菌傘深林遊玩共換圖 74 次，約 67.5–68.6 FPS，p95 15.5–15.6ms。沒有頁面或 HTTP 錯誤，JS heap 樣本在 27–44MB 間波動。此測試涵蓋一次短期遊玩樣本，未量測 GPU 記憶體、其他裝置或數小時工作階段。[長廊](../../output/playwright/continuous-20261129/performance/gallery.js.log) · [城鎮](../../output/playwright/continuous-20261129/performance/town.js.log) · [第一段](../../output/playwright/continuous-20261129/performance/loop-a.js.log) · [第二段](../../output/playwright/continuous-20261129/performance/loop-b.js.log) · [第三段](../../output/playwright/continuous-20261129/performance/loop-c.js.log)
 - loopback 首次進嫩芽林道 189ms，連續換圖 35–157ms。從本機直接開啟到標題 329ms，繼續到城鎮 416ms。本機 iframe 的測試宿主未回覆 Playroom SDK，觸發固定的 8 秒等待，到標題共需 8.2–9.4 秒。未測正式 Playroom 的握手或外網載入時間。下一項是以自動案例驗證各任務目標指引。[獨立載入](../../output/playwright/continuous-20261129/performance/standalone-title.js.log)
+
+## 待發布・任務目標路線
+
+- q07 從赤岩山徑接取時，當地野外魔像會讓路線停在赤岩。舊版在哨兵未完成和已完成兩種情況都未指向東側。路線、手帳與怪物標記現在優先使用同時有兩種目標的古礦入口；有明示抵達目標的休憩支線則優先指向日井盆地。正常擊倒仍按原有任務規則計算。三份相關測試檔共 18 項、型別及內容通過。無頭實玩從礦道守望者接取，打開古礦地形，正常由東側入礦，確認礦內魔像標記。[地形目標](../../output/playwright/continuous-20261129/objective-guidance/q07-mine-route.jpg) · [古礦魔像](../../output/playwright/continuous-20261129/objective-guidance/q07-mine-golem.jpg)
