@@ -994,6 +994,7 @@ export function createWorldRenderer(
     startedAtMs?: number,
     totalDurationMs?: number,
     frameOverride?: number,
+    depth = position.y,
   ): DrawnActor => {
     const image = assets.images.get(imageKey);
     if (!image) throw new RendererAssetError(`Snapshot 引用未載入角色圖：${imageKey}`, [imageKey]);
@@ -1014,7 +1015,7 @@ export function createWorldRenderer(
     const footOffsetY = imageKey.startsWith('actor:') ? actorFootOffsets.get(imageKey)?.[frame] ?? 0 : 0;
     setImageFrame(sprite, image, frame);
     sprite.setPosition(position.x, position.y + footOffsetY).setFlipX(facing < 0);
-    setActorDepth(sprite, position.y);
+    setActorDepth(sprite, depth);
     showWorldObject(sprite);
     return { sprite, frame, footOffsetY };
   };
@@ -1122,16 +1123,23 @@ export function createWorldRenderer(
     const playerAnimationDuration = playerAnimation === 'attack' && playerAttack
       ? skillDuration(playerAttack, catalog)
       : undefined;
+    const playerPosition = snapshot.player.movement.position;
+    const boss = activeVisual.map.boss
+      ? snapshot.monsters.find(({ monsterId }) => isBossMonster(monsterId))
+      : undefined;
+    // Keep the hero and equipment in front of the boss when their sprites overlap.
+    const playerDepth = boss ? Math.max(playerPosition.y, boss.movement.position.y + 0.2) : playerPosition.y;
     const drawnPlayer = drawActor(
       'player',
       playerKey,
       playerAnimation,
-      snapshot.player.movement.position,
+      playerPosition,
       playerFacing,
       snapshot.nowMs,
       playerAnimationStartedAt,
       playerAnimationDuration,
       shootFrame ?? jumpFrame,
+      playerDepth,
     );
     const playerSprite = drawnPlayer.sprite;
     if (followedPlayerId !== snapshot.player.id) {
