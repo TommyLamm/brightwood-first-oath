@@ -4324,12 +4324,13 @@ function buildDialoguePanel(document: Document, view: UiSnapshot, parent: HTMLEl
       card.append(claimButton);
       if (claimReason) card.append(makeElement(document, 'span', 'ms-disabled-reason', claimReason));
       if (claimPreview?.ok === false && claimPreview.code === 'BAG_FULL') {
+        const recoveryActions = makeElement(document, 'div', 'ms-category-bar');
         const bag = makeButton(document, '', 'open-panel', {
           className: 'ms-button ms-button--small ms-context-button',
           data: { panel: 'inventory', focus: 'dialogue-claim-bag-' + quest.questId },
         });
         bag.append(makeJournalIcon(document, 'inventory'), document.createTextNode('整理背包'));
-        card.append(bag);
+        recoveryActions.append(bag);
         const merchant = !view.canTrade && resolveNpcMapTarget(view.catalog.world, 'merchant');
         if (merchant) {
           const merchantMap = makeButton(document, '查看' + merchant.npcName + '位置', 'review-npc-map', {
@@ -4337,8 +4338,9 @@ function buildDialoguePanel(document: Document, view: UiSnapshot, parent: HTMLEl
             title: '前往' + merchant.mapName + '向' + merchant.npcName + '出售物品。',
             data: { npcId: 'merchant', focus: 'dialogue-claim-merchant-' + quest.questId },
           });
-          card.append(merchantMap);
+          recoveryActions.append(merchantMap);
         }
+        card.append(recoveryActions);
       }
     } else {
       card.append(makeDialogueObjectives(document, view, quest));
