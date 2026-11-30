@@ -149,3 +149,8 @@
 
 - 在 beta.275 延後嫩芽林道第一張背景圖的回應，於載入層出現時重新載入。繼續冒險回木葉鎮東端，保留任務、金幣、背包與裝備。重新正常進嫩芽林道後再次重載，從嫩芽林道西端恢復。[載入中](../../output/playwright/continuous-20261129/save-reload/in-transition-loading.jpg) · [回到原圖](../../output/playwright/continuous-20261129/save-reload/in-transition-restored-previous-map.jpg)
 - 能力面板開著時加一點力量，重載保留力量 58、AP 94，正常回到木葉鎮。由日井守衛實際擊倒角色後重載，HP 0 與倒下畫面均恢復，可用 Tab、Enter 回木葉鎮並回滿至 HP／MP 700／98。保留任務、金幣、背包和裝備，讀回格式 9，無頁面或資源載入錯誤。正式 Playroom 雲端存檔待驗。下一項是效能與長時間遊玩。[面板仍開著](../../output/playwright/continuous-20261129/save-reload/while-panel-open-points.jpg) · [倒下重載](../../output/playwright/continuous-20261129/save-reload/while-defeated-restored-defeat.jpg)
+
+## 幀率、載入與連續遊玩
+
+- 在同一台 Windows 電腦的 1280×720 無頭 Chrome 量測 beta.275。木葉鎮與回聲長廊的正常移動、攻擊樣本約 71–72 FPS，p95 幀間隔 14.0ms。三段不重載、合計 10 分 16 秒的木葉鎮／嫩芽林道／菌傘深林遊玩共換圖 74 次，約 67.5–68.6 FPS，p95 15.5–15.6ms。沒有頁面或 HTTP 錯誤，JS heap 樣本在 27–44MB 間波動。此測試涵蓋一次短期遊玩樣本，未量測 GPU 記憶體、其他裝置或數小時工作階段。[長廊](../../output/playwright/continuous-20261129/performance/gallery.js.log) · [城鎮](../../output/playwright/continuous-20261129/performance/town.js.log) · [第一段](../../output/playwright/continuous-20261129/performance/loop-a.js.log) · [第二段](../../output/playwright/continuous-20261129/performance/loop-b.js.log) · [第三段](../../output/playwright/continuous-20261129/performance/loop-c.js.log)
+- loopback 首次進嫩芽林道 189ms，連續換圖 35–157ms。從本機直接開啟到標題 329ms，繼續到城鎮 416ms。本機 iframe 的測試宿主未回覆 Playroom SDK，觸發固定的 8 秒等待，到標題共需 8.2–9.4 秒。未測正式 Playroom 的握手或外網載入時間。下一項是以自動案例驗證各任務目標指引。[獨立載入](../../output/playwright/continuous-20261129/performance/standalone-title.js.log)
