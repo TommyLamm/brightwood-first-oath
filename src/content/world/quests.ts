@@ -141,7 +141,7 @@ export const quests: Record<Id, QuestDef> = {
     summary: '替琉砂擊退琥珀砂岸的琥珀蠍並交付三枚琥珀甲片，開通砂丘關道。',
     acceptText: '琥珀砂岸的琥珀蠍會掉落琥珀甲片。請在接取後擊退三隻，並帶回三枚甲片。回琥珀砂岸找琉砂交付並領獎後，砂丘關道才會開放。',
     progressText: '目標是擊退三隻琥珀蠍並持有三枚琥珀甲片。琥珀蠍會在砂岸持續出沒。備齊後回琥珀砂岸找琉砂交付。',
-    completeText: '三隻琥珀蠍已擊退，三枚琥珀甲片也已備齊。請回琥珀砂岸找琉砂交付。領獎後，從琥珀砂岸東側前往砂丘關道。',
+    completeText: '三隻琥珀蠍已擊退，三枚琥珀甲片也已備齊。向琥珀砂岸的琉砂回報並交付甲片。領獎並達到 Lv.30 後，可從砂岸東側前往砂丘關道。',
   },
   q13: {
     id: 'q13', name: '日井古道', giverNpcId: 'sands-guide', turnInNpcId: 'sands-guide', prerequisiteIds: ['q12'], minLevel: 1,
@@ -150,16 +150,16 @@ export const quests: Record<Id, QuestDef> = {
     summary: '替琉砂擊退砂丘關道的日井甲蟲，探明通往日井盆地的古井遺跡。',
     acceptText: '砂丘關道深處有日井甲蟲擋住古井路徑。請在接取後擊退兩隻，再回琥珀砂岸找琉砂回報；領取謝禮後，東方通道便會開放。',
     progressText: '日井甲蟲仍守在砂丘關道，請擊退兩隻後回琥珀砂岸找琉砂報告。完成後由你親自領取謝禮，才會開放東門。',
-    completeText: '兩隻日井甲蟲已被擊退。請回琥珀砂岸找琉砂領取金幣，通往日井盆地的東門將在領獎後開放。領獎後也可接下盆地歇腳委託，完成後再回岸邊報告。',
+    completeText: '兩隻日井甲蟲已被擊退。向琥珀砂岸的琉砂回報並領取金幣。領獎並達到 Lv.30 後，可從砂丘關道東側前往日井盆地。領獎後也可接下「日井旁的歇腳處」。',
   },
   q14: {
     id: 'q14', name: '日井守衛的誓約', giverNpcId: 'sands-guide', turnInNpcId: 'sands-guide', prerequisiteIds: ['q13'], minLevel: 1,
     objectives: [{ type: 'kill', targetId: 'sunwell-sentinel', count: 1 }], consumeItems: [],
     reward: { exp: 0, coins: 1800, items: [{ itemId: 'sunwell-oathblade', quantity: 1 }] },
-    summary: '擊敗日井守衛並回琉砂處領取日井誓刃，完成黃金沙海的守望誓約。',
+    summary: '擊敗日井守衛並向琉砂領取日井誓刃，完成黃金沙海的守望誓約。',
     acceptText: '日井祭壇的日井守衛仍看守著古井誓約。請擊敗守衛，再回琥珀砂岸找琉砂領取誓刃。',
     progressText: '日井守衛尚未倒下；請前往日井祭壇擊敗牠一次，再回琥珀砂岸找琉砂報告。',
-    completeText: '日井守衛已在本次誓約中被擊敗。請回琥珀砂岸找琉砂手動領取日井誓刃與一千八百金幣；完成交付後，南方航標會指向潮痕營站。',
+    completeText: '日井守衛已被擊敗。向琥珀砂岸的琉砂回報並領取日井誓刃與一千八百金幣後，可從砂岸高台的南方航路前往潮痕營站。',
   },
   q15: {
     id: 'q15', name: '南方的錯拍', giverNpcId: 'sands-guide', turnInNpcId: 'ruins-archivist', prerequisiteIds: ['q14'], minLevel: 1,
