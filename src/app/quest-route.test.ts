@@ -69,7 +69,7 @@ describe('tracked quest exits', () => {
     };
     const views = getQuestViews(save, catalog);
     expect(findQuestExit(save, catalog, views, 'q07')).toBe('red-ridge:east');
-    const targets = questTargets(views.find(({ questId }) => questId === 'q07'), catalog);
+    const targets = questTargets(views.find(({ questId }) => questId === 'q07'), catalog, { includeReachAlternatives: true });
     expect(isQuestMonsterTarget(targets, 'mine-gate', 'golem')).toBe(true);
     expect(isQuestMonsterTarget(targets, 'red-ridge', 'golem')).toBe(false);
   });
@@ -88,8 +88,11 @@ describe('tracked quest exits', () => {
     };
     const views = getQuestViews(save, catalog);
     expect(findQuestExit(save, catalog, views, 'q22')).toBe('sand-dune-pass:east');
-    const targets = questTargets(views.find(({ questId }) => questId === 'q22'), catalog);
+    const quest = views.find(({ questId }) => questId === 'q22');
+    const targets = questTargets(quest, catalog);
     expect(isQuestMonsterTarget(targets, 'sand-sunwell-basin', 'sunwell-beetle')).toBe(true);
     expect(isQuestMonsterTarget(targets, 'sand-dune-pass', 'sunwell-beetle')).toBe(false);
+    const markers = questTargets(quest, catalog, { includeReachAlternatives: true });
+    expect(isQuestMonsterTarget(markers, 'sand-dune-pass', 'sunwell-beetle')).toBe(true);
   });
 });

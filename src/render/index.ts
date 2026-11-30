@@ -1067,7 +1067,7 @@ export function createWorldRenderer(
         .filter(({ type, current, required }) => type === 'inspect' && current >= required)
         .map(({ targetId }) => targetId));
       const npcStatus = quest?.status === 'available' || quest?.status === 'ready' ? quest.status : undefined;
-      const targets = questTargets(quest, catalog);
+      const targets = questTargets(quest, catalog, { includeReachAlternatives: true });
       const climbRoutes = questLadderRoutes(activeVisual.map, catalog.rules.movement, targets);
       questGuide = { views: snapshot.questViews, trackedId, targets, npcStatus,
         mapId: snapshot.mapId, climbRoutes, markers: questMarkerStates(snapshot.questViews, catalog.world.quests), tunedSteles };

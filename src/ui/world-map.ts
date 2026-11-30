@@ -142,7 +142,7 @@ export function buildWorldMap(
 
   const quest = focus?.kind === 'quest' ? view.questViews.find(({ questId }) => questId === focus.id)
     : selectTrackerQuest(view.questViews, trackedQuestId);
-  const targets = questTargets(quest, view.catalog);
+  const targets = questTargets(quest, view.catalog, { includeReachAlternatives: true });
   const npcState = quest?.status === 'available' || quest?.status === 'ready' ? quest.status : undefined;
   const questPinLabel = npcState === 'ready' ? '可交付任務' : npcState === 'available' ? '可接取任務' : '任務目標';
   const questPin = questCueStyle(npcState ? 'npc' : 'portal', npcState);

@@ -231,7 +231,7 @@ export function objectivePlaces(
     .map((mapId) => view.catalog.world.maps[mapId]?.name).filter(Boolean).join('／') || '裝備欄';
 
   const maps = objective.type === 'collect' ? questCollectionSource(view.catalog, questId, objective.targetId)?.maps ?? []
-    : questKillMaps(view.catalog.world, questId, objective.targetId);
+    : questKillMaps(view.catalog.world, questId, objective.targetId, { includeReachAlternatives: true });
   return maps.map(({ name }) => name).join('／');
 }
 export function buildVisualQuests(

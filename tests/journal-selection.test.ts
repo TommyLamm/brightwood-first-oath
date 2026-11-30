@@ -45,6 +45,10 @@ describe('visual quest journal selection', () => {
     const objective = { type: 'kill', targetId: 'golem', current: 0, required: 6 } as const;
     expect(objectivePlaces({ catalog }, 'q07', objective)).toBe('古礦入口');
   });
+  it('lists both areas where Sunwell beetles count for the rest-stop quest', () => {
+    const objective = { type: 'kill', targetId: 'sunwell-beetle', current: 0, required: 2 } as const;
+    expect(objectivePlaces({ catalog }, 'q22', objective)).toBe('砂丘關道／日井盆地');
+  });
   it.each([
     ['swordsman', 'steel-sword'], ['archer', 'steel-bow'], ['mage', 'steel-staff'], ['rogue', 'steel-dagger'],
   ] as const)('guides a %s to a missing q06 weapon and back to the equipment view once owned', (job, weaponId) => {

@@ -67,11 +67,13 @@ export function questStageMaps(world: WorldCatalog, questId: string): MapDef[] {
 }
 
 /** Prefer an explicit destination or a single reachable map that contains every kill target. */
-export function questKillMaps(world: WorldCatalog, questId: string, monsterId: string): MapDef[] {
+export function questKillMaps(
+  world: WorldCatalog, questId: string, monsterId: string, { includeReachAlternatives = false } = {},
+): MapDef[] {
   const objectives = world.quests[questId]?.objectives ?? [];
   const candidates = questStageMaps(world, questId).filter((map) => map.monsters.some((spawn) => spawn.monsterId === monsterId));
   const destinations = candidates.filter((map) => objectives.some((objective) => objective.type === 'reach' && objective.targetId === map.id));
-  if (destinations.length) return destinations;
+  if (destinations.length) return includeReachAlternatives ? candidates : destinations;
   const kills = objectives.filter(({ type }) => type === 'kill');
   if (kills.length < 2) return candidates;
   const shared = candidates.filter((map) => kills.every(({ targetId }) => map.monsters.some((spawn) => spawn.monsterId === targetId)));
@@ -106,7 +108,9 @@ export function isQuestMonsterTarget(targets: QuestTargets, mapId: string, monst
   return maps === null || maps?.has(mapId) === true;
 }
 
-export function questTargets(quest: QuestView | undefined, catalog: ContentCatalog): QuestTargets {
+export function questTargets(
+  quest: QuestView | undefined, catalog: ContentCatalog, { includeReachAlternatives = false } = {},
+): QuestTargets {
   const maps = new Set<string>();
   const npcs = new Set<string>();
   const monsters = new Map<string, Set<string> | null>();
@@ -123,7 +127,11 @@ export function questTargets(quest: QuestView | undefined, catalog: ContentCatal
       switch (objective.type) {
         case 'reach': maps.add(objective.targetId); break;
         case 'inspect': npcs.add(trialObjectiveTargetId(objective.targetId)); break;
-        case 'kill': addMonster(objective.targetId, questKillMaps(catalog.world, quest.questId, objective.targetId).map(({ id }) => id)); break;
+        case 'kill': {
+          const killMaps = questKillMaps(catalog.world, quest.questId, objective.targetId, { includeReachAlternatives });
+          addMonster(objective.targetId, killMaps.map(({ id }) => id));
+          break;
+        }
         case 'collect': {
           items.add(objective.targetId);
           const source = questCollectionSource(catalog, quest.questId, objective.targetId);
