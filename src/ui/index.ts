@@ -1864,8 +1864,8 @@ export function createUi(
         const card = makeScreenCard(document, '角色倒下了', '復活後，任務進度、背包與金幣都會保留。');
         if (view.stats) {
           const vitals = makeElement(document, 'div', 'ms-respawn-vitals');
-          const hp = makeMeter(document, 'HP', 'hp');
-          const mp = makeMeter(document, 'MP', 'mp');
+          const hp = makeMeter(document, 'HP', 'hp', '復活後的生命值');
+          const mp = makeMeter(document, 'MP', 'mp', '復活後的魔力值');
           hp.update(view.stats.maxHp, view.stats.maxHp);
           mp.update(view.stats.maxMp, view.stats.maxMp);
           const bars = makeElement(document, 'div', 'ms-respawn-vitals__bars');
@@ -1874,7 +1874,7 @@ export function createUi(
           card.append(vitals);
         }
         card.append(
-          makeButton(document, '返回' + safeMapName, 'respawn', { className: 'ms-button ms-button--primary' }),
+          makeButton(document, '在' + safeMapName + '復活', 'respawn', { className: 'ms-button ms-button--primary' }),
           makeButton(document, '返回標題', 'return-title', { className: 'ms-button ms-button--secondary' }),
         );
         screenLayer.hidden = false;
@@ -3223,7 +3223,7 @@ function makePlayerProfileView(document: Document) {
   return { elements: [portrait, main, exp.element], portrait, hero, guard, name, level, hp, mp, exp };
 }
 
-function makeMeter(document: Document, label: string, tone: string) {
+function makeMeter(document: Document, label: string, tone: string, accessibleLabel = label) {
   const meter = makeElement(document, 'div', 'ms-meter ms-meter--' + tone);
   const heading = makeElement(document, 'div', 'ms-meter__label');
   const reading = makeElement(document, 'strong');
@@ -3233,7 +3233,7 @@ function makeMeter(document: Document, label: string, tone: string) {
   track.append(fill);
   meter.append(heading, track);
   meter.setAttribute('role', 'meter');
-  meter.setAttribute('aria-label', label);
+  meter.setAttribute('aria-label', accessibleLabel);
   meter.setAttribute('aria-valuemin', '0');
   let previousValue: number | undefined;
   let previousMaximum: number | undefined;
