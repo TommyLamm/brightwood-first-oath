@@ -2147,13 +2147,14 @@ export function createUi(
     const samePanel = panelHost.querySelector<HTMLElement>('.ms-panel')?.dataset.panel === panel;
     const previousFocus = document.activeElement;
     const previouslyFocusedDialogueControl = panel === 'dialogue' && samePanel
-      && previousFocus instanceof HTMLElement && panelHost.contains(previousFocus)
+      && previousFocus instanceof HTMLButtonElement && panelHost.contains(previousFocus)
       ? previousFocus.dataset.focus
       : undefined;
     const scrollTop = samePanel ? panelHost.querySelector<HTMLElement>('.ms-panel__body')?.scrollTop ?? 0 : 0;
     const openDetails = new Set(samePanel
       ? Array.from(panelHost.querySelectorAll<HTMLDetailsElement>('details[open][data-detail-id]')).map((detail) => detail.dataset.detailId)
       : []);
+    let primaryDialogueQuest: { action: HTMLButtonElement; details: HTMLElement } | undefined;
     const buildPanel = (): void => {
       const card = makeElement(document, 'section', 'ms-panel');
       card.setAttribute('aria-label', PANEL_LABELS[panel]);
@@ -2198,6 +2199,20 @@ export function createUi(
         }
       }
       card.append(heading, body);
+      if (panel === 'dialogue') {
+        const action = body.querySelector<HTMLButtonElement>('button[data-ui-action]:not(:disabled)');
+        const details = action?.closest<HTMLElement>('.ms-dialogue-quest');
+        if (details && action?.matches('[data-ui-action="accept-quest"], [data-ui-action="claim-quest"]')) {
+          const footer = makeElement(document, 'footer', 'ms-dialogue-actions');
+          footer.append(action);
+          card.append(footer);
+          body.tabIndex = 0;
+          body.setAttribute('role', 'region');
+          body.setAttribute('aria-label', '對話內容');
+          body.dataset.focus = 'dialogue-content';
+          primaryDialogueQuest = { action, details };
+        }
+      }
       panelHost.replaceChildren(card);
       atlasTerrain = panel === 'map' ? card.querySelector<HTMLDetailsElement>('details.ms-local-map') : null;
     };
@@ -2214,6 +2229,12 @@ export function createUi(
         '.ms-panel[data-panel="dialogue"] button[data-ui-action]:not(:disabled)',
       ));
       const focusFirstDialogueAction = (): void => {
+        if (primaryDialogueQuest && renderedBody) {
+          const offset = primaryDialogueQuest.details.getBoundingClientRect().top - renderedBody.getBoundingClientRect().top;
+          renderedBody.scrollTop += offset - 8;
+          primaryDialogueQuest.action.focus({ preventScroll: true });
+          return;
+        }
         const firstAction = dialogueButtons.find((button) => button.dataset.uiAction !== 'close-panel')
           ?? dialogueButtons[0];
         firstAction?.focus({ preventScroll: true });
