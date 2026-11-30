@@ -209,7 +209,7 @@ export const quests: Record<Id, QuestDef> = {
     summary: '帶著司鐘者落幕的消息回到木葉鎮，向岩嶺教官回報，替這段旅程留下收束。',
     acceptText: '誓鐘已歇，請從潮痕營站啟程回到木葉鎮；找到岩嶺教官回報旅途，並向他手動領取三百金幣，完成此段主線。',
     progressText: '你已接受返程；若曾到過木葉鎮，目標會立即完成，仍請回木葉鎮找岩嶺教官手動領取三百金幣，為此段旅途收尾。',
-    completeText: '你已回到木葉鎮，請再找岩嶺教官手動領取三百金幣並完成旅途回報；守誓旅冠可穿戴或出售，不影響這段主線的完成。',
+    completeText: '在木葉鎮找岩嶺教官回報旅途並領取三百金幣。若仍在潮痕營站，可搭乘前往木葉鎮的直航，入口在芷衡左側。守誓旅冠可穿戴或出售，不影響這段主線的完成。',
   },
   q20: {
     id: 'q20', name: '留給旅人的鈴聲', giverNpcId: 'ruins-pathfinder', turnInNpcId: 'ruins-pathfinder', prerequisiteIds: ['q16'], minLevel: 1,
