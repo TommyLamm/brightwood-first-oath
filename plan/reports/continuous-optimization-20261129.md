@@ -191,3 +191,9 @@
 - `a2ca681` 讓後撤射擊與游擊連射在空中或後方無空間時顯示限制。`1a39702` 為閃現和影步突刺顯示前方無安全落點。快捷列沿用施放的判定，走離邊界或落地後會更新。
 - Node 24.22.1 完整測試 109 檔、905 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 實測三種技能，禁止施放時保留 MP，回到可用位置後耗用 18、12、10 MP。遊俠另正常完成 q06–q09，狂劍曾倒下並保留古礦計數，復活、補給後正常回到古礦。音效、全螢幕、正式帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta281-release/validation.log) · [遊俠空中](../../output/playwright/continuous-20261129/beta281-release/retreat-while-airborne.jpg) · [法師邊界](../../output/playwright/continuous-20261129/beta281-release/mage-movement-at-edge.jpg) · [盜賊邊界](../../output/playwright/continuous-20261129/beta281-release/rogue-movement-at-edge.jpg)
 - 版本提交 `3df6cca`，Actions `46455496636` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,478 bytes。下一項處理回聲長廊清障與調律並行時的爬梯提示。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.281) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46455496636)
+
+## v1.0.0-beta.282・調查目標的梯路
+
+- `f3f44bf` 讓回聲長廊的石碑梯路與木偶目標同時可見。`ca857e8` 補上霜松隘道東端梯子及登頂後往左的方向，到達航標後改提示直接調查。
+- Node 24.22.1 完整測試 109 檔、906 項，型別、內容、建置與 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 先爬梯調律西碑，梯路由兩條減為一條，木偶目標仍可見。另按霜松航標新說明登頂調查並回雪芽領獎。遊俠完成 q11–q13 並到祭壇，狂劍完成 q07–q09。音效、全螢幕、正式帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta282-release/validation.log) · [兩座梯路](../../output/playwright/continuous-20261129/beta282-release/gallery-ladders-before-tuning.jpg) · [霜松梯路](../../output/playwright/continuous-20261129/beta282-release/q21-eastern-ladder-instructions.jpg)
+- 版本提交 `c7f9591`，Actions `46457649394` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,475 bytes。下一項續玩替代二轉的後段首領並查通行提示。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.282) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46457649394)
