@@ -215,3 +215,9 @@
 - `e54cf9f` 更清楚地交代霜雪群島三次領獎後的路。`656757d` 更新琉砂的交付說明，補上東側通道的 Lv.30 條件與南方航路所在高台。`cbe9f19` 把兩個整合測試的文案斷言更新為現行路線。
 - Node 24.22.1 完整測試 109 檔、910 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 從 q09 到 q14 共六份隔離存檔，均以 Space 開啟對話、Enter 領獎並驗到下一段指引。弓箭手看到日井誓弓。狂劍完成司鐘者與 q19，替代法師和投擲盜賊領完 q06。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta285-release/validation.log) · [雪芽領獎](../../output/playwright/continuous-20261129/beta285-release/frost-q10-ready-dialogue.jpg) · [日井古道通行提示](../../output/playwright/continuous-20261129/beta285-release/sands-q13-ready-dialogue.jpg) · [狂劍結局紀錄](../../output/playwright/continuous-20261129/berserker-long-run/q19-wrap-up.js.log)
 - 版本提交 `4dc7617`，Actions `46510584102` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,754 bytes。下一項接續兩個替代分支在古礦以後的實玩與潮痕營站報到指引。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.285) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46510584102)
+
+## v1.0.0-beta.286・潮痕報到與回聲路線
+
+- `dd1266a` 換成依序搭航路、抵達、找芷衡報到的說明，營站補給領獎時交代盤根石道與木葉鎮的出口。`c6014cb` 在盤根清障領獎時指出通往回聲長廊的東側出口。
+- Node 24.22.1 完整測試 109 檔、910 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 驗過正常爬梯、搭南方航路、領補給，以及回報三隻苔陶蟲後走到回聲長廊。替代法師與投擲盜賊均擊倒古礦守衛。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta286-release/validation.log) · [營站補給指引](../../output/playwright/continuous-20261129/beta286-release/q15-tide-ready.jpg) · [回聲長廊出口](../../output/playwright/continuous-20261129/beta286-release/q16-before-claim.jpg)
+- 版本提交 `2558d72`，Actions `46512520370` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,752 bytes。下一項為首領房直返按鈕目的地與戰鬥期間的解鎖提示。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.286) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46512520370)
