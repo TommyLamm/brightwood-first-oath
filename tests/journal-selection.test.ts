@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { QuestView } from '../src/contracts/definitions.js';
 import { rulesCatalog } from '../src/content/rules/index.js';
 import { worldCatalog } from '../src/content/world/index.js';
+import { startNewGame } from '../src/app/gameplay.js';
+import { findQuestExit } from '../src/app/quest-route.js';
+import { getQuestView } from '../src/domain/quests/index.js';
 import { isQuestMonsterTarget, questDestinationMapIds, questTargets } from '../src/domain/quests/selection.js';
 import { chooseJournalQuest, objectivePlaces } from '../src/ui/illustrated-panels.js';
 import { questObjectiveDropSource } from '../src/ui/quest-cue.js';
@@ -41,6 +44,37 @@ describe('visual quest journal selection', () => {
   it('shows the mine as the golem objective location for the mine investigation', () => {
     const objective = { type: 'kill', targetId: 'golem', current: 0, required: 6 } as const;
     expect(objectivePlaces({ catalog }, 'q07', objective)).toBe('古礦入口');
+  });
+  it.each([
+    ['swordsman', 'steel-sword'], ['archer', 'steel-bow'], ['mage', 'steel-staff'], ['rogue', 'steel-dagger'],
+  ] as const)('guides a %s to a missing q06 weapon and back to the equipment view once owned', (job, weaponId) => {
+    let id = 0;
+    const started = startNewGame('旅人', catalog, () => `quest-item-${++id}`, job);
+    if ('error' in started) throw Error(started.error);
+    const base = started.gameplay.saveData;
+    const missing = {
+      ...base,
+      location: { mapId: 'town', spawnId: 'center' },
+      player: { ...base.player, job, level: 21, bag: [{ itemId: 'ridge-emblem', quantity: 6 }] },
+      quests: {
+        ...Object.fromEntries(['q01', 'q02', 'q03', 'q04', 'q05'].map((key) => [key, { status: 'claimed' as const, counters: {} }])),
+        q06: { status: 'active' as const, counters: {} },
+      },
+    };
+    const view = getQuestView(missing, 'q06', catalog);
+    const objective = view.objectives.find(({ type }) => type === 'equip')!;
+    expect(objective.targetId).toBe(weaponId);
+    expect(questObjectiveDropSource({ catalog }, view.questId, objective)?.id).toBe('boar');
+    expect(objectivePlaces({ catalog }, view.questId, objective)).toBe('赤岩山徑');
+    expect(findQuestExit(missing, catalog, [view], view.questId)).toBe('town:east');
+    expect(isQuestMonsterTarget(questTargets(view, catalog), 'red-ridge', 'boar')).toBe(true);
+
+    const owned = { ...missing, player: { ...missing.player, bag: [...missing.player.bag, { itemId: weaponId, quantity: 1 }] } };
+    const ownedView = getQuestView(owned, 'q06', catalog);
+    const ownedObjective = ownedView.objectives.find(({ type }) => type === 'equip')!;
+    expect(questObjectiveDropSource({ catalog }, ownedView.questId, ownedObjective)).toBeUndefined();
+    expect(objectivePlaces({ catalog }, ownedView.questId, ownedObjective)).toBe('裝備欄');
+    expect(questTargets(ownedView, catalog).monsters.size).toBe(0);
   });
   it('handles a new adventure, completed chapter and empty catalog', () => {
     expect(chooseJournalQuest([quest('q01', 'available'), quest('q02', 'locked')], null)?.questId).toBe('q01');

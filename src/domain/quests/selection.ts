@@ -1,7 +1,7 @@
 import type { ContentCatalog, MapDef, MonsterDef, QuestDef, QuestView, WorldCatalog } from '../../contracts/definitions.js';
-import type { MovementConfig } from '../../contracts/types.js';
+import type { MovementConfig, PlayerProgress } from '../../contracts/types.js';
 import { questDropByQuest } from '../../content/rules/monsters.js';
-import { trialObjectiveTargetId } from '../../content/world/class-quests.js';
+import { classItemId, trialObjectiveTargetId } from '../../content/world/class-quests.js';
 import { atlasScopeForMapId } from '../../content/world/maps.js';
 import { directLadderRoutes } from '../movement/index.js';
 
@@ -81,13 +81,15 @@ export function questKillMaps(world: WorldCatalog, questId: string, monsterId: s
 /** The preferred source for guidance, including the maps open at this quest stage. */
 export function questCollectionSource(
   { world, rules }: ContentCatalog, questId: string, itemId: string,
+  player?: Pick<PlayerProgress, 'job' | 'plannedJob'>,
 ): { monster: MonsterDef; maps: MapDef[] } | undefined {
   const quest = world.quests[questId];
   const stageMaps = questStageMaps(world, questId);
   const conditional = questDropByQuest[questId];
   const dropsItem = (monsterId: string) => conditional?.itemId === itemId
     ? monsterId === conditional.monsterId
-    : rules.monsters[monsterId]?.drops.some((drop) => drop.itemId === itemId && drop.chance > 0);
+    : rules.monsters[monsterId]?.drops.some((drop) =>
+      drop.chance > 0 && (player ? classItemId(drop.itemId, player) : drop.itemId) === itemId);
   const sourceMaps = stageMaps.filter((map) => map.monsters.some(({ monsterId }) => dropsItem(monsterId)));
   const giverMap = stageMaps.find((map) => map.npcs.some(({ npcId }) => npcId === quest?.giverNpcId));
   const localMaps = giverMap ? sourceMaps.filter(({ id }) => atlasScopeForMapId(id) === atlasScopeForMapId(giverMap.id)) : [];
@@ -109,10 +111,9 @@ export function questTargets(quest: QuestView | undefined, catalog: ContentCatal
   const npcs = new Set<string>();
   const monsters = new Map<string, Set<string> | null>();
   const items = new Set<string>();
-  const addMonster = (monsterId: string, sourceMaps: readonly MapDef[]): void => {
+  const addMonster = (monsterId: string, mapIds: readonly string[]): void => {
     const known = monsters.get(monsterId);
-    monsters.set(monsterId, sourceMaps.length && known !== null
-      ? new Set([...(known ?? []), ...sourceMaps.map(({ id }) => id)]) : null);
+    monsters.set(monsterId, mapIds.length && known !== null ? new Set([...(known ?? []), ...mapIds]) : null);
   };
   if (quest?.status === 'available' && quest.giverNpcId) npcs.add(quest.giverNpcId);
   if (quest?.status === 'ready' && quest.turnInNpcId) npcs.add(quest.turnInNpcId);
@@ -122,14 +123,19 @@ export function questTargets(quest: QuestView | undefined, catalog: ContentCatal
       switch (objective.type) {
         case 'reach': maps.add(objective.targetId); break;
         case 'inspect': npcs.add(trialObjectiveTargetId(objective.targetId)); break;
-        case 'kill': addMonster(objective.targetId, questKillMaps(catalog.world, quest.questId, objective.targetId)); break;
+        case 'kill': addMonster(objective.targetId, questKillMaps(catalog.world, quest.questId, objective.targetId).map(({ id }) => id)); break;
         case 'collect': {
           items.add(objective.targetId);
           const source = questCollectionSource(catalog, quest.questId, objective.targetId);
-          if (source) addMonster(source.monster.id, source.maps);
+          if (source) addMonster(source.monster.id, source.maps.map(({ id }) => id));
           break;
         }
-        case 'equip': items.add(objective.targetId); break;
+        case 'equip': {
+          items.add(objective.targetId);
+          const source = objective.equipmentDropSource;
+          if (source) addMonster(source.monsterId, source.mapIds);
+          break;
+        }
       }
     }
   }

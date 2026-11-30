@@ -158,3 +158,4 @@
 ## 待發布・任務目標路線
 
 - q07 從赤岩山徑接取時，當地野外魔像會讓路線停在赤岩。舊版在哨兵未完成和已完成兩種情況都未指向東側。路線、手帳與怪物標記現在優先使用同時有兩種目標的古礦入口；有明示抵達目標的休憩支線則優先指向日井盆地。正常擊倒仍按原有任務規則計算。三份相關測試檔共 18 項、型別及內容通過。無頭實玩從礦道守望者接取，打開古礦地形，正常由東側入礦，確認礦內魔像標記。[地形目標](../../output/playwright/continuous-20261129/objective-guidance/q07-mine-route.jpg) · [古礦魔像](../../output/playwright/continuous-20261129/objective-guidance/q07-mine-golem.jpg)
+- q06 收齊印記而缺少武器時，四職業原先都沒有掉落來源及地點。現在追蹤、手帳、地圖和怪物標記會依既有職業掉落表指向赤岩的野豬，對話也會提到木葉商人。有武器後改回背包裝備提示。無頭實測盜賊的缺裝備樣本，在木葉商人買回精製鋼短刃，由背包捷徑裝備，任務變為可交付。另一份隔離樣本確認野豬標記。直接相關 Vitest 38 項、型別、內容與建置通過。[缺裝備](../../output/playwright/continuous-20261129/objective-guidance/q06-town-missing.jpg) · [野豬標記](../../output/playwright/continuous-20261129/objective-guidance/q06-ridge-source.jpg) · [可交付](../../output/playwright/continuous-20261129/objective-guidance/q06-town-ready.jpg)

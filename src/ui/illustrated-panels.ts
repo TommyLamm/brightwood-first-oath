@@ -227,7 +227,8 @@ export function objectivePlaces(
       .map(({ name }) => name).join('／');
   }
   if (objective.type === 'reach') return view.catalog.world.maps[objective.targetId]?.name ?? '';
-  if (objective.type === 'equip') return '裝備欄';
+  if (objective.type === 'equip') return objective.equipmentDropSource?.mapIds
+    .map((mapId) => view.catalog.world.maps[mapId]?.name).filter(Boolean).join('／') || '裝備欄';
 
   const maps = objective.type === 'collect' ? questCollectionSource(view.catalog, questId, objective.targetId)?.maps ?? []
     : questKillMaps(view.catalog.world, questId, objective.targetId);

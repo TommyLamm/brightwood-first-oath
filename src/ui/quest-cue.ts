@@ -15,7 +15,9 @@ export function questObjectiveCue(objective: Objective): QuestCueKind {
 }
 
 export function questObjectiveDropSource(view: Pick<UiSnapshot, 'catalog'>, questId: string, objective: Objective): MonsterDef | undefined {
-  if (objective.type === 'collect' && objective.current < objective.required) {
+  if (objective.current >= objective.required) return undefined;
+  if (objective.equipmentDropSource) return view.catalog.rules.monsters[objective.equipmentDropSource.monsterId];
+  if (objective.type === 'collect') {
     return questCollectionSource(view.catalog, questId, objective.targetId)?.monster;
   }
 }

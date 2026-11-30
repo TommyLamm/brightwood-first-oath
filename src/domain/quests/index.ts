@@ -10,6 +10,7 @@ import type {
   SaveData,
 } from '../../contracts/index.js';
 import { classCatalog, questForPlayer } from '../../content/world/class-quests.js';
+import { questCollectionSource } from './selection.js';
 
 export type QuestEvent =
   | { type: 'reached'; mapId: Id }
@@ -82,7 +83,7 @@ export function getQuestView(data: SaveData, questId: Id, catalog: ContentCatalo
 
   const state = data.quests[questId];
   // Claimed quests consumed their items and may have unequipped gear since; report them as met.
-  const objectives = state?.status === 'claimed'
+  const objectives: QuestView['objectives'] = state?.status === 'claimed'
     ? quest.objectives.map((objective) => ({
       type: objective.type, targetId: objective.targetId, current: objective.count, required: objective.count,
     }))
@@ -92,6 +93,13 @@ export function getQuestView(data: SaveData, questId: Id, catalog: ContentCatalo
   else if (state?.status === 'active') status = objectives.every(({ current, required }) => current >= required) ? 'ready' : 'active';
   else if (!allPrerequisitesClaimed(data, quest) || data.player.level < quest.minLevel) status = 'locked';
   else status = 'available';
+  if (status === 'active') {
+    for (const objective of objectives) {
+      if (objective.type !== 'equip' || objective.current >= objective.required || countItem(data, objective.targetId)) continue;
+      const source = questCollectionSource(catalog, questId, objective.targetId, data.player);
+      if (source) objective.equipmentDropSource = { monsterId: source.monster.id, mapIds: source.maps.map(({ id }) => id) };
+    }
+  }
 
   return {
     questId,

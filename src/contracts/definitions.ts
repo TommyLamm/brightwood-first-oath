@@ -236,6 +236,7 @@ export type QuestView = {
     targetId: Id;
     current: number;
     required: number;
+    equipmentDropSource?: { monsterId: Id; mapIds: readonly Id[] };
   }[];
   reward: Reward;
 };
