@@ -1148,7 +1148,7 @@ describe('app gameplay vertical slice', () => {
 
     gameplay.movement.position = { x: guide.x, y: guide.y };
     gameplay = run(gameplay, [{ seq: seq++, type: 'interact', payload: {} }], nowMs += 100);
-    expect(gameplay.interaction?.dialogue.join(' ')).toContain('領獎後，從琥珀砂岸東側前往砂丘關道');
+    expect(gameplay.interaction?.dialogue.join(' ')).toContain('領獎並達到 Lv.30 後，可從砂岸東側前往砂丘關道。');
     gameplay = run(gameplay, [{ seq: seq++, type: 'claimQuest', payload: { questId: 'q12' } }], nowMs += 100);
     expect(gameplay.saveData.quests.q12?.status).toBe('claimed');
     expect(gameplay.saveData.player.bag.some(({ itemId }) => itemId === 'amber-scale')).toBe(false);

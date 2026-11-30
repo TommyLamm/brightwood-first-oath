@@ -141,7 +141,7 @@ describe('Frost Isles manual guide quests', () => {
     expect(q10View.objectives.map(({ current }) => current)).toEqual([6, 5]);
     expect(q10View.status).toBe('ready');
     command({ type: 'interact', payload: {} });
-    expect(gameplay.interaction?.dialogue.join(' ')).toContain('領獎後，冰潮洞窟的通道才會開放');
+    expect(gameplay.interaction?.dialogue.join(' ')).toContain('領獎後可從霜松隘道東側進入冰潮洞窟。');
 
     const coinsBeforeQ10 = gameplay.saveData.player.coins;
     command({ type: 'claimQuest', payload: { questId: 'q10' } });
