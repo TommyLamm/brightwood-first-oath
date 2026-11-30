@@ -1910,7 +1910,7 @@ export function createUi(
         const body = bellResult
           ? bellKeeperVictoryGuide(view.questViews.find(({ questId }) => questId === 'q18')?.status)
           : frostResult
-          ? frostVictoryGuide(view.questViews.find(({ questId }) => questId === 'q11')?.status)
+          ? frostVictoryGuide(view.questViews.find(({ questId }) => questId === 'q11')?.status, view)
           : sunwellResult
             ? sunwellVictoryGuide(view.questViews.find(({ questId }) => questId === 'q14'), view.catalog.rules.items)
             : guardianVictoryGuide(guardianQuestStatus, Boolean(hasGuardianCore));

@@ -82,8 +82,21 @@ describe('four-region journal progress', () => {
     ['ready', '雪芽領取「冰潮的誓約」', '芷衡領取「讓誓鐘歇息」'],
     ['claimed', '冰潮的誓約已完成', '讓誓鐘歇息」已完成'],
   ] as const)('gives the return instructions for %s Ice Tide and Bell Keeper quests', (status, frost, bell) => {
-    expect(frostVictoryGuide(status)).toContain(frost);
+    const data = save();
+    data.player.level = 30;
+    if (status === 'claimed') data.quests.q11 = { status, counters: {} };
+    expect(frostVictoryGuide(status, { catalog, saveData: data })).toContain(frost);
     expect(bellKeeperVictoryGuide(status)).toContain(bell);
+  });
+
+  it.each([29, 30])('describes the Ice Tide eastern exit for a level %i player after claiming the reward', (level) => {
+    const data = save();
+    data.player.level = level;
+    data.quests.q11 = { status: 'claimed', counters: {} };
+    const guide = frostVictoryGuide('claimed', { catalog, saveData: data });
+    expect(guide).toContain('東側出口');
+    expect(guide).toContain('琥珀砂岸');
+    expect(guide.includes('需要等級 30 才能通過')).toBe(level === 29);
   });
 
   it.each([

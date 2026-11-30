@@ -60,8 +60,16 @@ export function sunwellVictoryGuide(quest: QuestView | undefined, items: Readonl
   return route + '確認日井誓約的進度。' + retry;
 }
 
-export function frostVictoryGuide(status: QuestView['status'] | undefined): string {
-  if (status === 'claimed') return '冰潮的誓約已完成。返回雪痕海岸後，可走東側出口前往琥珀砂岸。';
+export function frostVictoryGuide(
+  status: QuestView['status'] | undefined, { catalog, saveData }: Pick<UiSnapshot, 'catalog' | 'saveData'>,
+): string {
+  if (status === 'claimed') {
+    const exit = catalog.world.maps['frost-shore']?.portals.find(({ id }) => id === 'frost-shore:east');
+    const condition = saveData && exit ? portalBlockMessage(saveData, exit, catalog) : null;
+    return '冰潮的誓約已完成。返回雪痕海岸後，' + (condition
+      ? '東側出口通往琥珀砂岸。' + condition
+      : '可走東側出口前往琥珀砂岸。');
+  }
   const route = '返回雪痕海岸找雪芽';
   if (status === 'available') return route + '接取「冰潮的誓約」，再回洞窟挑戰。';
   if (status === 'ready') return route + '領取「冰潮的誓約」獎勵。';
