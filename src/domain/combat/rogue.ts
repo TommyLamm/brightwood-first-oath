@@ -15,11 +15,11 @@ export function escapedRogueTrial(position: Readonly<Vec2>, center: Readonly<Vec
 
 /** Same full-body sweep as blink, capped at 96px. No target snapping or invulnerability. */
 export function lungeDestination(movement: MovementState, map: MapDef, config: MovementConfig,
-  nowMs: number, claimed: ReadonlySet<string>): MovementState | null {
+  nowMs: number, claimed: ReadonlySet<string>, options?: { stopAtFirstLanding?: boolean }): MovementState | null {
   const blocked = 'rogue:portal-boundary';
   const sweptMap = { ...map, portals: map.portals.filter((portal) => Math.abs(portal.y - movement.position.y) <= config.height)
     .map((portal) => ({ ...portal, requiredQuestId: blocked })) };
-  return blinkDestination(movement, sweptMap, config, nowMs, new Set([...claimed].filter((id) => id !== blocked)), 96);
+  return blinkDestination(movement, sweptMap, config, nowMs, new Set([...claimed].filter((id) => id !== blocked)), 96, options);
 }
 
 export function gainRhythm(previous: RogueRhythm | undefined, nowMs: number): RogueRhythm {

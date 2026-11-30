@@ -5,7 +5,8 @@ export const MAGE_MUZZLE = { x: 22, y: -32 };
 
 /** Walk the whole body through the same solver in small segments. Stop before walls, gaps and locked portals. */
 export function blinkDestination(movement: MovementState, map: MapDef, config: MovementConfig, nowMs: number,
-  claimedQuests: ReadonlySet<string> = new Set(), maxDistance = 120): MovementState | null {
+  claimedQuests: ReadonlySet<string> = new Set(), maxDistance = 120,
+  { stopAtFirstLanding = false }: { stopAtFirstLanding?: boolean } = {}): MovementState | null {
   if (movement.mode !== 'grounded' || nowMs < movement.knockbackUntilMs) return null;
   let current = { ...movement, position: { ...movement.position }, velocity: { x: 0, y: 0 } };
   let distance = 0;
@@ -20,6 +21,7 @@ export function blinkDestination(movement: MovementState, map: MapDef, config: M
       || Math.abs(next.position.x - current.position.x) < 0.01) break;
     distance += Math.abs(next.position.x - current.position.x);
     current = next;
+    if (stopAtFirstLanding && distance >= 2) break;
   }
   return distance >= 2 ? { ...current, facing: movement.facing, velocity: { x: 0, y: 0 } } : null;
 }

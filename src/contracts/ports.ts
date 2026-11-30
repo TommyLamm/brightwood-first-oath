@@ -258,6 +258,7 @@ export type UiSnapshot = {
     bufferedSkillId: Id | null;
     stanceBlock: AttackStanceBlock | null;
     archerRetreatBlock?: 'airborne' | 'no-space';
+    blockedForwardSkillId?: Id;
     windingUpSkillId?: Id;
     interruptedSkillId?: Id;
   };

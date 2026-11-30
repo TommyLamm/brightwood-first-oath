@@ -1372,7 +1372,8 @@ export function createUi(
       const { slot, button, key, iconHost, label, state, cooldownTrack } = entry;
       const definitionId = slot.id;
       const slotId = player && slotIndex < 4 ? resolveSkillSlot(player, slotIndex as 0|1|2|3) : definitionId;
-      const stanceReason = commonStanceReason || (isArcherRetreatSkill(slotId) ? retreatReason : '');
+      const forwardReason = slotId === view.combatUi?.blockedForwardSkillId ? '前方無安全落點' : '';
+      const stanceReason = commonStanceReason || forwardReason || (isArcherRetreatSkill(slotId) ? retreatReason : '');
       const basic = slot.kind === 'attack';
       const trial = slotId === 'rogue-double-stab' && player?.job === 'beginner' && effectiveJob(player) === 'rogue'
         && view.saveData?.location.mapId === 'town' && view.saveData.quests.q02?.status === 'active';

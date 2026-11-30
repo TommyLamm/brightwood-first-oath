@@ -221,6 +221,24 @@ describe('second advancement and combat', () => {
   });
 
   it.each([
+    ['mage', 'arcanist', 'mage-blink'],
+    ['rogue', 'thrower', 'rogue-shadow-lunge'],
+  ] as const)('shows when %s movement has no space ahead', (job, branch, skillId) => {
+    const gameplay = fresh(job);
+    gameplay.saveData.player = advance(branch);
+    gameplay.saveData.player.advancedSkillEquipped = false;
+    gameplay.saveData.player.skillRanks[skillId] = 1;
+    gameplay.movement.position = { x: rules.movement.width / 2, y: 600 };
+    gameplay.movement.facing = -1;
+    gameplay.movement.mode = 'grounded';
+    gameplay.movement.footholdId = 'camp:ground';
+    expect(deriveCombatUiState(gameplay, catalog, 0)).toMatchObject({ blockedForwardSkillId: skillId });
+
+    gameplay.movement.position.x += 24;
+    expect(deriveCombatUiState(gameplay, catalog, 0)).not.toHaveProperty('blockedForwardSkillId');
+  });
+
+  it.each([
     [330, 'berserker-flurry'],
     [660, undefined],
   ] as const)('shows a flurry interruption at %i ms only if a later strike is still pending', (hitAt, expectedCue) => {
