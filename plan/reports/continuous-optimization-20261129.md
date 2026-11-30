@@ -227,3 +227,9 @@
 - `7764b87` 讓首領房直返按鈕及地圖顯示實際目的地和解鎖條件。`198833d` 把復活地點寫在主要動作上，為生命和魔力預覽提供明確的輔助技術標籤。
 - Node 24.22.1 完整測試 109 檔、910 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 驗過冰潮戰中直返鎖定、勝利後返回雪痕海岸，以及以 Tab、Enter 在晨光營地和木葉鎮復活。兩次復活的生命與魔力回滿，任務進度及金幣保留。替代法師也在實玩中保留冰潮擊敗計數，復活後成功領獎並收齊琥珀甲片。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta287-release/validation.log) · [戰中直返](../../output/playwright/continuous-20261129/beta287-release/frost-return-disabled-in-atlas.jpg) · [木葉鎮復活](../../output/playwright/continuous-20261129/beta287-release/revive-town.jpg)
 - 版本提交 `c57a37b`，Actions `46515102152` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,757 bytes。下一項為鄰近掉落的金幣標籤重疊，並接續替代分支實玩。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.287) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46515102152)
+
+## v1.0.0-beta.288・戰利品辨識
+
+- `3d95e3f` 讓鄰近金幣的各筆金額可個別閱讀。`ad9acce` 在顯示首領戰利品拾取提示時省略重複的獲勝橫幅。
+- Node 24.22.1 完整測試 109 檔、910 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 驗過營地兩疊各五金幣分行，拾取後 HUD 由 120 增為 130，也在 640×360 用自訂 X 鍵拾取冰殼並進入勝利卡。替代法師已領完 q17，投擲盜賊已領完 q13。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta288-release/validation.log) · [金幣標籤](../../output/playwright/continuous-20261129/beta288-release/camp-coins-before-pickup.jpg) · [小視窗戰利品](../../output/playwright/continuous-20261129/beta288-release/boss-loot-pickup-key-640.jpg)
+- 版本提交 `31c3307`，Actions `46517513318` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,836 bytes。下一項接續回聲長廊與司鐘者領獎後的方向指引。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.288) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46517513318)
