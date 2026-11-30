@@ -293,3 +293,26 @@
   .maple-ui .ms-quickbar { grid-column: 1; grid-row: 3; }
   .maple-ui .ms-action-bar, .maple-ui .ms-footer, .maple-ui .ms-toast:not(.ms-toast--top) { bottom: calc(var(--edge) + 240px); }
 }
+
+@container (min-width: 440px) and (max-width: 760px) and (max-height: 400px) {
+  .maple-ui .ms-hud { position: absolute; inset: 0 var(--edge) calc(var(--edge) + 148px); }
+  .maple-ui .ms-region {
+    flex-basis: 310px;
+    align-self: stretch;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 5px;
+    padding: 0;
+  }
+  .maple-ui .ms-header { flex-wrap: nowrap; }
+  .maple-ui .ms-map-indicator { flex-basis: auto; min-width: 0; }
+  .maple-ui .ms-quest-tracker {
+    grid-row: 3;
+    align-self: start;
+    width: 100%;
+    max-height: 100%;
+    min-height: 0;
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .maple-ui .ms-quest-tracker__body { min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
+  .maple-ui .ms-quest-tracker__detail { min-height: 0; overflow: auto; scrollbar-width: thin; }
+}
