@@ -72,7 +72,7 @@ export function buildQuestRewards(
   rewards.append(node(document, heading, '', status === 'claimed' ? '已領獎勵' : '完成獎勵'));
   const capped = (view.saveData?.player.level ?? 0) >= view.catalog.rules.progression.maxLevel;
   if (reward.exp > 0 && !capped) rewards.append(token(document, view, 'marker:quest', 'EXP', reward.exp.toLocaleString('zh-HK')));
-  rewards.append(token(document, view, 'marker:shop', '金幣', reward.coins.toLocaleString('zh-HK')));
+  if (reward.coins > 0) rewards.append(token(document, view, 'marker:shop', '金幣', reward.coins.toLocaleString('zh-HK')));
   for (const { itemId, quantity } of reward.items) {
     const name = view.catalog.rules.items[itemId]?.name ?? itemId;
     const item = node(document, 'div', 'ms-journal-reward-item');
