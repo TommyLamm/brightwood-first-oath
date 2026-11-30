@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { QuestView } from '../contracts/definitions.js';
 import { rulesCatalog } from '../content/rules/index.js';
 import { worldCatalog } from '../content/world/index.js';
-import { questTargets, selectTrackerQuest } from '../domain/quests/selection.js';
+import { questLadderRoutes, questTargets, selectTrackerQuest } from '../domain/quests/selection.js';
 import { questEdgeCue, questExitCue, selectQuestEdgeTarget, type QuestEdgeTarget } from './quest-guidance.js';
 
 const catalog = { rules: rulesCatalog, world: worldCatalog };
@@ -35,6 +35,21 @@ describe('in-world quest guidance', () => {
     expect(questTargets(active, catalog)).toEqual({
       maps: new Set(), npcs: new Set(['practice-target']), monsters: new Map(), items: new Set(),
     });
+  });
+
+  it('guides players to uninspected Echo Gallery steles while the puppets remain', () => {
+    const active = quest('q17', 'active', [
+      { type: 'inspect', targetId: 'ruins-stele-west', current: 0, required: 1 },
+      { type: 'inspect', targetId: 'ruins-stele-east', current: 0, required: 1 },
+      { type: 'kill', targetId: 'ruins-string-puppet', current: 0, required: 2 },
+    ]);
+    const map = worldCatalog.maps['ruins-echo-gallery']!;
+    const ladders = () => questLadderRoutes(map, rulesCatalog.movement, questTargets(active, catalog)).map(({ ladder }) => ladder.x);
+    expect(ladders()).toEqual([900, 2000]);
+    active.objectives[0]!.current = 1;
+    expect(ladders()).toEqual([2000]);
+    active.objectives[1]!.current = 1;
+    expect(ladders()).toEqual([]);
   });
 
   it('points outward when the exit is beyond the visible world and points down at the visible portal', () => {

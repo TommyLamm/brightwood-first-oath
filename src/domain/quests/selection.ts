@@ -153,6 +153,6 @@ export function questDestinationMapIds(world: WorldCatalog, targets: QuestTarget
 }
 
 export function questLadderRoutes(map: MapDef, config: MovementConfig, targets: QuestTargets): ReturnType<typeof directLadderRoutes> {
-  if (targets.monsters.size > 0 || targets.npcs.size === 0) return [];
+  if (targets.npcs.size === 0) return [];
   return directLadderRoutes(map, config, map.npcs.filter(({ npcId }) => targets.npcs.has(npcId)));
 }
