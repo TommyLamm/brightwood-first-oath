@@ -197,10 +197,10 @@ export const quests: Record<Id, QuestDef> = {
     id: 'q18', name: '讓誓鐘歇息', giverNpcId: 'ruins-pathfinder', turnInNpcId: 'ruins-archivist', prerequisiteIds: ['q17'], minLevel: 1,
     objectives: [{ type: 'kill', targetId: 'ruins-bell-keeper', count: 1 }], consumeItems: [],
     reward: { exp: 0, coins: 1600, items: [{ itemId: 'oathfarer-circlet', quantity: 1 }] },
-    summary: '先向行舟接取內殿委託，再前往誓鐘內殿擊敗失序司鐘者，替舊航標找回安穩節拍。',
+    summary: '擊敗誓鐘內殿的失序司鐘者，替舊航標找回安穩節拍。',
     acceptText: '先在回聲長廊向行舟接取委託，再由東門進入誓鐘內殿擊敗司鐘者；完成後返回潮痕營站向芷衡手動領取守誓旅冠與一千六百金幣。',
     progressText: '失序司鐘者尚未在本次委託中倒下；接取後進入誓鐘內殿完成戰鬥，再返回潮痕營站找芷衡手動領取守誓旅冠與一千六百金幣。',
-    completeText: '司鐘者已在本次委託中被擊敗；請回到潮痕營站找芷衡手動領取守誓旅冠和一千六百金幣，之後可接下返回木葉鎮的歸途任務。',
+    completeText: '司鐘者已被擊敗。向潮痕營站的芷衡回報並領取守誓旅冠與一千六百金幣。接下「帶回歸途」後，可從芷衡左側的航路直達木葉鎮。',
   },
   q19: {
     id: 'q19', name: '帶回歸途', giverNpcId: 'ruins-archivist', turnInNpcId: 'mentor', prerequisiteIds: ['q18'], minLevel: 1,
