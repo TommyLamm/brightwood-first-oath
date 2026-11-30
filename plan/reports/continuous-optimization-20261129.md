@@ -197,3 +197,9 @@
 - `f3f44bf` 讓回聲長廊的石碑梯路與木偶目標同時可見。`ca857e8` 補上霜松隘道東端梯子及登頂後往左的方向，到達航標後改提示直接調查。
 - Node 24.22.1 完整測試 109 檔、906 項，型別、內容、建置與 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 先爬梯調律西碑，梯路由兩條減為一條，木偶目標仍可見。另按霜松航標新說明登頂調查並回雪芽領獎。遊俠完成 q11–q13 並到祭壇，狂劍完成 q07–q09。音效、全螢幕、正式帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta282-release/validation.log) · [兩座梯路](../../output/playwright/continuous-20261129/beta282-release/gallery-ladders-before-tuning.jpg) · [霜松梯路](../../output/playwright/continuous-20261129/beta282-release/q21-eastern-ladder-instructions.jpg)
 - 版本提交 `c7f9591`，Actions `46457649394` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,475 bytes。下一項續玩替代二轉的後段首領並查通行提示。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.282) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46457649394)
+
+## v1.0.0-beta.283・冰潮出口與日井清障
+
+- `110ef3c` 讓冰潮勝利卡沿用東側出口的通行判定。`138d708` 在手帳列出砂丘關道與日井盆地，並為關道內可計數的甲蟲加上標記，前往盆地的路線維持可見。
+- Node 24.22.1 完整測試 109 檔、909 項，型別、內容、建置和 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 驗過 29 級重戰冰潮守望獸後的門檻提示，以及在關道打滿兩隻甲蟲、抵達盆地、回琥珀砂岸領獎。遊俠正常完成 q19。狂劍擊倒冰潮守望獸後被冰甲蟹擊倒，從木葉鎮復活時保留首領計數和 7,453 金幣，回雪芽領獎後抵達琥珀砂岸。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta283-release/validation.log) · [冰潮勝利卡](../../output/playwright/continuous-20261129/beta283-release/q11-warden-victory.jpg) · [日井地圖](../../output/playwright/continuous-20261129/beta283-release/q22-pass-markers-and-basin-route.jpg) · [狂劍復活與回報](../../output/playwright/continuous-20261129/berserker-long-run/q11-revive-and-return.js.log)
+- 版本提交 `60b05f8`，Actions `46461168187` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,616 bytes。下一項為滿級戰鬥的 EXP 浮字與首領戰後拾取提示。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.283) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46461168187)
