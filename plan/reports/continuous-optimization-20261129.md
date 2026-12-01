@@ -308,3 +308,9 @@
 - `7925035` 在切換追蹤任務或進入下一個任務階段時回到第一項。beta.299 曾讓上一個任務的捲動位置遮住新任務首項 14 px。 `e326176` 讓追蹤欄提供全部未完成目標，包括原先顯示為「另有 1 項」的斷弦木偶。
 - Node 24.22.1 完整測試 109 檔、921 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 用隔離存檔在回聲長廊接取主線與支線，驗過指定支線和恢復自動追蹤都從第一項開始。640×360 可按 End 閱讀完整的斷弦木偶進度，960×540 可同時閱讀三項。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta300-release/validation.log) · [640×360](../../output/playwright/continuous-20261129/beta300-release/q17-third-objective-640.jpg) · [960×540](../../output/playwright/continuous-20261129/beta300-release/q17-third-objective-960.jpg)
 - 版本提交 `24e17db`，Actions `46701335355` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,035,929 bytes。640×360 截圖另見右上追蹤欄遮到敵人名牌，下一項檢查遮擋範圍。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.300) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46701335355)
+
+## v1.0.0-beta.301・小視窗敵人名牌
+
+- `bc5e228` 讓普通敵人的名稱、血條和任務標記在有空間時避開右上 HUD，定位同時考慮其他名牌與受擊預警。 `27c9428` 以實際可見卡片的下緣計算遮擋範圍。
+- Node 24.22.1 完整測試 109 檔、922 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 驗過追蹤欄展開、收合時的斷弦木偶名稱與血條。1280×720 驗過追蹤欄展開時，連刺靶和撤離訓練標的名稱仍可讀。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta301-release/validation.log) · [追蹤展開](../../output/playwright/continuous-20261129/beta301-release/enemy-label-tracker-expanded.jpg) · [追蹤收合](../../output/playwright/continuous-20261129/beta301-release/enemy-label-tracker-collapsed.jpg) · [訓練靶](../../output/playwright/continuous-20261129/beta301-release/town-training-names.jpg)
+- 版本提交 `155e046`，Actions `46703033737` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,036,054 bytes。下一項處理東回聲碑等往右的任務指引被追蹤欄遮住的情況。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.301) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46703033737)
