@@ -70,7 +70,8 @@ export function buildQuestRewards(
   const rewards = node(document, 'section', 'ms-journal-rewards');
   rewards.setAttribute('aria-label', status === 'claimed' ? '已領取的任務獎勵' : '任務獎勵');
   rewards.append(node(document, heading, '', status === 'claimed' ? '已領獎勵' : '完成獎勵'));
-  const capped = (view.saveData?.player.level ?? 0) >= view.catalog.rules.progression.maxLevel;
+  const level = view.saveData?.player.level ?? 0;
+  const capped = level >= view.catalog.rules.progression.maxLevel;
   if (reward.exp > 0 && !capped) rewards.append(token(document, view, 'marker:quest', 'EXP', reward.exp.toLocaleString('zh-HK')));
   if (reward.coins > 0) rewards.append(token(document, view, 'marker:shop', '金幣', reward.coins.toLocaleString('zh-HK')));
   for (const { itemId, quantity } of reward.items) {
@@ -82,7 +83,9 @@ export function buildQuestRewards(
   if (reward.exp > 0 && capped && status !== 'claimed') {
     rewards.append(node(document, 'span', 'ms-journal-reward-extra', '已達等級上限，EXP 不再累積'));
   }
-  if (reward.minLevel) rewards.append(node(document, 'span', 'ms-journal-reward-extra', '至少升至 Lv.' + reward.minLevel));
+  if (reward.minLevel && level < reward.minLevel && status !== 'claimed') {
+    rewards.append(node(document, 'span', 'ms-journal-reward-extra', '至少升至 Lv.' + reward.minLevel));
+  }
   if (reward.job) rewards.append(node(document, 'span', 'ms-journal-reward-extra', '轉職：' + jobName(reward.job)));
   return rewards;
 }
