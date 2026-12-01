@@ -360,10 +360,6 @@ function percent(value: number, maximum: number): number {
   return Math.max(0, Math.min(100, (value / maximum) * 100));
 }
 
-function jobLabel(job: string): string {
-  return job === 'swordsman' ? '劍士' : job === 'archer' ? '弓箭手' : job === 'rogue' ? '盜賊' : job === 'mage' ? '法師' : '初心者';
-}
-
 function codeLabel(code: string | undefined): string {
   if (!code) return '未設定';
   if (code.startsWith('Key')) return code.slice(3);
@@ -1684,7 +1680,7 @@ export function createUi(
           const savedMapId = savedProgressDisplayMapId(view.saveData.location.mapId);
           const place = view.catalog.world.maps[savedMapId]?.name;
           card.append(makeElement(document, 'p', 'ms-screen-card__save',
-            '待確認進度：' + saved.name + '・Lv.' + saved.level + ' ' + jobLabel(saved.job) + (place ? '・' + place : '')));
+            '待確認進度：' + saved.name + '・Lv.' + saved.level + ' ' + playerClassLabel(saved) + (place ? '・' + place : '')));
         }
         if (view.saveMessage) card.append(makeElement(document, 'p', 'ms-warning', view.saveMessage));
         card.append(
@@ -1797,7 +1793,7 @@ export function createUi(
           const savedMapId = savedProgressDisplayMapId(view.saveData.location.mapId);
           const place = view.catalog?.world.maps[savedMapId]?.name;
           card.append(makeElement(document, 'p', 'ms-screen-card__save',
-            '上次進度：' + saved.name + '・Lv.' + saved.level + ' ' + jobLabel(saved.job) + (place ? '・' + place : '')));
+            '上次進度：' + saved.name + '・Lv.' + saved.level + ' ' + playerClassLabel(saved) + (place ? '・' + place : '')));
           card.append(
             makeButton(document, '繼續冒險', 'continue', { className: 'ms-button ms-button--primary' }),
             makeButton(document, '建立新角色', 'new-role', { className: 'ms-button ms-button--secondary',
@@ -1814,7 +1810,7 @@ export function createUi(
             const character = slot.characterId ? view.profile.characters[slot.characterId] : null;
             if (character) {
               const player = character.player;
-              const place = view.catalog.world.maps[character.location.mapId]?.name ?? '';
+              const place = view.catalog.world.maps[savedProgressDisplayMapId(character.location.mapId)]?.name ?? '';
               const active = slot.characterId === view.profile.activeCharacterId;
               const levelAndJob = 'Lv.' + player.level + ' ' + playerClassLabel(player);
               const label = (active ? '目前｜' : '') + player.name + '・' + levelAndJob + '・' + place + '｜選擇並繼續';
