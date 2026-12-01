@@ -8,7 +8,7 @@ export const quests: Record<Id, QuestDef> = {
     summary: '熟悉晨光營地周邊的戰鬥，為森林異動留下第一份紀錄。',
     acceptText: '請在晨光營地外擊退三隻苔殼蝸牛，確認周邊安全後回營地找森芽報到。森芽會在營地入口等你。',
     progressText: '接取任務後擊退的苔殼蝸牛還不到三隻。完成目標後回晨光營地找森芽回報，途中請留意森林裡的異常痕跡。',
-    completeText: '你已擊退三隻苔殼蝸牛，完成營地周邊的巡查。請回晨光營地找森芽領取金幣與五瓶小紅藥水，再前往木葉鎮。',
+    completeText: '你已擊退三隻苔殼蝸牛，完成營地巡查。向晨光營地的森芽回報，可領取金幣與五瓶小紅藥水。領獎後，從營地東側出口前往木葉鎮。',
   },
   q02: {
     id: 'q02', name: '劍士的選擇', giverNpcId: 'mentor', turnInNpcId: 'mentor', prerequisiteIds: ['q01'], minLevel: 3,
