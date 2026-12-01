@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ItemDef, PlayerProgress, RulesCatalog } from '../src/contracts/index.js';
+import type { ItemDef, PlayerProgress, QuestView, RulesCatalog } from '../src/contracts/index.js';
 import { applyProgressAction } from '../src/domain/progression/index.js';
 import { previewSale } from '../src/ui/sale-preview.js';
 
@@ -38,6 +38,27 @@ function makePlayer(overrides: Partial<PlayerProgress> = {}): PlayerProgress {
 }
 
 describe('previewSale', () => {
+  it('reports only sales that reduce an in-progress quest collection', () => {
+    const player = makePlayer({ bag: [{ itemId: shell.id, quantity: 8 }] });
+    const collection: QuestView = {
+      questId: 'shell-collection', title: '收集小貝殼', status: 'ready',
+      objectives: [{ type: 'collect', targetId: shell.id, current: 8, required: 6 }],
+      reward: { exp: 0, coins: 0, items: [] },
+    };
+    const questViews: QuestView[] = [
+      collection,
+      { ...collection, questId: 'unaccepted-collection', status: 'available' },
+      { ...collection, questId: 'claimed-collection', status: 'claimed' },
+    ];
+    const input = { player, rules, bagIndex: 0, atMerchant: true, questViews };
+
+    expect(previewSale({ ...input, quantity: 2 }).questCollectionLosses).toEqual([]);
+    expect(previewSale({ ...input, quantity: 3 }).questCollectionLosses).toEqual([
+      { questTitle: collection.title, itemId: shell.id, remaining: 5, required: 6 },
+    ]);
+    expect(previewSale({ ...input, quantity: 3, atMerchant: false }).questCollectionLosses).toEqual([]);
+  });
+
   it('prioritizes the merchant requirement over an insufficient-stack error', () => {
     const player = makePlayer({ bag: [{ itemId: shell.id, quantity: 1 }] });
     const before = structuredClone(player);
@@ -48,6 +69,7 @@ describe('previewSale', () => {
       disabled: true,
       reason: '需在商人互動中出售',
       code: 'NOT_AT_MERCHANT',
+      questCollectionLosses: [],
     });
     expect(player).toEqual(before);
   });
@@ -64,6 +86,7 @@ describe('previewSale', () => {
       disabled: false,
       reason: null,
       code: null,
+      questCollectionLosses: [],
     });
     expect(player).toEqual(before);
   });

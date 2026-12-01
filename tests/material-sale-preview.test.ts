@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ItemDef, PlayerProgress, RulesCatalog } from '../src/contracts/index.js';
+import type { ItemDef, PlayerProgress, QuestView, RulesCatalog } from '../src/contracts/index.js';
 import { applyProgressAction } from '../src/domain/progression/index.js';
 import { collectMaterialSaleActions, previewMaterialSale } from '../src/ui/material-sale-preview.js';
 
@@ -45,6 +45,27 @@ function expectInputsUnchanged(
 }
 
 describe('material sale preview', () => {
+  it('reports collection loss only for stacks that can really sell', () => {
+    const player = makePlayer({ coins: 9_999_997, bag: [
+      { itemId: ore.id, quantity: 1 },
+      { itemId: shell.id, quantity: 1 },
+    ] });
+    const collection: QuestView = {
+      questId: 'shell-and-ore', title: '海岸委託', status: 'active',
+      objectives: [
+        { type: 'collect', targetId: ore.id, current: 1, required: 1 },
+        { type: 'collect', targetId: shell.id, current: 1, required: 6 },
+      ],
+      reward: { exp: 0, coins: 0, items: [] },
+    };
+    const preview = previewMaterialSale({ player, rules, atMerchant: true, questViews: [collection] });
+
+    expect(preview).toMatchObject({ expectedSoldStacks: 1, expectedRejectedStacks: 1 });
+    expect(preview.questCollectionLosses).toEqual([
+      { questTitle: collection.title, itemId: shell.id, remaining: 0, required: 6 },
+    ]);
+  });
+
   it('returns a deeply immutable empty result when there are no eligible material stacks', () => {
     const player = makePlayer({ bag: [
       { itemId: 'potion', quantity: 2 },
@@ -62,6 +83,7 @@ describe('material sale preview', () => {
       actions: [], candidateStacks: 0, nominalProceeds: 0,
       expectedSoldStacks: 0, expectedRejectedStacks: 0, expectedProceeds: 0,
       disabled: true, reason: '沒有可出售的素材。', code: 'NO_MATERIALS',
+      questCollectionLosses: [],
     });
     expect(Object.isFrozen(actions)).toBe(true);
     expect(Object.isFrozen(preview)).toBe(true);

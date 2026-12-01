@@ -436,6 +436,7 @@
 .ms-panel-note, .ms-detail-copy, .ms-wallet, .ms-detail-quantity { color: #6f5739; }
 .ms-shop-card__price, .ms-shop-card__total { color: #795123; }
 .ms-warning, .ms-disabled-reason { color: #974c30; }
+.ms-sale-quest-impact { display: block; }
 .ms-empty-state { border-color: #b79668; border-radius: 3px; }
 :is(.ms-item-detail, .ms-equipment-slot, .ms-stat-card, .ms-skill-card, .ms-quest-card, .ms-shop-card, .ms-dialogue-quest, .ms-volume-control) { border-color: #bfa27a; border-radius: 3px; color: #54432c; background: #ead7b5; box-shadow: inset 0 0 0 1px #f9edcf; }
 .ms-potion-preview { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }

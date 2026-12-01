@@ -41,7 +41,7 @@ import { reconcileBagViewState } from './bag-view-state.js';
 import { previewEquipmentAction } from './equipment-preview.js';
 import { previewEquipmentStats, type EquipmentStatsPreview } from './equipment-stats-preview.js';
 import { previewMaterialSale } from './material-sale-preview.js';
-import { previewSale } from './sale-preview.js';
+import { previewSale, type QuestCollectionLoss } from './sale-preview.js';
 import { previewBuy } from './trade-preview.js';
 import { previewMaximumBuy } from './maximum-buy-preview.js';
 import { previewApAllocation } from './ap-allocation-preview.js';
@@ -2116,7 +2116,7 @@ export function createUi(
     const trackedQuestId = questTrackerState.trackedQuestId;
     const inventoryQuest = inventory ? selectTrackerQuest(view.questViews, trackedQuestId) : undefined;
     const data = inventory || shop ? view.saveData?.player : view.saveData;
-    const quests = inventory || shop ? undefined : view.questViews;
+    const quests = !inventory || view.canTrade ? view.questViews : undefined;
     const interaction = inventory || shop ? undefined : view.interaction;
     const previousSources = lastPanelSources;
     // Gameplay replaces these branches when they change. Serialize only after a reference changes.
@@ -3799,6 +3799,7 @@ function buildInventoryPanel(document: Document, view: UiSnapshot, state: PanelB
         bagIndex,
         quantity: quantityValue,
         atMerchant,
+        questViews: view.questViews,
       });
       const quantity = makeElement(document, 'input', 'ms-input ms-input--quantity');
       quantity.type = 'number';
@@ -3819,6 +3820,7 @@ function buildInventoryPanel(document: Document, view: UiSnapshot, state: PanelB
       sellButton.setAttribute('aria-label', '出售選取數量：' + item.name + '，數量 ' + salePreview.quantity + '，收入 ' + formatNumber(salePreview.total) + ' 金幣');
       if (!salePreview.disabled) {
         saleNote.textContent += '；出售後預覽：金幣 ' + formatNumber(player.coins) + ' → ' + formatNumber(player.coins + salePreview.total);
+        appendQuestCollectionLosses(document, saleNote, view, salePreview.questCollectionLosses);
         saleNote.id = 'brightwood-first-oath-inventory-sale-preview-' + bagIndex;
         sellButton.setAttribute('aria-describedby', saleNote.id);
       }
@@ -3965,6 +3967,17 @@ function buildSkillsPanel(document: Document, view: UiSnapshot, parent: HTMLElem
     grid.append(card);
   }
   parent.append(grid);
+}
+
+function appendQuestCollectionLosses(
+  document: Document, note: HTMLElement, view: UiSnapshot, losses: readonly QuestCollectionLoss[],
+): void {
+  for (const { questTitle, itemId, remaining, required } of losses) {
+    const item = view.catalog.rules.items[itemId];
+    if (!item) continue;
+    note.append(makeElement(document, 'span', 'ms-warning ms-sale-quest-impact',
+      '「' + questTitle + '」需要' + item.name + '，出售後會剩 ' + formatNumber(remaining) + '／' + formatNumber(required) + '。'));
+  }
 }
 
 function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildState, parent: HTMLElement): void {
@@ -4114,15 +4127,12 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
     .filter(({ item }) => item && item.kind !== 'quest' && item.sellPrice > 0);
   const sellSection = makeElement(document, 'section', 'ms-sell-section');
   sellSection.append(makeSectionTitle(document, '出售背包物品'));
-  // Monster materials have no other use; selling them stack by stack was tedious.
-  const materialSalePreview = previewMaterialSale({ player, rules: view.catalog.rules, atMerchant });
+  const materialSalePreview = previewMaterialSale({ player, rules: view.catalog.rules, atMerchant, questViews: view.questViews });
   if (materialSalePreview.actions.length > 0) {
     const allMaterialsSell = materialSalePreview.expectedSoldStacks === materialSalePreview.candidateStacks;
-    const label = allMaterialsSell
-      ? '出售全部素材（預計收入 +' + formatNumber(materialSalePreview.expectedProceeds) + ' 金幣）'
-      : materialSalePreview.expectedSoldStacks > 0
-        ? '依序出售素材（預計收入 +' + formatNumber(materialSalePreview.expectedProceeds) + ' 金幣）'
-        : '出售全部素材';
+    const label = (!allMaterialsSell && materialSalePreview.expectedSoldStacks > 0 ? '依序出售素材' : '出售全部素材')
+      + (materialSalePreview.questCollectionLosses.length > 0 ? '（含任務所需）' : '')
+      + (materialSalePreview.expectedSoldStacks > 0 ? '（預計收入 +' + formatNumber(materialSalePreview.expectedProceeds) + ' 金幣）' : '');
     const materialSaleButton = makeButton(document, label, 'sell-materials', {
       className: 'ms-button ms-button--primary',
       disabled: materialSalePreview.disabled,
@@ -4139,6 +4149,7 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
           formatNumber(materialSalePreview.expectedSoldStacks) + ' 格。 金幣預覽：' +
           formatNumber(player.coins) + ' → ' + formatNumber(player.coins + materialSalePreview.expectedProceeds) + '。',
       );
+      appendQuestCollectionLosses(document, materialSalePreviewNote, view, materialSalePreview.questCollectionLosses);
       materialSalePreviewNote.id = 'brightwood-first-oath-material-sale-preview';
       materialSaleButton.setAttribute('aria-describedby', materialSalePreviewNote.id);
       sellSection.append(materialSalePreviewNote);
@@ -4165,11 +4176,13 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
       bagIndex,
       quantity,
       atMerchant,
+      questViews: view.questViews,
     });
     const row = makeElement(document, 'div', 'ms-sell-row');
     const price = makeElement(document, 'span', '', '賣價 ' + formatNumber(item.sellPrice) + '／個・合計 ' + formatNumber(preview.total));
     if (!preview.disabled) {
       price.textContent += '；出售後預覽：金幣 ' + formatNumber(player.coins) + ' → ' + formatNumber(player.coins + preview.total);
+      appendQuestCollectionLosses(document, price, view, preview.questCollectionLosses);
       price.id = 'brightwood-first-oath-shop-sale-preview-' + bagIndex;
     }
     row.append(
