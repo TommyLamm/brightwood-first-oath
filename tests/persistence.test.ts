@@ -187,26 +187,32 @@ describe('persistence', () => {
     }
   });
 
-  it('writes local key binding changes and resets inside the ordinary save interval', async () => {
+  it.each([
+    ['key bindings', { bindings: { moveRight: 'KeyD', interact: 'KeyF' } }],
+    ['master volume', { masterVolume: 0.45 }],
+    ['music volume', { musicVolume: 0.2 }],
+    ['sound effect volume', { sfxVolume: 0 }],
+    ['mute', { muted: true }],
+  ] as const)('writes local %s changes and resets inside the ordinary save interval', async (_label, patch) => {
     const storage = new MemoryStorage();
     const gameId = BRIGHTWOOD_GAME_ID;
     const persistence = createPersistence({ gameId, storage, cloud: null, catalog });
     const key = localSaveKeyForGame(gameId);
-    const bindings = { moveRight: 'KeyD', interact: 'KeyF' };
-    const readBindings = () => (JSON.parse(storage.entries.get(key)!) as { data: GameProfile }).data.settings.bindings;
+    const readSettings = () => (JSON.parse(storage.entries.get(key)!) as { data: GameProfile }).data.settings;
     try {
       await persistence.initialize();
       const save = makeSave();
       persistence.checkpoint(save);
       await vi.waitFor(() => expect(storage.setItem).toHaveBeenCalledTimes(1));
 
-      persistence.checkpoint({ ...save, settings: { ...save.settings, bindings } });
+      const settings = { ...save.settings, ...patch };
+      persistence.checkpoint({ ...save, settings });
       await Promise.resolve();
-      expect(readBindings()).toEqual(bindings);
+      expect(readSettings()).toEqual(settings);
 
       persistence.checkpoint(save);
       await Promise.resolve();
-      expect(readBindings()).toEqual({});
+      expect(readSettings()).toEqual(save.settings);
     } finally {
       persistence.dispose();
     }
