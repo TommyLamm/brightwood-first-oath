@@ -845,6 +845,7 @@ export function createUi(
     chapterComplete: boolean;
     collapsed: boolean;
     trackedQuestId: string | null;
+    displayedQuest: UiSnapshot['questViews'][number] | undefined;
   } | undefined;
   let lastPanelInputs: readonly unknown[] = [];
   let lastPanelSources: {
@@ -1177,10 +1178,11 @@ export function createUi(
       && lastQuestTracker.trackedQuestId === questTrackerState.trackedQuestId) return;
     if (view.saveData) questTrackerState.reconcile(view.questViews);
     const trackedQuestId = questTrackerState.trackedQuestId;
-    lastQuestTracker = { views: view.questViews, interfaceManifest: view.interfaceManifest, actorManifest: view.actorManifest,
-      bindings, mapId, chapterComplete, collapsed, trackedQuestId };
-    const worldComplete = deriveWorldProgress(view.saveData, view.questViews.map(({ questId }) => questId)).worldComplete;
+    const previouslyDisplayedQuest = lastQuestTracker?.displayedQuest;
     const quest = selectTrackerQuest(view.questViews, trackedQuestId);
+    lastQuestTracker = { views: view.questViews, interfaceManifest: view.interfaceManifest, actorManifest: view.actorManifest,
+      bindings, mapId, chapterComplete, collapsed, trackedQuestId, displayedQuest: quest };
+    const worldComplete = deriveWorldProgress(view.saveData, view.questViews.map(({ questId }) => questId)).worldComplete;
     const title = quest?.title ?? (worldComplete ? '世界旅程完成' : chapterComplete ? '第一章完成' : '自由探索');
     const definition = quest ? view.catalog.world.quests[quest.questId] : undefined;
     const giver = definition ? view.catalog.world.npcs[definition.giverNpcId]?.name ?? definition.giverNpcId : '任務委託人';
@@ -1239,6 +1241,9 @@ export function createUi(
       questDetail.replaceChildren(makeQuestGuideRow(document, 'npc', detail, { place, npcState: quest.status, icon: portrait }));
     } else {
       questDetail.textContent = detail;
+    }
+    if (quest?.questId !== previouslyDisplayedQuest?.questId || quest?.status !== previouslyDisplayedQuest?.status) {
+      questDetail.scrollTop = 0;
     }
     const summary = questTrackerSummary(quest, (objective) => targetName(view, objective.targetId, objective.type));
     const firstObjective = quest?.status === 'active' ? remainingObjectives[0] : undefined;
