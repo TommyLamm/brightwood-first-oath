@@ -682,7 +682,10 @@ export function createUi(
   const questBody = makeElement(document, 'div', 'ms-quest-tracker__body');
   questBody.id = 'ms-quest-tracker-body';
   questToggle.setAttribute('aria-controls', questBody.id);
-  const questDetail = makeElement(document, 'span', 'ms-quest-tracker__detail');
+  const questDetail = makeElement(document, 'div', 'ms-quest-tracker__detail');
+  questDetail.setAttribute('role', 'region');
+  questDetail.setAttribute('aria-label', '追蹤中的任務目標');
+  questDetail.tabIndex = 0;
   const questReview = makeButton(document, '', 'review-sidequest', { className: 'ms-quest-tracker__review' });
   questReview.textContent = '查看任務 →';
   const shortcutClass = 'ms-quest-tracker__review ms-quest-tracker__shortcut';
