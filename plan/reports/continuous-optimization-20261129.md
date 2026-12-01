@@ -314,3 +314,9 @@
 - `bc5e228` 讓普通敵人的名稱、血條和任務標記在有空間時避開右上 HUD，定位同時考慮其他名牌與受擊預警。 `27c9428` 以實際可見卡片的下緣計算遮擋範圍。
 - Node 24.22.1 完整測試 109 檔、922 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 驗過追蹤欄展開、收合時的斷弦木偶名稱與血條。1280×720 驗過追蹤欄展開時，連刺靶和撤離訓練標的名稱仍可讀。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta301-release/validation.log) · [追蹤展開](../../output/playwright/continuous-20261129/beta301-release/enemy-label-tracker-expanded.jpg) · [追蹤收合](../../output/playwright/continuous-20261129/beta301-release/enemy-label-tracker-collapsed.jpg) · [訓練靶](../../output/playwright/continuous-20261129/beta301-release/town-training-names.jpg)
 - 版本提交 `155e046`，Actions `46703033737` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,036,054 bytes。下一項處理東回聲碑等往右的任務指引被追蹤欄遮住的情況。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.301) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46703033737)
+
+## v1.0.0-beta.302・左右指引與鎖定出口
+
+- `7b18878` 讓右側指引避開追蹤欄。 `fe6c95f` 讓 640×360 較大字級下，鎖定出口旁的追蹤目標區從 0 px 增至約 28 px。 `02ac7f3` 讓左側指引避開返回城鎮的按鈕。
+- Node 24.22.1 完整測試 109 檔、924 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在回聲長廊兩端驗過東回聲碑和斷弦木偶的邊緣指引、較大字級下的一整行任務進度，以及用 Enter 開啟正確的通行任務。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta302-release/validation.log) · [右側指引](../../output/playwright/continuous-20261129/beta302-release/quest-edge-tracker-expanded.jpg) · [左側指引與鎖定出口](../../output/playwright/continuous-20261129/beta302-release/left-edge-locked-portal.jpg)
+- 版本提交 `99761c2`，Actions `46705230787` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,036,290 bytes。下一項補驗較大字級與純鍵盤操作下的第一章完成卡。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.302) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46705230787)
