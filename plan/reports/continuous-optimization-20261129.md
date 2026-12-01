@@ -257,3 +257,9 @@
 - `79a6307` 將短視窗的手帳按鈕和快捷列排在同一排，露出首領和地面預警。`241f480` 讓較大字級涵蓋首領名稱、生命值和階段。
 - Node 24.22.1 完整測試 109 檔、911 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。隔離存檔在 640×360 以正常按鍵觀察司鐘者的重擊、橫掃與轉階段。正式 ZIP 驗過階段轉換、第二階段、切換字級及以 Enter／Esc 開關地圖。手帳按鈕位於畫面底部，第二階段與生命值由 11px 增為 14px。其他首領的所有招式、音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta292-release/validation.log) · [調整前](../../output/playwright/continuous-20261129/boss-phase-compact/second-phase-1.jpg) · [橫掃預警](../../output/playwright/continuous-20261129/boss-phase-layout-candidate/second-phase-3.jpg) · [正式 ZIP 的較大字級](../../output/playwright/continuous-20261129/beta292-release/boss-larger-text.jpg)
 - 版本提交 `94a24b0`，Actions `46614939788` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,949 bytes。下一項延長連續遊玩並量測城鎮、嫩芽林道與菌傘深林換圖。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.292) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46614939788)
+
+## v1.0.0-beta.293・任務素材出售及調律指引
+
+- `60a04da` 在商店批量、商店單筆與背包的出售預覽列出會倒退的收集目標與剩餘數量。`f3c6c17` 在調律後改顯示下一座回聲碑、剩餘的斷弦木偶，或回報行舟的指引。
+- Node 24.22.1 完整測試 109 檔、914 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 驗過從八枚霜牙出售兩枚仍可交付、賣三枚後追蹤變成 5／6、批量顯示 0／6，以及背包預覽的 4／6。以鍵盤調律西、東回聲碑後，焦點到關閉按鈕，對話依序指往東碑和回報行舟。東碑先調律、木偶未完成，以及金幣上限造成部分商店交易失敗由測試覆蓋。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta293-release/validation.log) · [批量出售](../../output/playwright/continuous-20261129/beta293-release/quest-impact-bulk-sale.jpg) · [東碑回報](../../output/playwright/continuous-20261129/beta293-release/east-stele-return.jpg)
+- 版本提交 `0623a08`，Actions `46618306860` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,035,561 bytes。下一項核對二轉技能的快捷列說明與施放提示，並收集較長的連續遊玩結果。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.293) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46618306860)
