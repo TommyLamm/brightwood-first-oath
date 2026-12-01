@@ -963,7 +963,10 @@ export function createPersistence(options: PersistenceOptions): Persistence {
       setStatus(runtime.status, `存檔已達 ${metrics.bytes} bytes，接近 64 KiB 上限。`);
     }
     const pending = runtime.pending;
+    const localBindingsChanged = runtime.mode === 'local' && runtime.lastCheckpoint !== null
+      && JSON.stringify(runtime.lastCheckpoint.settings.bindings) !== JSON.stringify(snapshot.settings.bindings);
     const important = pending?.important === true
+      || localBindingsChanged
       || isImportantChange(runtime.lastCheckpoint, snapshot, options.catalog)
       || (pending != null && pending.data !== runtime.lastCheckpoint && isImportantChange(pending.data, snapshot, options.catalog));
     runtime.pending = { data: snapshot, important };

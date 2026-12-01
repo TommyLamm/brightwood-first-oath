@@ -187,6 +187,31 @@ describe('persistence', () => {
     }
   });
 
+  it('writes local key binding changes and resets inside the ordinary save interval', async () => {
+    const storage = new MemoryStorage();
+    const gameId = BRIGHTWOOD_GAME_ID;
+    const persistence = createPersistence({ gameId, storage, cloud: null, catalog });
+    const key = localSaveKeyForGame(gameId);
+    const bindings = { moveRight: 'KeyD', interact: 'KeyF' };
+    const readBindings = () => (JSON.parse(storage.entries.get(key)!) as { data: GameProfile }).data.settings.bindings;
+    try {
+      await persistence.initialize();
+      const save = makeSave();
+      persistence.checkpoint(save);
+      await vi.waitFor(() => expect(storage.setItem).toHaveBeenCalledTimes(1));
+
+      persistence.checkpoint({ ...save, settings: { ...save.settings, bindings } });
+      await Promise.resolve();
+      expect(readBindings()).toEqual(bindings);
+
+      persistence.checkpoint(save);
+      await Promise.resolve();
+      expect(readBindings()).toEqual({});
+    } finally {
+      persistence.dispose();
+    }
+  });
+
   it.each([1, 2, 3, 4, 5])('requires explicit, verified backup before upgrading local format %i', async (formatVersion) => {
     const storage = new MemoryStorage();
     const key = localSaveKeyForGame('maplewood-swordsman', import.meta.env.DEV);
