@@ -297,6 +297,9 @@
 @container (min-width: 440px) and (max-width: 760px) and (max-height: 400px) {
   .maple-ui .ms-hud { position: absolute; inset: 0 var(--edge) calc(var(--edge) + 148px); }
   .maple-ui[data-reading-size="large"] .ms-hud { bottom: calc(var(--edge) + 133px); }
+  .maple-ui[data-reading-size="large"]:has(.ms-interaction-hint__quest:not([hidden])) .ms-hud {
+    bottom: calc(var(--edge) + 99px);
+  }
   .maple-ui .ms-region {
     flex-basis: 310px;
     align-self: stretch;
