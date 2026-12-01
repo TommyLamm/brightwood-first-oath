@@ -383,8 +383,9 @@ describe('T14-c persistence wiring', () => {
     expect(stale.state.gameplay?.saveData.settings).toMatchObject({ muted: true, masterVolume: 0.8 });
     expect(worldIsFrozen(stale.state)).toBe(true);
 
-    // An ordinary change waits for the write interval, so returning to the list forces the write.
+    // Once the latest revision is loaded, a settings change can write immediately again.
     await changeSettings(stale, { masterVolume: 0.5 });
+    expect(JSON.parse(storage.values.get(key)!).data.settings).toMatchObject({ muted: true, masterVolume: 0.5 });
     stale.dispatch({ type: 'returnTitle', payload: {} });
     stale.update(0);
     await flushMicrotasks();
@@ -413,12 +414,23 @@ describe('T14-c persistence wiring', () => {
 
     await changeSettings(stale, { masterVolume: 0.6 });
     expect(stale.state.saveStatus).toBe('localSaved');
+    stale.dispatch({ type: 'continue', payload: {} });
+    stale.update(0);
+    await flushMicrotasks();
+    expect(stale.state.screen).toBe('playing');
     const newer = new GameApp({ baseUrl: './', fetcher: fetchManifests, storage, seed: 36 });
     await newer.initialize();
     await changeSettings(newer, { muted: true });
     expect(newer.state.saveStatus).toBe('localSaved');
-    // The stale tab's next ordinary save waits for the write interval, so nothing has failed yet.
-    await changeSettings(stale, { masterVolume: 0.3 });
+    // A coin pickup queues an ordinary checkpoint, leaving the conflict for the return-to-title flush.
+    const gameplay = stale.state.gameplay!;
+    const coinsBeforePickup = gameplay.saveData.player.coins;
+    gameplay.drops.push({ id: 'ordinary-coins', itemId: null, coins: 5, quantity: 1,
+      position: { ...gameplay.movement.position }, expiresAtMs: stale.state.gameTimeMs + 1000 });
+    stale.dispatch({ type: 'pickup', payload: {} });
+    stale.update(20);
+    await flushMicrotasks();
+    expect(stale.state.gameplay?.saveData.player.coins).toBe(coinsBeforePickup + 5);
     expect(stale.state.saveStatus).toBe('localSaved');
 
     stale.dispatch({ type: 'returnTitle', payload: {} });
