@@ -350,3 +350,9 @@
 - `fc238d9` 將遊戲介紹中的名稱統一為「霜雪群島」。 `e0ddc3a` 讓黃金沙海區域圖的替代文字採用遊戲地標「砂丘關道」與「日井盆地」。
 - Node 24.22.1 完整測試 109 檔、924 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 核對遊戲介紹的四區名稱，並在隔離無頭 Chrome 驗過黃金沙海區域圖及地標名稱。另以兩個隔離的 640×360 較大字級樣本，在回聲長廊各移動、攻擊約 26 秒。beta.300 與 beta.306 約為 67.1／67.0 FPS，p95 幀間隔 15.7／15.6 ms，兩次均無超過 50 ms 的幀間隔。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta307-release/validation.log) · [區域圖核對](../../output/playwright/continuous-20261129/beta307-release/verify-atlas.js.log) · [beta.300 幀率](../../output/playwright/continuous-20261129/compact-perf-beta300/verify-perf.js.log) · [beta.306 幀率](../../output/playwright/continuous-20261129/compact-perf-beta306/verify-perf.js.log)
 - 版本提交 `a2adf3d`，Actions `46758712454` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,036,353 bytes。下一項核對首次進入冰潮洞窟的指引。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.307) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46758712454)
+
+## v1.0.0-beta.308・首次前往木葉鎮與冰潮洞窟
+
+- `8dbe0ef` 指出冰潮洞窟入口在霜松隘道東側。 `198eba1` 讓森芽在交付對話中指明領獎後通往木葉鎮的營地東側出口。
+- Node 24.22.1 完整測試 109 檔、924 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 以 Space、Enter 驗過森芽對話及領獎，以及雪芽處領完冰甲蟹任務、閱讀新路線並接取冰潮任務。這批以內容資料核對出口方向與條件。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta308-release/validation.log) · [營地東側出口](../../output/playwright/continuous-20261129/beta308-release/q01-east-exit.jpg) · [冰潮洞窟入口](../../output/playwright/continuous-20261129/beta308-release/q11-first-entry.jpg)
+- 版本提交 `e39354b`，Actions `46760127474` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,036,359 bytes。下一項檢查近期改動的玩家文字是否仍有內部任務代號。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.308) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46760127474)
