@@ -41,7 +41,7 @@ import { reconcileBagViewState } from './bag-view-state.js';
 import { previewEquipmentAction } from './equipment-preview.js';
 import { previewEquipmentStats, type EquipmentStatsPreview } from './equipment-stats-preview.js';
 import { previewMaterialSale } from './material-sale-preview.js';
-import { previewSale, type QuestCollectionLoss } from './sale-preview.js';
+import { previewSale, type QuestSaleImpact } from './sale-preview.js';
 import { previewBuy } from './trade-preview.js';
 import { previewMaximumBuy } from './maximum-buy-preview.js';
 import { previewApAllocation } from './ap-allocation-preview.js';
@@ -3832,7 +3832,7 @@ function buildInventoryPanel(document: Document, view: UiSnapshot, state: PanelB
       sellButton.setAttribute('aria-label', '出售選取數量：' + item.name + '，數量 ' + salePreview.quantity + '，收入 ' + formatNumber(salePreview.total) + ' 金幣');
       if (!salePreview.disabled) {
         saleNote.textContent += '；出售後預覽：金幣 ' + formatNumber(player.coins) + ' → ' + formatNumber(player.coins + salePreview.total);
-        appendQuestCollectionLosses(document, saleNote, view, salePreview.questCollectionLosses);
+        appendQuestSaleImpacts(document, saleNote, view, salePreview.questSaleImpacts);
         saleNote.id = 'brightwood-first-oath-inventory-sale-preview-' + bagIndex;
         sellButton.setAttribute('aria-describedby', saleNote.id);
       }
@@ -3981,14 +3981,16 @@ function buildSkillsPanel(document: Document, view: UiSnapshot, parent: HTMLElem
   parent.append(grid);
 }
 
-function appendQuestCollectionLosses(
-  document: Document, note: HTMLElement, view: UiSnapshot, losses: readonly QuestCollectionLoss[],
+function appendQuestSaleImpacts(
+  document: Document, note: HTMLElement, view: UiSnapshot, impacts: readonly QuestSaleImpact[],
 ): void {
-  for (const { questTitle, itemId, remaining, required } of losses) {
-    const item = view.catalog.rules.items[itemId];
+  for (const impact of impacts) {
+    const item = view.catalog.rules.items[impact.itemId];
     if (!item) continue;
-    note.append(makeElement(document, 'span', 'ms-warning ms-sale-quest-impact',
-      '「' + questTitle + '」需要' + item.name + '，出售後會剩 ' + formatNumber(remaining) + '／' + formatNumber(required) + '。'));
+    const requirement = impact.type === 'equip'
+      ? '需要裝備' + item.name + '。出售後會缺少這件裝備。'
+      : '需要' + item.name + '，出售後會剩 ' + formatNumber(impact.remaining) + '／' + formatNumber(impact.required) + '。';
+    note.append(makeElement(document, 'span', 'ms-warning ms-sale-quest-impact', '「' + impact.questTitle + '」' + requirement));
   }
 }
 
@@ -4143,7 +4145,7 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
   if (materialSalePreview.actions.length > 0) {
     const allMaterialsSell = materialSalePreview.expectedSoldStacks === materialSalePreview.candidateStacks;
     const label = (!allMaterialsSell && materialSalePreview.expectedSoldStacks > 0 ? '依序出售素材' : '出售全部素材')
-      + (materialSalePreview.questCollectionLosses.length > 0 ? '（含任務所需）' : '')
+      + (materialSalePreview.questSaleImpacts.length > 0 ? '（含任務所需）' : '')
       + (materialSalePreview.expectedSoldStacks > 0 ? '（預計收入 +' + formatNumber(materialSalePreview.expectedProceeds) + ' 金幣）' : '');
     const materialSaleButton = makeButton(document, label, 'sell-materials', {
       className: 'ms-button ms-button--primary',
@@ -4161,7 +4163,7 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
           formatNumber(materialSalePreview.expectedSoldStacks) + ' 格。 金幣預覽：' +
           formatNumber(player.coins) + ' → ' + formatNumber(player.coins + materialSalePreview.expectedProceeds) + '。',
       );
-      appendQuestCollectionLosses(document, materialSalePreviewNote, view, materialSalePreview.questCollectionLosses);
+      appendQuestSaleImpacts(document, materialSalePreviewNote, view, materialSalePreview.questSaleImpacts);
       materialSalePreviewNote.id = 'brightwood-first-oath-material-sale-preview';
       materialSaleButton.setAttribute('aria-describedby', materialSalePreviewNote.id);
       sellSection.append(materialSalePreviewNote);
@@ -4194,7 +4196,7 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
     const price = makeElement(document, 'span', '', '賣價 ' + formatNumber(item.sellPrice) + '／個・合計 ' + formatNumber(preview.total));
     if (!preview.disabled) {
       price.textContent += '；出售後預覽：金幣 ' + formatNumber(player.coins) + ' → ' + formatNumber(player.coins + preview.total);
-      appendQuestCollectionLosses(document, price, view, preview.questCollectionLosses);
+      appendQuestSaleImpacts(document, price, view, preview.questSaleImpacts);
       price.id = 'brightwood-first-oath-shop-sale-preview-' + bagIndex;
     }
     row.append(

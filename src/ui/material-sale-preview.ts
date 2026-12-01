@@ -1,6 +1,6 @@
 import type { ErrorCode, PlayerProgress, QuestView, RulesCatalog } from '../contracts/index.js';
 import { applyProgressAction } from '../domain/progression/index.js';
-import { previewQuestCollectionLosses, type QuestCollectionLoss } from './sale-preview.js';
+import { previewQuestSaleImpacts, type QuestSaleImpact } from './sale-preview.js';
 
 export type MaterialSaleAction = Readonly<{
   bagIndex: number;
@@ -19,7 +19,7 @@ export type MaterialSalePreview = Readonly<{
   disabled: boolean;
   reason: string | null;
   code: MaterialSaleCode;
-  questCollectionLosses: readonly QuestCollectionLoss[];
+  questSaleImpacts: readonly QuestSaleImpact[];
 }>;
 
 export type MaterialSalePreviewInput = {
@@ -51,14 +51,14 @@ export function collectMaterialSaleActions(
 function makePreview(
   actions: readonly MaterialSaleAction[],
   nominalProceeds: number,
-  outcome: Omit<MaterialSalePreview, 'actions' | 'candidateStacks' | 'nominalProceeds' | 'questCollectionLosses'>,
-  questCollectionLosses: readonly QuestCollectionLoss[] = Object.freeze([]),
+  outcome: Omit<MaterialSalePreview, 'actions' | 'candidateStacks' | 'nominalProceeds' | 'questSaleImpacts'>,
+  questSaleImpacts: readonly QuestSaleImpact[] = Object.freeze([]),
 ): MaterialSalePreview {
   return Object.freeze({
     actions,
     candidateStacks: actions.length,
     nominalProceeds,
-    questCollectionLosses,
+    questSaleImpacts,
     ...outcome,
   });
 }
@@ -122,5 +122,5 @@ export function previewMaterialSale(input: MaterialSalePreviewInput): MaterialSa
     disabled: expectedSoldStacks === 0,
     reason: firstFailure?.message ?? null,
     code: firstFailure?.code ?? null,
-  }, previewQuestCollectionLosses(simulatedPlayer, input.questViews));
+  }, previewQuestSaleImpacts(input.player, simulatedPlayer, input.questViews));
 }

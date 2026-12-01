@@ -15,10 +15,12 @@ const questToken: ItemDef = {
   iconKey: 'item:quest-token', visualKey: null,
 };
 
+const blade: ItemDef = { ...shell, id: 'blade', name: '試煉長劍', kind: 'weapon', slot: 'weapon', stackLimit: 1 };
+
 // A small, valid domain fixture: these tests exercise the real progression action directly,
 // without booting the game, loading a save, or generating gameplay state.
 const rules: RulesCatalog = {
-  items: { shell, 'quest-token': questToken },
+  items: { shell, 'quest-token': questToken, blade },
   skills: {},
   monsters: {},
   progression: { maxLevel: 1, expToNext: [0, 0] },
@@ -38,6 +40,23 @@ function makePlayer(overrides: Partial<PlayerProgress> = {}): PlayerProgress {
 }
 
 describe('previewSale', () => {
+  it.each(['available', 'active'] as const)('warns before selling the last copy of gear for a quest with status %s', (status) => {
+    const stack = { itemId: blade.id, quantity: 1 };
+    const player = makePlayer({ bag: [stack] });
+    const quest: QuestView = {
+      questId: 'equip-blade', title: '裝備長劍', status,
+      objectives: [{ type: 'equip', targetId: blade.id, current: 0, required: 1 }],
+      reward: { exp: 0, coins: 0, items: [] },
+    };
+    const input = { player, rules, atMerchant: true, bagIndex: 0, quantity: 1, questViews: [quest] };
+
+    expect(previewSale(input).questSaleImpacts).toEqual([{ type: 'equip', questTitle: quest.title, itemId: blade.id }]);
+    expect(previewSale({ ...input, player: { ...player, bag: [stack, { ...stack }] } }).questSaleImpacts).toEqual([]);
+    const equipped = { ...quest, objectives: [{ ...quest.objectives[0]!, current: 1 }] };
+    expect(previewSale({ ...input, questViews: [equipped] }).questSaleImpacts).toEqual([]);
+    expect(previewSale({ ...input, questViews: [{ ...quest, status: 'claimed' }] }).questSaleImpacts).toEqual([]);
+  });
+
   it('reports only sales that reduce an in-progress quest collection', () => {
     const player = makePlayer({ bag: [{ itemId: shell.id, quantity: 8 }] });
     const collection: QuestView = {
@@ -52,11 +71,11 @@ describe('previewSale', () => {
     ];
     const input = { player, rules, bagIndex: 0, atMerchant: true, questViews };
 
-    expect(previewSale({ ...input, quantity: 2 }).questCollectionLosses).toEqual([]);
-    expect(previewSale({ ...input, quantity: 3 }).questCollectionLosses).toEqual([
-      { questTitle: collection.title, itemId: shell.id, remaining: 5, required: 6 },
+    expect(previewSale({ ...input, quantity: 2 }).questSaleImpacts).toEqual([]);
+    expect(previewSale({ ...input, quantity: 3 }).questSaleImpacts).toEqual([
+      { type: 'collect', questTitle: collection.title, itemId: shell.id, remaining: 5, required: 6 },
     ]);
-    expect(previewSale({ ...input, quantity: 3, atMerchant: false }).questCollectionLosses).toEqual([]);
+    expect(previewSale({ ...input, quantity: 3, atMerchant: false }).questSaleImpacts).toEqual([]);
   });
 
   it('prioritizes the merchant requirement over an insufficient-stack error', () => {
@@ -69,7 +88,7 @@ describe('previewSale', () => {
       disabled: true,
       reason: '需在商人互動中出售',
       code: 'NOT_AT_MERCHANT',
-      questCollectionLosses: [],
+      questSaleImpacts: [],
     });
     expect(player).toEqual(before);
   });
@@ -86,7 +105,7 @@ describe('previewSale', () => {
       disabled: false,
       reason: null,
       code: null,
-      questCollectionLosses: [],
+      questSaleImpacts: [],
     });
     expect(player).toEqual(before);
   });

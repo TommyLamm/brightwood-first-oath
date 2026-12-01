@@ -61,8 +61,8 @@ describe('material sale preview', () => {
     const preview = previewMaterialSale({ player, rules, atMerchant: true, questViews: [collection] });
 
     expect(preview).toMatchObject({ expectedSoldStacks: 1, expectedRejectedStacks: 1 });
-    expect(preview.questCollectionLosses).toEqual([
-      { questTitle: collection.title, itemId: shell.id, remaining: 0, required: 6 },
+    expect(preview.questSaleImpacts).toEqual([
+      { type: 'collect', questTitle: collection.title, itemId: shell.id, remaining: 0, required: 6 },
     ]);
   });
 
@@ -83,7 +83,7 @@ describe('material sale preview', () => {
       actions: [], candidateStacks: 0, nominalProceeds: 0,
       expectedSoldStacks: 0, expectedRejectedStacks: 0, expectedProceeds: 0,
       disabled: true, reason: '沒有可出售的素材。', code: 'NO_MATERIALS',
-      questCollectionLosses: [],
+      questSaleImpacts: [],
     });
     expect(Object.isFrozen(actions)).toBe(true);
     expect(Object.isFrozen(preview)).toBe(true);

@@ -13,12 +13,10 @@ export type SalePreviewInput = {
   questViews?: readonly QuestView[];
 };
 
-export type QuestCollectionLoss = Readonly<{
+export type QuestSaleImpact = Readonly<{
   questTitle: string;
   itemId: Id;
-  remaining: number;
-  required: number;
-}>;
+} & ({ type: 'collect'; remaining: number; required: number } | { type: 'equip' })>;
 
 export type SalePreview = {
   quantity: number;
@@ -28,25 +26,29 @@ export type SalePreview = {
   reason: string | null;
   /** `NOT_AT_MERCHANT` is a UI precondition; sale failures come from the domain. */
   code: SalePreviewCode;
-  questCollectionLosses: readonly QuestCollectionLoss[];
+  questSaleImpacts: readonly QuestSaleImpact[];
 };
 
-export function previewQuestCollectionLosses(
+export function previewQuestSaleImpacts(
+  playerBeforeSale: PlayerProgress,
   playerAfterSale: PlayerProgress,
   questViews: readonly QuestView[] = [],
-): readonly QuestCollectionLoss[] {
-  const losses: QuestCollectionLoss[] = [];
+): readonly QuestSaleImpact[] {
+  const impacts: QuestSaleImpact[] = [];
   for (const quest of questViews) {
-    if (quest.status !== 'active' && quest.status !== 'ready') continue;
+    const accepted = quest.status === 'active' || quest.status === 'ready';
+    if (!accepted && quest.status !== 'available') continue;
     for (const { type, targetId, current, required } of quest.objectives) {
-      if (type !== 'collect' || current === 0) continue;
+      if (type !== 'collect' && type !== 'equip') continue;
       const remaining = countItem(playerAfterSale, targetId);
-      if (remaining < Math.min(current, required)) {
-        losses.push(Object.freeze({ questTitle: quest.title, itemId: targetId, remaining, required }));
+      if (type === 'collect' && accepted && remaining < Math.min(current, required)) {
+        impacts.push(Object.freeze({ type, questTitle: quest.title, itemId: targetId, remaining, required }));
+      } else if (type === 'equip' && current < required && remaining === 0 && countItem(playerBeforeSale, targetId) > 0) {
+        impacts.push(Object.freeze({ type, questTitle: quest.title, itemId: targetId }));
       }
     }
   }
-  return Object.freeze(losses);
+  return Object.freeze(impacts);
 }
 
 /**
@@ -68,7 +70,7 @@ export function previewSale(input: SalePreviewInput): SalePreview {
       disabled: true,
       reason: '需在商人互動中出售',
       code: 'NOT_AT_MERCHANT',
-      questCollectionLosses: [],
+      questSaleImpacts: [],
     };
   }
 
@@ -84,12 +86,12 @@ export function previewSale(input: SalePreviewInput): SalePreview {
       disabled: true,
       reason: result.message,
       code: result.code,
-      questCollectionLosses: [],
+      questSaleImpacts: [],
     };
   }
 
   return {
     quantity: input.quantity, total, disabled: false, reason: null, code: null,
-    questCollectionLosses: previewQuestCollectionLosses(result.value, input.questViews),
+    questSaleImpacts: previewQuestSaleImpacts(input.player, result.value, input.questViews),
   };
 }
