@@ -45,6 +45,7 @@ describe('archer skills', () => {
     expect(deriveCombatUiState(jumping, catalog, 16)).toMatchObject({ stanceBlock: null, archerRetreatBlock: 'airborne' });
     const tried = tick(jumping, 85, .016, skillId);
     expect(tried.saveData.player.mp).toBe(jumping.saveData.player.mp);
+    expect(tried.toast).toBe(rulesCatalog.skills[skillId]!.name + '需要站穩才能施放。');
   });
 
   it('reports missing space behind the retreat slot while the player is on the ground', () => {
@@ -52,6 +53,7 @@ describe('archer skills', () => {
     current.movement.facing = 1;
     current.movement.position.x = rulesCatalog.movement.width / 2;
     expect(deriveCombatUiState(current, catalog, 0)).toMatchObject({ archerRetreatBlock: 'no-space' });
+    expect(tick(current, 0, 0, 'archer-retreat-shot').toast).toBe('後撤射擊需要在身後留出空間。');
     current.movement.position.x += 20;
     expect(deriveCombatUiState(current, catalog, 0)).not.toHaveProperty('archerRetreatBlock');
   });

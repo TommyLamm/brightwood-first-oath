@@ -809,7 +809,8 @@ function processCommand(
       if (isArcherRetreatSkill(skill.id)) {
         const map = catalog.world.maps[gameplay.saveData.location.mapId];
         if (!map || !canStartRetreat(gameplay.movement, map, catalog.rules.movement, context.nowMs)) {
-          return withToast(gameplay, '後撤射擊需要站穩，並在身後保留空間。');
+          const reason = gameplay.movement.mode === 'grounded' ? '需要在身後留出空間。' : '需要站穩才能施放。';
+          return withToast(gameplay, skill.name + reason);
         }
       }
       if (skill.kind === 'buff') {
