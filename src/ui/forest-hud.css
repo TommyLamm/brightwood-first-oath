@@ -316,3 +316,9 @@
   .maple-ui .ms-quest-tracker__body { min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
   .maple-ui .ms-quest-tracker__detail { min-height: 0; overflow: auto; scrollbar-width: thin; }
 }
+
+@container (min-width: 600px) and (max-width: 760px) and (max-height: 400px) {
+  /* Keep the journal tabs below the combat area when both control groups fit on one row. */
+  .maple-ui .ms-quickbar { grid-column: 1; justify-self: start; }
+  .maple-ui .ms-controls { grid-row: 2; }
+}
