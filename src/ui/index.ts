@@ -1770,15 +1770,21 @@ export function createUi(
         screenLayer.append(card);
         return;
       }
-        const card = makeScreenCard(document, 'Brightwood: First Oath', '森林的怪物躁動不安，古礦深處似乎有東西正在甦醒。\n從晨光營地出發，立下你的第一個誓約。');
+        const saveReadIssue = view.saveStatus === 'loadError' || view.saveStatus === 'incompatible';
+        const card = makeScreenCard(document, 'Brightwood: First Oath', saveReadIssue ? ''
+          : '森林的怪物躁動不安，古礦深處似乎有東西正在甦醒。\n從晨光營地出發，立下你的第一個誓約。');
         const status = makeElement(document, 'p', 'ms-screen-card__status', '存檔狀態：' + statusLabel(view.saveStatus));
         card.append(status);
         if (view.saveStatus === 'loadError') {
+          const recoveryActions = makeElement(document, 'div', 'ms-screen-card__actions');
+          recoveryActions.append(
+            makeButton(document, '重試讀取存檔', 'retry-save', { className: 'ms-button ms-button--primary' }),
+            makeButton(document, '暫時遊玩', 'play-temporary', { className: 'ms-button ms-button--secondary' }),
+          );
           card.append(
             makeElement(document, 'p', 'ms-warning', (view.saveMessage ? view.saveMessage + ' ' : '') + '請重試讀取；若存檔已無法修復，可另存備份後重新開始，或選擇不寫入正式存檔的暫時遊玩。'),
-            makeButton(document, '重試讀取存檔', 'retry-save', { className: 'ms-button ms-button--primary' }),
+            recoveryActions,
             makeButton(document, discardConfirmed ? '再按一次確認：備份並重新開始' : '備份損毀存檔並重新開始', 'discard-save', { className: 'ms-button ms-button--secondary' }),
-            makeButton(document, '暫時遊玩', 'play-temporary', { className: 'ms-button ms-button--secondary' }),
           );
         } else if (view.saveStatus === 'incompatible') {
           card.append(
@@ -3299,10 +3305,8 @@ function makeScreenCard(document: Document, title: string, description: string):
   card.setAttribute('aria-modal', 'true');
   card.tabIndex = -1;
   card.setAttribute('aria-label', title);
-  card.append(
-    makeElement(document, 'h1', '', title),
-    makeElement(document, 'p', 'ms-screen-card__description', description),
-  );
+  card.append(makeElement(document, 'h1', '', title));
+  if (description) card.append(makeElement(document, 'p', 'ms-screen-card__description', description));
   return card;
 }
 
