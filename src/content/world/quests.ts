@@ -96,7 +96,7 @@ export const quests: Record<Id, QuestDef> = {
     summary: '在首領古礦守衛倒下後取得守衛核心，為礦道帶回安息。',
     acceptText: '出發前先在赤岩山徑向礦道守望者接取任務，再進入守衛祭壇擊敗古礦守衛並取得一枚守衛核心。完成後回山徑找守望者。',
     progressText: '必須在任務進行時擊敗守衛祭壇的古礦守衛，並持有牠留下的一枚守衛核心。若在接取任務前就擊敗了首領，請再次挑戰守衛，取得核心後再回赤岩山徑找礦道守望者。',
-    completeText: '古礦守衛已被擊敗，守衛核心也已取得。請回赤岩山徑找礦道守望者交付核心並領取章節獎勵。',
+    completeText: '古礦守衛已被擊敗，守衛核心也已取得。向赤岩山徑的礦道守望者回報，交付核心後即可領取章節獎勵。',
   },
   q09: {
     id: 'q09', name: '北路的狼牙', giverNpcId: 'frost-guide', turnInNpcId: 'frost-guide', prerequisiteIds: ['q08'], minLevel: 1,
