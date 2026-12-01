@@ -1231,11 +1231,7 @@ export function createUi(
     if (collapsed) {
       if (questDetail.hasChildNodes()) questDetail.replaceChildren();
     } else if (quest?.status === 'active' && objectives.length > 0) {
-      const rows = objectives.slice(0, 2).map((objective) => makeObjectiveGuideRow(document, view, quest.questId, objective));
-      questDetail.replaceChildren(...rows);
-      if (objectives.length > rows.length) {
-        questDetail.append(makeElement(document, 'span', 'ms-quest-tracker__more', '另有 ' + (objectives.length - rows.length) + ' 項'));
-      }
+      questDetail.replaceChildren(...objectives.map((objective) => makeObjectiveGuideRow(document, view, quest.questId, objective)));
     } else if (quest?.status === 'available' || quest?.status === 'ready') {
       const portrait = questActorPortrait(document, view, npcId ? view.catalog.world.npcs[npcId]?.actorKey : undefined);
       questDetail.replaceChildren(makeQuestGuideRow(document, 'npc', detail, { place, npcState: quest.status, icon: portrait }));

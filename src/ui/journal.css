@@ -322,6 +322,7 @@
 .ms-quest-tracker__meter::-moz-progress-bar { background: var(--quest-meter-fill); }
 .ms-quest-tracker__body { display: grid; gap: 2px; margin-top: 3px; padding-top: 4px; border-top: 1px solid #c5a879; }
 .ms-quest-tracker__detail { display: grid; gap: 3px; color: #766044; font-size: 12px; line-height: 1.5; }
+.ms-quest-tracker__detail:has(> :nth-child(3)) { max-block-size: 5.5em; overflow: auto; scrollbar-width: thin; }
 .ms-quest-tracker__detail:focus-visible { outline: 2px solid #617e55; outline-offset: -2px; }
 .ms-quest-tracker__objective { display: grid; grid-template-columns: auto minmax(0, 1fr) max-content; align-items: start; gap: 5px; }
 .ms-quest-cue { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #20242a; font-size: 13px; font-weight: 700; line-height: 1; }
@@ -333,7 +334,6 @@
 .ms-dialogue-objectives li { padding: 5px 8px; border: 1px solid #c7ad82; border-radius: 4px; background: #fff2d8; }
 .ms-dialogue-objectives li.is-complete { border-color: #a2aa7a; background: #eef1d9; }
 .ms-dialogue-objectives .is-complete .ms-quest-tracker__counter { color: #356740; }
-.ms-quest-tracker__more { padding-left: 21px; }
 .ms-quest-tracker__actions { display: flex; justify-content: flex-end; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .maple-ui .ms-quest-tracker__review { font-size: 11px; text-decoration: underline; text-underline-offset: 2px; }
 .maple-ui .ms-quest-tracker__shortcut:not([hidden]) { display: inline-flex; align-items: center; gap: 4px; }
