@@ -2810,7 +2810,7 @@ export function createUi(
         if (!action) return;
         pendingBinding = action.id;
         bindingMessageAction = action.id;
-        bindingMessage = '按一下新按鍵；Esc 保留關閉最上層面板。';
+        bindingMessage = '按一下新按鍵，或按 Esc 取消這次變更。';
         renderPanel(view, true);
         return;
       }
@@ -3066,7 +3066,7 @@ export function createUi(
     if (event.repeat) return;
     const code = event.code;
     if (code === 'Escape') {
-      bindingMessage = 'Esc 保留給關閉最上層面板。';
+      bindingMessage = '已取消更改按鍵。';
       pendingBinding = null;
       renderPanel(currentView, true);
       return;
