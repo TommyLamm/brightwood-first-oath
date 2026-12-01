@@ -84,7 +84,7 @@ export function buildQuestRewards(
     rewards.append(node(document, 'span', 'ms-journal-reward-extra', '已達等級上限，EXP 不再累積'));
   }
   if (reward.minLevel && level < reward.minLevel && status !== 'claimed') {
-    rewards.append(node(document, 'span', 'ms-journal-reward-extra', '至少升至 Lv.' + reward.minLevel));
+    rewards.append(node(document, 'span', 'ms-journal-reward-extra', '領獎後至少升至 Lv.' + reward.minLevel));
   }
   if (reward.job) rewards.append(node(document, 'span', 'ms-journal-reward-extra', '轉職：' + jobName(reward.job)));
   return rewards;
