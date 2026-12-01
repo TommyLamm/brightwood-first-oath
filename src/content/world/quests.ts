@@ -39,7 +39,7 @@ export const quests: Record<Id, QuestDef> = {
     reward: { exp: 1000, coins: 350, items: [{ itemId: 'leather-cap', quantity: 1 }], minLevel: 16 },
     summary: '調查菌傘深林的菌傘菇與孢子變化，帶回四份樣本。',
     acceptText: '前往菌傘深林擊退六隻菌傘菇，並在任務期間收集四份孢子樣本。兩項目標都完成後，回木葉鎮找岩嶺教官回報。',
-    progressText: '你仍需擊退六隻菌傘菇並持有四份孢子樣本；樣本交付時會一併收走。完成後回木葉鎮找岩嶺教官。',
+    progressText: '菌林調查需要累計擊退六隻菌傘菇，並收集四份孢子樣本。兩項都達成後，回木葉鎮找岩嶺教官交付樣本。',
     completeText: '菌林調查的擊退與樣本目標都已完成。請回木葉鎮找岩嶺教官交付四份樣本，領取經驗、金幣與皮帽。',
   },
   q05: {
