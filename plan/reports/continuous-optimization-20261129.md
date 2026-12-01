@@ -277,3 +277,9 @@
 - Node 24.22.1 完整測試 109 檔、915 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 實測法師和弓箭手的低位靶對話，以及劍士接取、領獎、成為 Lv.10 劍士並出現下一個委託。法師其餘兩座靶的對話由測試覆蓋。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta295-release/validation.log) · [法師訓練靶](../../output/playwright/continuous-20261129/beta295-release/mage-low-target-dialogue.jpg) · [劍士一轉](../../output/playwright/continuous-20261129/beta295-release/swordsman-first-job.jpg)
 - 另以 beta.294 在 640×360 看過冰潮守望獸的獠牙下砸與低潮湧浪，以及日井守衛在 3,600／7,200 HP 時的雙拳重擊。地面框與頭頂預警在樣本中可辨，測試沒有頁面錯誤。[獠牙下砸](../../output/playwright/continuous-20261129/warden-warnings-compact/warden-warning-1.jpg) · [低潮湧浪](../../output/playwright/continuous-20261129/warden-warnings-compact/warden-warning-7.jpg) · [日井半血](../../output/playwright/continuous-20261129/sentinel-warnings-compact/sentinel-low-health-2.jpg)
 - 版本提交 `a91709f`，Actions `46642606597` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,035,706 bytes。下一項處理本機音量與靜音設定重載。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.295) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46642606597)
+
+## v1.0.0-beta.296・音量與靜音保存
+
+- `efbb3bb` 讓本機音量與靜音立即保存。`7fde84b` 釐清取消靜音後會套用目前音量。`34a0a0b` 用拾取金幣產生一般存檔，沿用跨分頁回歸測試覆蓋延遲存檔與返回角色列表。
+- Node 24.22.1 完整測試 109 檔、919 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 驗過總音量 75%、音效 0% 及靜音在快速重載後保留。無頭 Chrome 量得靜音時總增益 0，取消後恢復 0.75，音效滑桿仍為 0%。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta296-release/validation.log) · [重載保留靜音](../../output/playwright/continuous-20261129/beta296-release/audio-settings-after-reload.jpg)
+- 版本提交 `45d273e`，Actions `46644404103` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,035,712 bytes。下一項處理改綁 Tab 後的純鍵盤設定路徑。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.296) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46644404103)
