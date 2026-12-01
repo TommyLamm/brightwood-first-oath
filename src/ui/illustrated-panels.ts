@@ -358,7 +358,8 @@ export function buildVisualQuests(
     const details = node(document, 'details', 'ms-visual-details');
     details.dataset.detailId = 'quest-story:' + selected.questId;
     const story = selected.status === 'ready' || selected.status === 'claimed' ? definition?.completeText : selected.status === 'available' ? definition?.acceptText : definition?.progressText;
-    details.append(node(document, 'summary', '', '故事與任務說明'), node(document, 'p', '', story ?? definition?.summary ?? ''));
+    const storyHeading = selected.status === 'claimed' ? '交付前的任務說明' : '故事與任務說明';
+    details.append(node(document, 'summary', '', storyHeading), node(document, 'p', '', story ?? definition?.summary ?? ''));
     card.append(details);
   }
   root.append(card);
