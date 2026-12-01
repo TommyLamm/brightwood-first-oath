@@ -1773,7 +1773,6 @@ export function createUi(
         const card = makeScreenCard(document, 'Brightwood: First Oath', '森林的怪物躁動不安，古礦深處似乎有東西正在甦醒。\n從晨光營地出發，立下你的第一個誓約。');
         const status = makeElement(document, 'p', 'ms-screen-card__status', '存檔狀態：' + statusLabel(view.saveStatus));
         card.append(status);
-        card.append(buildReadingChoices(document, readingPreference.size));
         if (view.saveStatus === 'loadError') {
           card.append(
             makeElement(document, 'p', 'ms-warning', (view.saveMessage ? view.saveMessage + ' ' : '') + '請重試讀取；若存檔已無法修復，可另存備份後重新開始，或選擇不寫入正式存檔的暫時遊玩。'),
@@ -1786,23 +1785,28 @@ export function createUi(
             makeElement(document, 'p', 'ms-warning', view.saveMessage ?? '此版本不能讀取目前存檔。原始資料已保留。'),
             makeButton(document, '暫時遊玩', 'play-temporary', { className: 'ms-button ms-button--secondary' }),
           );
-        } else if (view.saveData) {
-          // Say whose adventure 繼續冒險 resumes before the player picks it over 建立新角色.
-          const saved = view.saveData.player;
-          // Only Guardian arena saves resume at the mine entrance; other boss maps resume in place.
-          const savedMapId = savedProgressDisplayMapId(view.saveData.location.mapId);
-          const place = view.catalog?.world.maps[savedMapId]?.name;
-          card.append(makeElement(document, 'p', 'ms-screen-card__save',
-            '上次進度：' + saved.name + '・Lv.' + saved.level + ' ' + playerClassLabel(saved) + (place ? '・' + place : '')));
-          card.append(
-            makeButton(document, '繼續冒險', 'continue', { className: 'ms-button ms-button--primary' }),
-            makeButton(document, '建立新角色', 'new-role', { className: 'ms-button ms-button--secondary',
-              disabled: view.profile?.slots.every(({ characterId }) => characterId !== null) }),
-          );
         } else {
-          card.append(makeButton(document, '建立角色', 'new-role', { className: 'ms-button ms-button--primary' }));
-          card.append(makeButton(document, '暫時遊玩', 'play-temporary', { className: 'ms-button ms-button--secondary' }));
+          const actions = makeElement(document, 'div', 'ms-screen-card__actions');
+          if (view.saveData) {
+            const saved = view.saveData.player;
+            const savedMapId = savedProgressDisplayMapId(view.saveData.location.mapId);
+            const place = view.catalog.world.maps[savedMapId]?.name;
+            card.append(makeElement(document, 'p', 'ms-screen-card__save',
+              '上次進度：' + saved.name + '・Lv.' + saved.level + ' ' + playerClassLabel(saved) + (place ? '・' + place : '')));
+            actions.append(
+              makeButton(document, '繼續冒險', 'continue', { className: 'ms-button ms-button--primary' }),
+              makeButton(document, '建立新角色', 'new-role', { className: 'ms-button ms-button--secondary',
+                disabled: view.profile?.slots.every(({ characterId }) => characterId !== null) }),
+            );
+          } else {
+            actions.append(
+              makeButton(document, '建立角色', 'new-role', { className: 'ms-button ms-button--primary' }),
+              makeButton(document, '暫時遊玩', 'play-temporary', { className: 'ms-button ms-button--secondary' }),
+            );
+          }
+          card.append(actions);
         }
+        card.append(buildReadingChoices(document, readingPreference.size));
         if (view.profile && ['ready', 'saved', 'localSaved', 'previewOnly', 'saving', 'saveError', 'unavailable'].includes(view.saveStatus)) {
           const slots = makeElement(document, 'div', 'ms-character-slots');
           slots.setAttribute('aria-label', '角色欄位');
