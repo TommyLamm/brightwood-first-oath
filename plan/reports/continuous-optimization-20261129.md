@@ -356,3 +356,8 @@
 - `8dbe0ef` 指出冰潮洞窟入口在霜松隘道東側。 `198eba1` 讓森芽在交付對話中指明領獎後通往木葉鎮的營地東側出口。
 - Node 24.22.1 完整測試 109 檔、924 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 以 Space、Enter 驗過森芽對話及領獎，以及雪芽處領完冰甲蟹任務、閱讀新路線並接取冰潮任務。這批以內容資料核對出口方向與條件。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta308-release/validation.log) · [營地東側出口](../../output/playwright/continuous-20261129/beta308-release/q01-east-exit.jpg) · [冰潮洞窟入口](../../output/playwright/continuous-20261129/beta308-release/q11-first-entry.jpg)
 - 版本提交 `e39354b`，Actions `46760127474` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,036,359 bytes。下一項檢查近期改動的玩家文字是否仍有內部任務代號。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.308) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46760127474)
+
+## beta.308 後的本機進度
+
+- 掃描 114 個正式 TypeScript 檔中的任務代號。帶代號的長字串均為內容驗證診斷，正常遊玩文字沒有命中。
+- `28bbcc6` 讓讀取錯誤時的「重試讀取存檔」和「暫時遊玩」在 640×360 較大字級下完整可見。型別、內容、建置及 17 項相關測試通過。用隔離損毀副本確認 Tab 順序，按 Enter 重試後副本逐字一致。另驗過未支援格式時「暫時遊玩」可見且為首個焦點。備份重開、正式 Playroom 雲端及新一批 ZIP 未驗。下一項補驗暫時遊玩期間仍保留不可讀取的原始副本，並將修正納入下一批。[原情況](../../output/playwright/continuous-20261129/save-recovery-compact/save-recovery-640-large.jpg) · [讀取錯誤](../../output/playwright/continuous-20261129/save-recovery-compact-candidate/verify-recovery.js.log) · [版本不相容](../../output/playwright/continuous-20261129/save-recovery-compact-candidate/verify-incompatible.js.log)
