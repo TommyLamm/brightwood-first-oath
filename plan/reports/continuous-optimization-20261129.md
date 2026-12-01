@@ -338,3 +338,9 @@
 - `8dc0682` 為已領任務的原始交付說明標示歷史時點。 `fb38f34` 簡化守衛核心的回報文字，保留地點、交付對象與章節獎勵。
 - Node 24.22.1 完整測試 109 檔、924 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 用 Enter 展開 q07 的舊交付說明，對照 q08 待回報頁面，並驗過礦道守望者對話、滿級獎勵與接續「北路的狼牙」。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta305-release/validation.log) · [已領任務手帳](../../output/playwright/continuous-20261129/beta305-release/claimed-q07-story.jpg) · [守衛回報](../../output/playwright/continuous-20261129/beta305-release/capped-q08-dialogue-960.jpg)
 - 版本提交 `d7bd19e`，Actions `46755548495` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,036,288 bytes。下一項釐清獎勵等級與手帳接取、回報對象的簡短指引。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.305) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46755548495)
+
+## v1.0.0-beta.306・獎勵等級與手帳指名
+
+- `0101752` 寫明等級提升在領獎後生效。 `4ac43b2` 讓手帳在可接取時指名委託人，進行中及可交付時指名回報對象。
+- Node 24.22.1 完整測試 109 檔、924 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 用 Lv.29 與 Lv.30 的隔離存檔驗過手帳與對話明細，兩者可正常領獎，Lv.29 領獎後為 Lv.30。「讓誓鐘歇息」可接取時指向行舟，進行中和可交付時指向芷衡。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta306-release/validation.log) · [Lv.29 獎勵](../../output/playwright/continuous-20261129/beta306-release/guardian-reward-level-29.jpg) · [行舟接取](../../output/playwright/continuous-20261129/beta306-release/q18-available-contact.jpg) · [芷衡回報](../../output/playwright/continuous-20261129/beta306-release/q18-ready-contact.jpg)
+- 版本提交 `4ae63e2`，Actions `46757121544` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,036,360 bytes。下一項比較短視窗幀率，並核對區域圖及遊戲介紹中的地名。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.306) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46757121544)
