@@ -3298,7 +3298,12 @@ function skillDetails(skill: UiSnapshot['catalog']['rules']['skills'][string], r
   if (skill.kind === 'movement') parts.push('地面位移最多120・碰撞阻擋・無無敵');
   if (skill.id === 'mage-frost-ring') parts.push('半徑125・最多5目標・普通怪緩速40%／1.5秒・首領免疫緩速');
   if (skill.damagePerRank) parts.push((skill.id === 'rogue-combo-rhythm' ? '3層後下次主動攻擊' : skill.id === 'archer-steady-aim' ? '首個命中' : '攻擊') + ' +' + Number((skill.damagePerRank * Math.max(1,rank) * 100).toFixed(1)) + '%');
-  if (skill.projectile) parts.push('水平射程 ' + skill.reach + '・最多 ' + skill.targets + ' 目標' + (skill.projectile.shotOffsetsMs.length > 1 ? '・兩箭' : ''));
+  if (skill.projectile) {
+    const shots = skill.projectile.shotOffsetsMs.length;
+    parts.push('水平射程 ' + skill.reach
+      + (shots > 1 ? '・連發 ' + shots + ' 次' : '')
+      + '・每發最多命中 ' + skill.targets + ' 個目標');
+  }
   return parts.join('｜');
 }
 
