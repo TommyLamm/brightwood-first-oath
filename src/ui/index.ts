@@ -1913,9 +1913,12 @@ export function createUi(
           '第一章主線：' + firstChapterClaimed + ' / 8 項已領獎',
           '持有金幣：' + formatNumber(player.coins),
         ]) summary.append(makeElement(document, 'li', '', line));
-        card.append(summary);
-        card.append(makeButton(document, '繼續冒險', 'continue', { className: 'ms-button ms-button--primary' }));
-        card.append(makeButton(document, '返回標題', 'return-title', { className: 'ms-button ms-button--secondary' }));
+        const actions = makeElement(document, 'div', 'ms-screen-card__actions');
+        actions.append(
+          makeButton(document, '繼續冒險', 'continue', { className: 'ms-button ms-button--primary' }),
+          makeButton(document, '返回標題', 'return-title', { className: 'ms-button ms-button--secondary' }),
+        );
+        card.append(summary, actions);
         screenLayer.hidden = false;
         screenLayer.append(card);
         return;

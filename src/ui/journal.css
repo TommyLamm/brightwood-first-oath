@@ -491,6 +491,8 @@
 .maple-ui.is-pregame .ms-header, .maple-ui.is-pregame .ms-key-guide, .maple-ui.is-pregame .ms-profile, .maple-ui.is-pregame .ms-map-indicator, .maple-ui.is-pregame .ms-quest-tracker, .maple-ui.is-pregame .ms-bottom-bar, .maple-ui.is-pregame .ms-footer { visibility: hidden; }
 .ms-screen-card { outline: 0; padding: 20px; }
 .ms-screen-card h1 { color: #65482b; }
+.ms-screen-card__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ms-screen-card__actions > button { flex: 1 1 132px; }
 .ms-screen-card__details { color: #7a5d3f; font-size: 12px; }
 .ms-screen-card__details summary { cursor: pointer; }
 .ms-screen-card__details code { display: block; margin-top: 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
