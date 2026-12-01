@@ -315,6 +315,11 @@
   }
   .maple-ui .ms-quest-tracker__body { min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
   .maple-ui .ms-quest-tracker__detail { min-height: 0; overflow: auto; scrollbar-width: thin; }
+  .maple-ui .ms-quest-tracker__detail .ms-quest-tracker__drop-source {
+    display: inline-flex;
+    margin-inline-start: 6px;
+    vertical-align: middle;
+  }
 }
 
 @container (min-width: 600px) and (max-width: 760px) and (max-height: 400px) {
