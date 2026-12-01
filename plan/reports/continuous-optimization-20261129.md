@@ -245,3 +245,9 @@
 - `1cc086e` 省略純補給任務的零金幣列。`7e9b28f` 只在未領獎且角色低於保底等級時顯示升級保底。
 - Node 24.22.1 完整測試 109 檔、910 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在手帳和對話驗過營站補給、司鐘者 1,600 金幣與守誓旅冠，以及守衛獎勵在 29 級顯示保底、30 級省略。投擲盜賊擊倒日井守衛，完成潮痕與長廊交付並抵達誓鐘內殿。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta290-release/validation.log) · [營站補給](../../output/playwright/continuous-20261129/beta290-release/tide-supplies-quest-reward.jpg) · [29 級守衛獎勵](../../output/playwright/continuous-20261129/beta290-release/guardian-reward-level-29.jpg)
 - 版本提交 `5d8b7b6`，Actions `46610787093` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,855 bytes。下一項接續投擲盜賊終章與自訂鍵位驗收。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.290) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46610787093)
+
+## v1.0.0-beta.291・鍵位取消與本機保存
+
+- `0cb3eba` 說明 Esc 可取消這次鍵位變更，並顯示取消回饋。`7bad419` 在本機鍵位變更或重設時立即保存，避免快速重載遺失設定。
+- Node 24.22.1 完整測試 109 檔、911 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 960×540 較大字級驗過第一次 Esc 取消、第二次 Esc 關閉設定、改用 D 移動及 F 對話，立即重載後兩鍵仍可用。此樣本在操作回饋後 14 毫秒內已觀測到鍵位寫入。投擲盜賊已擊敗司鐘者並領完 q19，四個替代二轉皆有通關紀錄。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta291-release/validation.log) · [取消鍵位](../../output/playwright/continuous-20261129/beta291-release/keyboard-capture-cancelled.jpg) · [重載後對話](../../output/playwright/continuous-20261129/beta291-release/keyboard-mapping-after-reload.jpg) · [投擲盜賊終章](../../output/playwright/continuous-20261129/thrower-long-run/q19-wrap-up.js.log)
+- 版本提交 `05c2de7`，Actions `46613109851` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,876 bytes。下一項核對較短視窗的首領階段與預警。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.291) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46613109851)
