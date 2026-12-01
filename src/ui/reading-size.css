@@ -32,3 +32,15 @@
 .maple-ui[data-reading-size="large"] .ms-journal-status {
   font-size: 14px;
 }
+
+.maple-ui[data-reading-size="large"] .ms-boss-vitals {
+  flex-basis: clamp(170px, 24cqw, 290px);
+}
+
+.maple-ui[data-reading-size="large"] .ms-boss-vitals__heading {
+  font-size: 14px;
+}
+
+.maple-ui[data-reading-size="large"] .ms-boss-vitals__heading strong {
+  font-size: 15px;
+}

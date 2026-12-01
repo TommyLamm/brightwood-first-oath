@@ -4398,7 +4398,7 @@ function buildSettingsPanel(document: Document, view: UiSnapshot, state: PanelBu
     makeElement(document, 'p', 'ms-panel-note', '只影響鍵盤普通攻擊；連續攻擊遵守原本的冷卻與動作時間。技能仍按一下施放。'));
   const settings = view.saveData?.settings;
   parent.append(makeSectionTitle(document, '閱讀字級'), buildReadingChoices(document, state.readingSize),
-    makeElement(document, 'p', 'ms-panel-note', '放大對話、任務說明與操作提示的文字，保留遊戲畫面的比例。'));
+    makeElement(document, 'p', 'ms-panel-note', '放大對話、任務說明、操作提示與首領狀態的文字，保留遊戲畫面的比例。'));
   const backgroundChoices = makeElement(document, 'div', 'ms-category-bar ms-reading-options');
   backgroundChoices.setAttribute('role', 'group'); backgroundChoices.setAttribute('aria-label', '背景視差');
   for (const [enabled, label] of [[true, '跟隨移動'], [false, '保持靜止']] as const) {
