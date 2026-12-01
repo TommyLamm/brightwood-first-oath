@@ -1570,11 +1570,13 @@ export function createUi(
   const renderScreen = (view: UiSnapshot): void => {
     const showCreate = createRequested || view.screen === 'create';
     const showTitle = view.screen === 'title' && !view.error && !showCreate;
+    const pausedSettings = view.screen === 'paused' && view.focusResumeRequired !== true && view.panels.at(-1) === 'settings';
     const quietPlaying = view.screen === 'playing' && !showCreate && !view.characterBusy
       && view.saveStatus !== 'conflict' && view.saveStatus !== 'localConflict'
       && !view.mapVisualLoad && !view.saveUpgrade && view.focusResumeRequired !== true;
     const signature = quietPlaying ? 'playing' : JSON.stringify({
       screen: view.screen,
+      pausedSettings,
       error: view.error,
       saveStatus: view.saveStatus,
       saveUpgrade: view.saveUpgrade ?? null,
@@ -1842,6 +1844,7 @@ export function createUi(
         return;
       }
       if (view.screen === 'paused') {
+        if (pausedSettings) return;
         const focusResume = view.focusResumeRequired === true;
         const card = makeScreenCard(document,
           focusResume ? '畫面已安全暫停' : '冒險已暫停',
@@ -1851,10 +1854,11 @@ export function createUi(
         if (focusResume) card.classList.add('ms-screen-card--focus-resume');
         const continueButton = makeButton(document, '繼續遊戲', 'toggle-pause', { className: 'ms-button ms-button--primary' });
         continueButton.dataset.focus = 'focus-resume';
-        card.append(
-          continueButton,
-          makeButton(document, '返回標題', 'return-title', { className: 'ms-button ms-button--secondary' }),
-        );
+        card.append(continueButton);
+        if (!focusResume) card.append(makeButton(document, '開啟設定', 'open-panel', {
+          className: 'ms-button ms-button--secondary', data: { panel: 'settings' },
+        }));
+        card.append(makeButton(document, '返回標題', 'return-title', { className: 'ms-button ms-button--secondary' }));
         screenLayer.hidden = false;
         screenLayer.append(card);
         return;
@@ -2414,12 +2418,12 @@ export function createUi(
         dispatchDraft(closing
           ? { type: 'closePanel', payload: {} }
           : { type: 'setPanel', payload: { panel } });
-        focusGameCanvas(button);
+        if (view.screen !== 'paused') focusGameCanvas(button);
         return;
       }
       case 'close-panel':
         dispatchDraft({ type: 'closePanel', payload: {} });
-        if (view.panels.length <= 1) focusGameCanvas(button);
+        if (view.panels.length <= 1 && view.screen !== 'paused') focusGameCanvas(button);
         return;
       case 'continue':
         clearTransientViewState();
@@ -2953,6 +2957,9 @@ export function createUi(
     }
     renderFooter(view);
     renderPanel(view);
+    if (gameWasCovered && screenLayer.hidden && view.screen === 'paused' && view.panels.at(-1) === 'settings') {
+      panelHost.querySelector<HTMLElement>('[data-focus="panel-close"]')?.focus({ preventScroll: true });
+    }
     const warningHidden = !view.panelDanger;
     if (panelWarning.hidden !== warningHidden) panelWarning.hidden = warningHidden;
     if (atlasTerrain) updateLocalMapMarkers(atlasTerrain, view);
