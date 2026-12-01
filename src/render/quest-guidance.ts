@@ -1,5 +1,7 @@
 import type Phaser from 'phaser';
 import type { Vec2 } from '../contracts/index.js';
+import type { HudBounds } from '../contracts/ports.js';
+import { labelYOutsideHud } from './geometry.js';
 
 const directions = {
   left: { x: -1, y: 0 }, right: { x: 1, y: 0 }, up: { x: 0, y: -1 }, down: { x: 0, y: 1 },
@@ -99,7 +101,8 @@ export function drawServiceCue(
 
 export function questEdgeCue(
   point: Readonly<Vec2>,
-  viewport: Readonly<Vec2 & { width: number; height: number }>,
+  viewport: Readonly<HudBounds>,
+  rightHud?: HudBounds,
 ): (Vec2 & { direction: CueDirection }) | undefined {
   const inset = 20;
   const left = viewport.x + inset;
@@ -110,10 +113,18 @@ export function questEdgeCue(
   const chevronClearance = 8;
   if (point.x < left || point.x > right) {
     const atLeft = point.x < left;
-    return {
-      x: atLeft ? left + chevronClearance : right - chevronClearance,
-      y: viewport.y + viewport.height * .46, direction: atLeft ? 'left' : 'right',
-    };
+    const x = atLeft ? left + chevronClearance : right - chevronClearance;
+    let y = viewport.y + viewport.height * .46;
+    if (!atLeft && rightHud) {
+      const markerRadius = 12;
+      const rightHalf = viewport.width / 2;
+      const bounds = { x: viewport.x + rightHalf, y: y - markerRadius, width: rightHalf, height: markerRadius * 2 };
+      const clearTop = labelYOutsideHud(bounds, viewport, rightHud);
+      // Leave space for monster labels directly beneath the HUD.
+      const clearCenter = clearTop + 28;
+      if (clearTop !== bounds.y && clearCenter <= bottom) y = clearCenter;
+    }
+    return { x, y, direction: atLeft ? 'left' : 'right' };
   }
   if (point.y < top || point.y > bottom) {
     return {
@@ -123,8 +134,8 @@ export function questEdgeCue(
   }
 }
 
-export function questExitCue(point: Readonly<Vec2>, viewport: Parameters<typeof questEdgeCue>[1]) {
-  return questEdgeCue(point, viewport) ?? { ...point, direction: 'down' as const };
+export function questExitCue(point: Readonly<Vec2>, viewport: Readonly<HudBounds>, rightHud?: HudBounds) {
+  return questEdgeCue(point, viewport, rightHud) ?? { ...point, direction: 'down' as const };
 }
 
 /** Shape and color distinguish each type of quest target at game scale. */

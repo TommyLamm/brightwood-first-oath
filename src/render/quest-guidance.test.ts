@@ -67,6 +67,16 @@ describe('in-world quest guidance', () => {
     expect(questEdgeCue({ x: 350, y: 550 }, viewport)).toEqual({ x: 350, y: 472, direction: 'down' });
   });
 
+  it('keeps right-facing guidance below an overlapping HUD without changing its direction', () => {
+    const viewport = { x: 200, y: 100, width: 600, height: 400 };
+    const hud = { x: .5, y: .05, width: .48, height: .55 };
+    expect(questEdgeCue({ x: 960, y: 250 }, viewport, hud)).toEqual({ x: 772, y: 372, direction: 'right' });
+    expect(questExitCue({ x: 960, y: 250 }, viewport, hud)).toEqual({ x: 772, y: 372, direction: 'right' });
+    expect(questEdgeCue({ x: 80, y: 250 }, viewport, hud)).toEqual({ x: 228, y: 284, direction: 'left' });
+    expect(questEdgeCue({ x: 960, y: 250 }, viewport, { ...hud, height: .3 })).toEqual({ x: 772, y: 284, direction: 'right' });
+    expect(questEdgeCue({ x: 300, y: 250 }, viewport, hud)).toBeUndefined();
+  });
+
   it('keeps a different objective discoverable when monsters are already visible', () => {
     const cue = { x: 780, y: 300, direction: 'right' } as const;
     const npc: QuestEdgeTarget = { kind: 'npc', targetKey: 'npc:stele', label: '石碑', cue, distance: 20 };

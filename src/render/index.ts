@@ -1261,7 +1261,7 @@ export function createWorldRenderer(
     let visibleQuestDrop = false;
     const guideTarget = (kind: QuestTargetKind, id: string, label: string, imageKey: string, point: Vec2, marker = point): boolean => {
       const targetKey = kind + ':' + id;
-      const edge = questEdgeCue(point, viewport);
+      const edge = questEdgeCue(point, viewport, snapshot.rightHudBounds);
       if (!edge) {
         visibleQuestTargets.add(targetKey);
         visibleQuestDrop ||= kind === 'item';
@@ -1301,7 +1301,7 @@ export function createWorldRenderer(
         }
       }
       if ((isMentor || healerGuide) && !questTarget) {
-        const cue = questEdgeCue(markerGeometry, viewport);
+        const cue = questEdgeCue(markerGeometry, viewport, snapshot.rightHudBounds);
         if (cue) {
           if (isMentor) mentorEdge = { label: npc.name, cue };
           else healerEdge = { label: serviceLabel, cue };
@@ -1537,12 +1537,12 @@ export function createWorldRenderer(
       x: climb.ladder.x + 22,
       y: (climb.direction === 'up' ? climb.ladder.bottomY : climb.ladder.topY) - 18,
     };
-    const climbEdge = climbEntrance && questEdgeCue(climbEntrance, viewport);
+    const climbEdge = climbEntrance && questEdgeCue(climbEntrance, viewport, snapshot.rightHudBounds);
     if (questExit) {
       const anchor = portalFootAnchor(questExit);
       const portalImage = assets.images.get('env:portal')!;
       const point = { x: anchor.x, y: anchor.y - portalImage.displayHeight - 38 };
-      const cue = questExitCue(point, viewport);
+      const cue = questExitCue(point, viewport, snapshot.rightHudBounds);
       drawQuestCue(guidanceGraphics, 'portal', cue.x, cue.y, cue.direction);
       const destination = catalog.world.maps[questExit.targetMapId];
       if (cue.x !== point.x || cue.y !== point.y) {
