@@ -816,18 +816,21 @@ export function createUi(
   root.append(shell);
   shell.dataset.readingSize = readingPreference.size;
   let rightHudBounds: HudBounds | undefined;
+  const rightHudCards = [header, interactionHintRow, questTracker];
   const hudResize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
     const surface = root.getBoundingClientRect();
     const overlay = region.getBoundingClientRect();
-    rightHudBounds = surface.width && surface.height && overlay.width && overlay.height ? {
+    const bottom = Math.max(...rightHudCards.filter((card) => !card.hidden).map((card) => card.getBoundingClientRect().bottom));
+    rightHudBounds = surface.width && surface.height && overlay.width && bottom > overlay.top ? {
       x: (overlay.x - surface.x) / surface.width,
       y: (overlay.y - surface.y) / surface.height,
       width: overlay.width / surface.width,
-      height: overlay.height / surface.height,
+      height: (bottom - overlay.top) / surface.height,
     } : undefined;
   });
   hudResize?.observe(root);
   hudResize?.observe(region);
+  for (const card of rightHudCards) hudResize?.observe(card);
   const gameSurface = document.getElementById('game-root');
   const modalFocus = createScreenModalFocus(screenLayer, [hud, bottomBar, actionBar, panelHost, toast, footer,
     ...(gameSurface && !gameSurface.contains(root) ? [gameSurface] : [])]);
