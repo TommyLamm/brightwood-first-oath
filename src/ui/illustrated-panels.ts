@@ -350,7 +350,12 @@ export function buildVisualQuests(
     }
     card.append(contacts);
     if (selected.status !== 'claimed') {
-      const instruction = selected.status === 'ready' ? '目標已完成，請回報 NPC 領獎。' : selected.status === 'available' ? '先與接取 NPC 交談，再開始目標。' : '依圖示完成目標，再回報 NPC。';
+      const giver = definition && view.catalog.world.npcs[definition.giverNpcId]?.name;
+      const recipient = definition && view.catalog.world.npcs[definition.turnInNpcId]?.name;
+      const report = '向' + (recipient ?? '任務交付對象') + '回報';
+      const instruction = selected.status === 'ready' ? '目標已完成，' + report + '即可領獎。'
+        : selected.status === 'available' ? '先與' + (giver ?? '任務委託人') + '交談，接取任務。'
+          : '完成目標後，' + report + '。';
       card.append(node(document, 'p', 'ms-journal-next', instruction));
     }
 
