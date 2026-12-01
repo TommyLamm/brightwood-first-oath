@@ -2418,7 +2418,7 @@ export function createUi(
         dispatchDraft(closing
           ? { type: 'closePanel', payload: {} }
           : { type: 'setPanel', payload: { panel } });
-        if (view.screen !== 'paused') focusGameCanvas(button);
+        if (view.screen !== 'paused' && (panel !== 'settings' || closing)) focusGameCanvas(button);
         return;
       }
       case 'close-panel':
@@ -2957,7 +2957,7 @@ export function createUi(
     }
     renderFooter(view);
     renderPanel(view);
-    if (gameWasCovered && screenLayer.hidden && view.screen === 'paused' && view.panels.at(-1) === 'settings') {
+    if (screenLayer.hidden && view.panels.at(-1) === 'settings' && previousView?.panels.at(-1) !== 'settings') {
       panelHost.querySelector<HTMLElement>('[data-focus="panel-close"]')?.focus({ preventScroll: true });
     }
     const warningHidden = !view.panelDanger;
