@@ -8,7 +8,7 @@ export const quests: Record<Id, QuestDef> = {
     summary: '熟悉晨光營地周邊的戰鬥，為森林異動留下第一份紀錄。',
     acceptText: '請在晨光營地外擊退三隻苔殼蝸牛，確認周邊安全後回營地找森芽報到。森芽會在營地入口等你。',
     progressText: '接取任務後擊退的苔殼蝸牛還不到三隻。完成目標後回晨光營地找森芽回報，途中請留意森林裡的異常痕跡。',
-    completeText: '你已擊退三隻苔殼蝸牛，完成營地周邊的巡查。請回晨光營地找森芽領取經驗、金幣與五瓶小紅藥水，再前往木葉鎮。',
+    completeText: '你已擊退三隻苔殼蝸牛，完成營地周邊的巡查。請回晨光營地找森芽領取金幣與五瓶小紅藥水，再前往木葉鎮。',
   },
   q02: {
     id: 'q02', name: '劍士的選擇', giverNpcId: 'mentor', turnInNpcId: 'mentor', prerequisiteIds: ['q01'], minLevel: 3,
@@ -27,7 +27,7 @@ export const quests: Record<Id, QuestDef> = {
     summary: '從嫩芽林道的史萊姆身上收集林心種子，查明森林脈動。',
     acceptText: '請前往嫩芽林道，從正在活躍的嫩芽史萊姆身上收集五枚林心種子。集齊後回木葉鎮找岩嶺教官交付樣本。',
     progressText: '背包裡還沒有五枚林心種子；只有接取任務後擊敗林道史萊姆才會取得。集齊五枚後回木葉鎮找岩嶺教官。',
-    completeText: '五枚林心種子已備齊，交給木葉鎮的岩嶺教官即可完成調查。請回鎮上找他領取經驗、金幣與輕革甲。',
+    completeText: '五枚林心種子已備齊，交給木葉鎮的岩嶺教官即可完成調查。請回鎮上找他領取金幣與輕革甲。',
   },
   q04: {
     id: 'q04', name: '菌林調查', giverNpcId: 'mentor', turnInNpcId: 'mentor', prerequisiteIds: ['q03'], minLevel: 1,
@@ -40,7 +40,7 @@ export const quests: Record<Id, QuestDef> = {
     summary: '調查菌傘深林的菌傘菇與孢子變化，帶回四份樣本。',
     acceptText: '前往菌傘深林擊退六隻菌傘菇，並在任務期間收集四份孢子樣本。兩項目標都完成後，回木葉鎮找岩嶺教官回報。',
     progressText: '菌林調查需要累計擊退六隻菌傘菇，並收集四份孢子樣本。兩項都達成後，回木葉鎮找岩嶺教官交付樣本。',
-    completeText: '菌林調查的擊退與樣本目標都已完成。請回木葉鎮找岩嶺教官交付四份樣本，領取經驗、金幣與皮帽。',
+    completeText: '菌林調查的擊退與樣本目標都已完成。請回木葉鎮找岩嶺教官交付四份樣本，領取金幣與皮帽。',
   },
   q05: {
     id: 'q05', name: '穿越赤岩', giverNpcId: 'keeper', turnInNpcId: 'keeper', prerequisiteIds: ['q04'], minLevel: 1,
@@ -49,7 +49,7 @@ export const quests: Record<Id, QuestDef> = {
     summary: '為赤岩山徑開路，擊退阻擋旅人的赤背野豬。',
     acceptText: '請在赤岩山徑擊退八隻赤背野豬，替通往礦區的道路清出安全路線。完成後回山徑入口附近找礦道守望者。',
     progressText: '赤岩山徑仍有赤背野豬擋路；接取任務後需擊退八隻才算數。目標達成後回赤岩山徑入口找礦道守望者回報。',
-    completeText: '山徑上的八隻赤背野豬已被擊退。請回赤岩山徑入口找礦道守望者領取經驗、金幣與精鋼長劍。',
+    completeText: '山徑上的八隻赤背野豬已被擊退。請回赤岩山徑入口找礦道守望者領取金幣與精鋼長劍。',
   },
   q06: {
     id: 'q06', name: '山徑封印', giverNpcId: 'keeper', turnInNpcId: 'keeper', prerequisiteIds: ['q05'], minLevel: 1,
@@ -62,7 +62,7 @@ export const quests: Record<Id, QuestDef> = {
     summary: '收集六枚山徑印記並裝備精鋼長劍，穩定通往古礦的封印。',
     acceptText: '請在赤岩山徑收集六枚山徑印記。打開背包，選取精鋼長劍並按「裝備」，即可放入武器欄。兩項條件同時達成後，回入口附近找礦道守望者。',
     progressText: '請備妥六枚山徑印記。打開背包，選取精鋼長劍並按「裝備」，即可放入武器欄。若缺少武器，可向木葉商人購買，赤背野豬也有機會掉落。完成後回赤岩山徑找礦道守望者，交付時會扣除印記。',
-    completeText: '山徑印記與精鋼長劍的條件均已完成。請回赤岩山徑入口找礦道守望者交付六枚印記，領取經驗、金幣與鐵環甲。',
+    completeText: '山徑印記與精鋼長劍的條件均已完成。請回赤岩山徑入口找礦道守望者交付六枚印記，領取金幣與鐵環甲。',
   },
   q07: {
     id: 'q07', name: '古礦的回聲', giverNpcId: 'keeper', turnInNpcId: 'keeper', prerequisiteIds: ['q06'], minLevel: 1,
@@ -83,7 +83,7 @@ export const quests: Record<Id, QuestDef> = {
     summary: '擊退古礦入口的礦岩魔像與鏽甲哨兵，聽清礦道回聲。',
     acceptText: '出發前可換上上一個委託送的鐵環甲，藥水不夠就回木葉鎮找木葉商人補給。到古礦入口分別擊退六隻礦岩魔像與六隻鏽甲哨兵，再回赤岩山徑入口找礦道守望者。',
     progressText: '古礦入口仍有礦岩魔像或鏽甲哨兵尚未清除；接取任務後兩種敵人各需擊退六隻。完成後回赤岩山徑找礦道守望者。',
-    completeText: '礦岩魔像與鏽甲哨兵的目標均已完成。請回赤岩山徑入口找礦道守望者領取經驗、金幣、鐵盔與藥水補給。',
+    completeText: '礦岩魔像與鏽甲哨兵的目標均已完成。請回赤岩山徑入口找礦道守望者領取金幣、鐵盔與藥水補給。',
   },
   q08: {
     id: 'q08', name: '守衛的安息', giverNpcId: 'keeper', turnInNpcId: 'keeper', prerequisiteIds: ['q07'], minLevel: 1,
@@ -96,7 +96,7 @@ export const quests: Record<Id, QuestDef> = {
     summary: '在首領古礦守衛倒下後取得守衛核心，為礦道帶回安息。',
     acceptText: '出發前先在赤岩山徑向礦道守望者接取任務，再進入守衛祭壇擊敗古礦守衛並取得一枚守衛核心。完成後回山徑找守望者。',
     progressText: '必須在任務進行時擊敗守衛祭壇的古礦守衛，並持有牠留下的一枚守衛核心。若在接取任務前就擊敗了首領，請再次挑戰守衛，取得核心後再回赤岩山徑找礦道守望者。',
-    completeText: '古礦守衛已被擊敗，守衛核心也已取得。請回赤岩山徑找礦道守望者交付核心並領取經驗與金幣，完成章節結算。',
+    completeText: '古礦守衛已被擊敗，守衛核心也已取得。請回赤岩山徑找礦道守望者交付核心並領取章節獎勵。',
   },
   q09: {
     id: 'q09', name: '北路的狼牙', giverNpcId: 'frost-guide', turnInNpcId: 'frost-guide', prerequisiteIds: ['q08'], minLevel: 1,
