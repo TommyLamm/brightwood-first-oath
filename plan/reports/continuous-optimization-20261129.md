@@ -263,3 +263,10 @@
 - `60a04da` 在商店批量、商店單筆與背包的出售預覽列出會倒退的收集目標與剩餘數量。`f3c6c17` 在調律後改顯示下一座回聲碑、剩餘的斷弦木偶，或回報行舟的指引。
 - Node 24.22.1 完整測試 109 檔、914 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 驗過從八枚霜牙出售兩枚仍可交付、賣三枚後追蹤變成 5／6、批量顯示 0／6，以及背包預覽的 4／6。以鍵盤調律西、東回聲碑後，焦點到關閉按鈕，對話依序指往東碑和回報行舟。東碑先調律、木偶未完成，以及金幣上限造成部分商店交易失敗由測試覆蓋。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta293-release/validation.log) · [批量出售](../../output/playwright/continuous-20261129/beta293-release/quest-impact-bulk-sale.jpg) · [東碑回報](../../output/playwright/continuous-20261129/beta293-release/east-stele-return.jpg)
 - 版本提交 `0623a08`，Actions `46618306860` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,035,561 bytes。下一項核對二轉技能的快捷列說明與施放提示，並收集較長的連續遊玩結果。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.293) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46618306860)
+
+## v1.0.0-beta.294・連發與後撤技能說明
+
+- `69952b8` 使用技能資料顯示連發次數與單發命中上限。`8aebf01` 讓後撤類技能指出按下的技能，以及需要站穩或在身後留空間。
+- Node 24.22.1 完整測試 109 檔、914 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 驗過二連射顯示兩發，游擊連射和迴旋三鏢顯示三發。游擊連射跳躍時顯示需站穩，MP 維持 119，落地施放耗用 18 MP。地面無後撤空間的提示由測試覆蓋。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta294-release/validation.log) · [游擊連射實測](../../output/playwright/continuous-20261129/beta294-release/ranger-airborne-feedback.jpg)
+- 另以 beta.292 在同一個 1280×720 無頭 Chrome 頁面遊玩 24 分 47 秒，在木葉鎮、嫩芽林道與菌傘深林換圖 168 次。換圖中位數 85ms，p95 為 212ms，各段約 71.7–71.8 FPS，p95 幀間隔 14ms，無頁面或 HTTP 錯誤。部分時段與同機測試及建置重疊，且本機跨來源 iframe 沒有正式 Playroom 主機。未量測其他裝置、GPU 記憶體或數小時工作階段。[連續遊玩量測](../../output/playwright/continuous-20261129/performance-long-beta292/summary.json)
+- 版本提交 `d4b5750`，Actions `46619628563` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,035,591 bytes。下一項補查日井守衛與冰潮守望獸後段攻擊預警。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.294) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46619628563)
