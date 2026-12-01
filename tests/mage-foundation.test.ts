@@ -97,4 +97,15 @@ describe('mage attributes and format 7', () => {
     expect(classCatalog(classCatalog(catalog,archer),mage).world.quests.q02).toEqual(quest);
     expect(classCatalog(classCatalog(catalog,mage),{job:'swordsman'})).toBe(catalog);
   });
+
+  it('gives planned mages spellcasting instructions at the shared training targets', () => {
+    const mage = classCatalog(catalog, { job: 'beginner', plannedJob: 'mage' });
+    const archer = classCatalog(mage, { job: 'beginner', plannedJob: 'archer' });
+    for (const side of ['low', 'high', 'far']) {
+      const target = world.npcs['archery-target-' + side]!;
+      expect(mage.world.dialogues[target.dialogueId]![0]!.text).toContain('魔杖彈');
+      expect(mage.world.dialogues[target.dialogueId]![0]!.text).toContain('星蘅');
+      expect(archer.world.dialogues[target.dialogueId]).toBe(world.dialogues[target.dialogueId]);
+    }
+  });
 });

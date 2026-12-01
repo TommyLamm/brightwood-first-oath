@@ -1,5 +1,11 @@
 import type { DialogueLine, Id } from '../../contracts/index.js';
 
+export const mageTrainingTargetDialogues: Record<Id, DialogueLine[]> = {
+  'archery-target-low-intro': [{ speaker: '低位箭靶', text: '接下星蘅的三靶試煉後，站在地面，用普通攻擊施放魔杖彈，命中同高度的靶心。' }],
+  'archery-target-high-intro': [{ speaker: '高臺箭靶', text: '爬上木葉鎮西側的短梯，到與靶相同的高度站穩，再用魔杖彈命中。三座靶都命中後，找星蘅回報。' }],
+  'archery-target-far-intro': [{ speaker: '遠臺箭靶', text: '爬上木葉鎮東側的短梯，在同一平臺靠近靶心，站穩後施放魔杖彈。三座靶都命中後，找星蘅領獎。' }],
+};
+
 export const dialogues: Record<Id, DialogueLine[]> = {
   'rogue-mentor-intro': [{ speaker: '夜嵐', text: '完成森芽的營地任務後，爬木葉鎮中央長梯到上層訓練臺找我。近身靶用普攻，連刺靶按技能1免費連刺，紅框出現後撤離。失敗可再連刺重試，完成後回來轉職領獎。' }],
   'rogue-close-intro': [{ speaker: '近身靶・普攻', text: '先找夜嵐接取試煉，再靠近本靶按普攻。短刃射程48，要在相同高度近身命中。' }],

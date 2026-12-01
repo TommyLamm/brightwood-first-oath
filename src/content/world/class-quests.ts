@@ -1,6 +1,7 @@
 import type { ContentCatalog, ItemDef, PlayerJob, PlayerProgress, QuestDef } from '../../contracts/index.js';
 import { effectiveJob } from '../rules/jobs.js';
 import { items, STAFF_BY_SWORD, DAGGER_BY_SWORD } from '../rules/items.js';
+import { mageTrainingTargetDialogues } from './dialogues.js';
 
 export const ARCHERY_TARGET_IDS = ['archery-target-low', 'archery-target-high', 'archery-target-far'] as const;
 export const ROGUE_TRIAL_IDS = ['rogue-target-close', 'rogue-target-double', 'rogue-target-evade'] as const;
@@ -87,8 +88,15 @@ export function classCatalog(catalog: ContentCatalog, player: Route): ContentCat
   const cache = catalogCache.get(catalog) ?? new Map<PlayerJob, ContentCatalog>();
   const cached = cache.get(job);
   if (cached) return cached;
-  const resolved = { ...catalog, world: { ...catalog.world, quests: Object.fromEntries(Object.entries(catalog.world.quests)
-    .map(([id, quest]) => [id, questForPlayer(quest, player, catalog.rules.items)])) } };
+  const resolved = {
+    ...catalog,
+    world: {
+      ...catalog.world,
+      quests: Object.fromEntries(Object.entries(catalog.world.quests)
+        .map(([id, quest]) => [id, questForPlayer(quest, player, catalog.rules.items)])),
+      dialogues: job === 'mage' ? { ...catalog.world.dialogues, ...mageTrainingTargetDialogues } : catalog.world.dialogues,
+    },
+  };
   cache.set(job, resolved);
   catalogCache.set(catalog, cache);
   baseCatalogs.set(resolved, catalog);
