@@ -344,3 +344,9 @@
 - `0101752` 寫明等級提升在領獎後生效。 `4ac43b2` 讓手帳在可接取時指名委託人，進行中及可交付時指名回報對象。
 - Node 24.22.1 完整測試 109 檔、924 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 用 Lv.29 與 Lv.30 的隔離存檔驗過手帳與對話明細，兩者可正常領獎，Lv.29 領獎後為 Lv.30。「讓誓鐘歇息」可接取時指向行舟，進行中和可交付時指向芷衡。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta306-release/validation.log) · [Lv.29 獎勵](../../output/playwright/continuous-20261129/beta306-release/guardian-reward-level-29.jpg) · [行舟接取](../../output/playwright/continuous-20261129/beta306-release/q18-available-contact.jpg) · [芷衡回報](../../output/playwright/continuous-20261129/beta306-release/q18-ready-contact.jpg)
 - 版本提交 `4ae63e2`，Actions `46757121544` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,036,360 bytes。下一項比較短視窗幀率，並核對區域圖及遊戲介紹中的地名。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.306) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46757121544)
+
+## v1.0.0-beta.307・地名一致性
+
+- `fc238d9` 將遊戲介紹中的名稱統一為「霜雪群島」。 `e0ddc3a` 讓黃金沙海區域圖的替代文字採用遊戲地標「砂丘關道」與「日井盆地」。
+- Node 24.22.1 完整測試 109 檔、924 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 核對遊戲介紹的四區名稱，並在隔離無頭 Chrome 驗過黃金沙海區域圖及地標名稱。另以兩個隔離的 640×360 較大字級樣本，在回聲長廊各移動、攻擊約 26 秒。beta.300 與 beta.306 約為 67.1／67.0 FPS，p95 幀間隔 15.7／15.6 ms，兩次均無超過 50 ms 的幀間隔。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta307-release/validation.log) · [區域圖核對](../../output/playwright/continuous-20261129/beta307-release/verify-atlas.js.log) · [beta.300 幀率](../../output/playwright/continuous-20261129/compact-perf-beta300/verify-perf.js.log) · [beta.306 幀率](../../output/playwright/continuous-20261129/compact-perf-beta306/verify-perf.js.log)
+- 版本提交 `a2adf3d`，Actions `46758712454` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,036,353 bytes。下一項核對首次進入冰潮洞窟的指引。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.307) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46758712454)
