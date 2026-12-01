@@ -302,3 +302,9 @@
 - `e95bdc4` 將短視窗的掉落來源放到目標同一行。 `dddae9d` 為任務目標區加入鍵盤焦點、可讀名稱與焦點外框。 `c8c6271` 將較大字級下可捲動的區域從 13 px 增至 28 px。
 - Node 24.22.1 完整測試 109 檔、921 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。從隔離存檔用正常按鍵前往守衛祭壇，正式 ZIP 在 640×360 驗過 Tab 焦點、一次 PageDown 可看到古礦守衛來源、較大字級下按 End 能看到完整來源及收合。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta299-release/validation.log) · [正常字級](../../output/playwright/continuous-20261129/beta299-release/tracker-keyboard-overflow.jpg) · [較大字級](../../output/playwright/continuous-20261129/beta299-release/tracker-large-text-focus.jpg)
 - 版本提交 `5bd6c9c`，Actions `46699609390` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,035,921 bytes。下一項檢查同時進行主線與支線時，切換追蹤是否保留上一個任務的捲動位置。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.299) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46699609390)
+
+## v1.0.0-beta.300・多目標與切換追蹤
+
+- `7925035` 在切換追蹤任務或進入下一個任務階段時回到第一項。beta.299 曾讓上一個任務的捲動位置遮住新任務首項 14 px。 `e326176` 讓追蹤欄提供全部未完成目標，包括原先顯示為「另有 1 項」的斷弦木偶。
+- Node 24.22.1 完整測試 109 檔、921 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 用隔離存檔在回聲長廊接取主線與支線，驗過指定支線和恢復自動追蹤都從第一項開始。640×360 可按 End 閱讀完整的斷弦木偶進度，960×540 可同時閱讀三項。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta300-release/validation.log) · [640×360](../../output/playwright/continuous-20261129/beta300-release/q17-third-objective-640.jpg) · [960×540](../../output/playwright/continuous-20261129/beta300-release/q17-third-objective-960.jpg)
+- 版本提交 `24e17db`，Actions `46701335355` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,035,929 bytes。640×360 截圖另見右上追蹤欄遮到敵人名牌，下一項檢查遮擋範圍。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.300) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46701335355)
