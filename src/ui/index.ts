@@ -4432,15 +4432,15 @@ function buildSettingsPanel(document: Document, view: UiSnapshot, state: PanelBu
     return;
   }
   parent.append(makeElement(document, 'p', 'ms-panel-note', 'Esc 固定用來關閉最上層面板，沒有面板時則暫停遊戲，因此不能重新綁定。'));
-  const muteButton = makeButton(document, settings.muted ? '開啟音效' : '靜音', 'settings-mute', {
+  const muteButton = makeButton(document, settings.muted ? '取消靜音' : '靜音', 'settings-mute', {
     className: 'ms-button ms-button--secondary',
-    title: settings.muted ? '開啟遊戲音效' : '靜音所有遊戲音效',
+    title: settings.muted ? '取消遊戲靜音' : '靜音遊戲音樂與音效',
   });
   muteButton.setAttribute('aria-describedby', 'brightwood-first-oath-audio-settings-note');
   parent.append(muteButton);
   let audioSettingsNoteText: string;
   if (settings.muted) {
-    audioSettingsNoteText = '目前已靜音；調整音量不會解除靜音，可按「開啟音效」。';
+    audioSettingsNoteText = '目前已靜音。按「取消靜音」後，遊戲會使用目前的音量設定。';
   } else if (settings.masterVolume === 0) {
     audioSettingsNoteText = '總音量為 0%；如需聲音，請調高總音量。';
   } else if (settings.musicVolume === 0 && settings.sfxVolume === 0) {
