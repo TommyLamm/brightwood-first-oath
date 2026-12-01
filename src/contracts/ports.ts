@@ -168,6 +168,8 @@ export type WorldSnapshot = {
   contextPickupKey?: string | null;
   /** Top-right HUD bounds as proportions of the game surface. */
   rightHudBounds?: HudBounds;
+  /** Left action bar bounds as proportions of the game surface. */
+  leftActionBounds?: HudBounds;
   player: {
     id: EntityId;
     movement: MovementState;
@@ -302,6 +304,7 @@ export type UiController = {
   readonly contextTargetKey: string | null;
   readonly contextPickupKey: string | null;
   readonly rightHudBounds?: HudBounds;
+  readonly leftActionBounds?: HudBounds;
   render(view: UiSnapshot): void;
   setPanel(panel: PanelId | null): void;
   isInputCaptured(): boolean;

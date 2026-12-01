@@ -1,12 +1,13 @@
 import type Phaser from 'phaser';
 import type { Vec2 } from '../contracts/index.js';
-import type { HudBounds } from '../contracts/ports.js';
+import type { HudBounds, WorldSnapshot } from '../contracts/ports.js';
 import { labelYOutsideHud } from './geometry.js';
 
 const directions = {
   left: { x: -1, y: 0 }, right: { x: 1, y: 0 }, up: { x: 0, y: -1 }, down: { x: 0, y: 1 },
 } as const;
 type CueDirection = keyof typeof directions;
+type QuestCueHudBounds = Pick<WorldSnapshot, 'rightHudBounds' | 'leftActionBounds'>;
 
 export const questCueAppearance = {
   npc: { color: 0xffdd8b, symbol: '◇' },
@@ -102,7 +103,7 @@ export function drawServiceCue(
 export function questEdgeCue(
   point: Readonly<Vec2>,
   viewport: Readonly<HudBounds>,
-  rightHud?: HudBounds,
+  hud?: QuestCueHudBounds,
 ): (Vec2 & { direction: CueDirection }) | undefined {
   const inset = 20;
   const left = viewport.x + inset;
@@ -115,14 +116,15 @@ export function questEdgeCue(
     const atLeft = point.x < left;
     const x = atLeft ? left + chevronClearance : right - chevronClearance;
     let y = viewport.y + viewport.height * .46;
-    if (!atLeft && rightHud) {
+    const overlay = atLeft ? hud?.leftActionBounds : hud?.rightHudBounds;
+    if (overlay) {
       const markerRadius = 12;
-      const rightHalf = viewport.width / 2;
-      const bounds = { x: viewport.x + rightHalf, y: y - markerRadius, width: rightHalf, height: markerRadius * 2 };
-      const clearTop = labelYOutsideHud(bounds, viewport, rightHud);
+      const half = viewport.width / 2;
+      const bounds = { x: atLeft ? viewport.x : viewport.x + half, y: y - markerRadius, width: half, height: markerRadius * 2 };
+      const clearTop = labelYOutsideHud(bounds, viewport, overlay, atLeft ? 'above' : 'below');
       // Leave space for monster labels directly beneath the HUD.
-      const clearCenter = clearTop + 28;
-      if (clearTop !== bounds.y && clearCenter <= bottom) y = clearCenter;
+      const clearCenter = clearTop + (atLeft ? markerRadius : 28);
+      if (clearTop !== bounds.y && clearCenter >= top && clearCenter <= bottom) y = clearCenter;
     }
     return { x, y, direction: atLeft ? 'left' : 'right' };
   }
@@ -134,8 +136,8 @@ export function questEdgeCue(
   }
 }
 
-export function questExitCue(point: Readonly<Vec2>, viewport: Readonly<HudBounds>, rightHud?: HudBounds) {
-  return questEdgeCue(point, viewport, rightHud) ?? { ...point, direction: 'down' as const };
+export function questExitCue(point: Readonly<Vec2>, viewport: Readonly<HudBounds>, hud?: QuestCueHudBounds) {
+  return questEdgeCue(point, viewport, hud) ?? { ...point, direction: 'down' as const };
 }
 
 /** Shape and color distinguish each type of quest target at game scale. */

@@ -14,7 +14,7 @@ export type AppStatusReporter = (title: string, details: string) => void;
 export function createAppScenes(
   app: GameApp,
   reportStatus: AppStatusReporter,
-  guidance: () => Pick<UiController, 'trackedQuestId' | 'contextTargetKey' | 'contextPickupKey' | 'rightHudBounds'>,
+  guidance: () => Pick<UiController, 'trackedQuestId' | 'contextTargetKey' | 'contextPickupKey' | 'rightHudBounds' | 'leftActionBounds'>,
 ) {
   class BootScene extends Phaser.Scene {
     private statusText?: Phaser.GameObjects.Text;
@@ -51,7 +51,7 @@ export function createAppScenes(
     private awaitingFirstRender = true;
     private lastWorldFrame?: { gameplay: GameplayState; time: number; scrollX: number; scrollY: number;
       trackedQuestId: string | null; showMovementGuide: boolean; contextTargetKey: string | null; contextPickupKey: string | null;
-      rightHudBounds?: HudBounds };
+      rightHudBounds?: HudBounds; leftActionBounds?: HudBounds };
     private transitionKey: string | null = null;
     private activeMapId: string | null = null;
     private readonly failedMapIds = new Set<string>();
@@ -164,7 +164,7 @@ export function createAppScenes(
         || this.activeMapId !== gameplay.saveData.location.mapId) return;
       const { scrollX, scrollY } = this.cameras.main;
       const hints = guidance();
-      const { trackedQuestId, rightHudBounds } = hints;
+      const { trackedQuestId, rightHudBounds, leftActionBounds } = hints;
       const showMovementGuide = canShowContextHints(state);
       const contextTargetKey = showMovementGuide ? hints.contextTargetKey : null;
       const contextPickupKey = showMovementGuide ? hints.contextPickupKey : null;
@@ -172,13 +172,15 @@ export function createAppScenes(
       if (!this.awaitingFirstRender && last?.gameplay === gameplay && last.time === state.gameTimeMs
         && last.scrollX === scrollX && last.scrollY === scrollY && last.trackedQuestId === trackedQuestId
         && last.showMovementGuide === showMovementGuide && last.contextTargetKey === contextTargetKey
-        && last.contextPickupKey === contextPickupKey && last.rightHudBounds === rightHudBounds) return;
+        && last.contextPickupKey === contextPickupKey && last.rightHudBounds === rightHudBounds
+        && last.leftActionBounds === leftActionBounds) return;
       this.lastWorldFrame = { gameplay, time: state.gameTimeMs, scrollX, scrollY, trackedQuestId, showMovementGuide,
-        contextTargetKey, contextPickupKey, rightHudBounds };
+        contextTargetKey, contextPickupKey, rightHudBounds, leftActionBounds };
       const snapshot = makeWorldSnapshot(gameplay, catalog, state.gameTimeMs, {
         trackedQuestId, showMovementGuide, contextTargetKey, contextPickupKey,
       });
       snapshot.rightHudBounds = rightHudBounds;
+      snapshot.leftActionBounds = leftActionBounds;
       this.worldRenderer.render(snapshot);
       this.awaitingFirstRender = false;
     }

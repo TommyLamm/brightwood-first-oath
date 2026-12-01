@@ -816,6 +816,7 @@ export function createUi(
   root.append(shell);
   shell.dataset.readingSize = readingPreference.size;
   let rightHudBounds: HudBounds | undefined;
+  let leftActionBounds: HudBounds | undefined;
   const rightHudCards = [header, interactionHintRow, questTracker];
   const hudResize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
     const surface = root.getBoundingClientRect();
@@ -827,9 +828,17 @@ export function createUi(
       width: overlay.width / surface.width,
       height: (bottom - overlay.top) / surface.height,
     } : undefined;
+    const actions = actionBar.getBoundingClientRect();
+    leftActionBounds = surface.width && surface.height && actions.width && actions.height ? {
+      x: (actions.x - surface.x) / surface.width,
+      y: (actions.y - surface.y) / surface.height,
+      width: actions.width / surface.width,
+      height: actions.height / surface.height,
+    } : undefined;
   });
   hudResize?.observe(root);
   hudResize?.observe(region);
+  hudResize?.observe(actionBar);
   for (const card of rightHudCards) hudResize?.observe(card);
   const gameSurface = document.getElementById('game-root');
   const modalFocus = createScreenModalFocus(screenLayer, [hud, bottomBar, actionBar, panelHost, toast, footer,
@@ -3178,6 +3187,7 @@ export function createUi(
     get contextTargetKey() { return contextTargetKey; },
     get contextPickupKey() { return contextPickupKey; },
     get rightHudBounds() { return rightHudBounds; },
+    get leftActionBounds() { return leftActionBounds; },
     render,
     setPanel(panel): void {
       dispatchDraft({ type: 'setPanel', payload: { panel } });

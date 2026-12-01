@@ -5,14 +5,16 @@ import type { HudBounds } from '../contracts/ports.js';
 
 export type TerrainPoint = { x: number; y: number };
 
-/** Move a label below the right HUD when its natural position is covered. */
-export function labelYOutsideHud(label: HudBounds, viewport: HudBounds, hud: HudBounds): number {
+/** Move a label clear of the HUD when its natural position is covered. */
+export function labelYOutsideHud(
+  label: HudBounds, viewport: HudBounds, hud: HudBounds, placement: 'above' | 'below' = 'below',
+): number {
   const left = viewport.x + hud.x * viewport.width;
   const right = left + hud.width * viewport.width;
   const top = viewport.y + hud.y * viewport.height;
   const bottom = top + hud.height * viewport.height;
-  return label.x < right && label.x + label.width > left && label.y < bottom && label.y + label.height > top
-    ? bottom + 4 : label.y;
+  if (label.x >= right || label.x + label.width <= left || label.y >= bottom || label.y + label.height <= top) return label.y;
+  return placement === 'above' ? top - label.height - 4 : bottom + 4;
 }
 
 export type SegmentTileGeometry = {

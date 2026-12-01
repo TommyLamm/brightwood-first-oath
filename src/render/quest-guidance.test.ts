@@ -69,12 +69,24 @@ describe('in-world quest guidance', () => {
 
   it('keeps right-facing guidance below an overlapping HUD without changing its direction', () => {
     const viewport = { x: 200, y: 100, width: 600, height: 400 };
-    const hud = { x: .5, y: .05, width: .48, height: .55 };
+    const rightHudBounds = { x: .5, y: .05, width: .48, height: .55 };
+    const hud = { rightHudBounds };
     expect(questEdgeCue({ x: 960, y: 250 }, viewport, hud)).toEqual({ x: 772, y: 372, direction: 'right' });
     expect(questExitCue({ x: 960, y: 250 }, viewport, hud)).toEqual({ x: 772, y: 372, direction: 'right' });
     expect(questEdgeCue({ x: 80, y: 250 }, viewport, hud)).toEqual({ x: 228, y: 284, direction: 'left' });
-    expect(questEdgeCue({ x: 960, y: 250 }, viewport, { ...hud, height: .3 })).toEqual({ x: 772, y: 284, direction: 'right' });
+    expect(questEdgeCue({ x: 960, y: 250 }, viewport, { rightHudBounds: { ...rightHudBounds, height: .3 } }))
+      .toEqual({ x: 772, y: 284, direction: 'right' });
     expect(questEdgeCue({ x: 300, y: 250 }, viewport, hud)).toBeUndefined();
+  });
+
+  it('keeps left-facing guidance above the left action bar when it overlaps', () => {
+    const viewport = { x: 200, y: 100, width: 600, height: 400 };
+    const leftActionBounds = { x: .03, y: .37, width: .2, height: .12 };
+    const hud = { leftActionBounds };
+    expect(questEdgeCue({ x: 80, y: 250 }, viewport, hud)).toEqual({ x: 228, y: 232, direction: 'left' });
+    expect(questEdgeCue({ x: 960, y: 250 }, viewport, hud)).toEqual({ x: 772, y: 284, direction: 'right' });
+    expect(questEdgeCue({ x: 80, y: 250 }, viewport, { leftActionBounds: { ...leftActionBounds, y: .7 } }))
+      .toEqual({ x: 228, y: 284, direction: 'left' });
   });
 
   it('keeps a different objective discoverable when monsters are already visible', () => {
