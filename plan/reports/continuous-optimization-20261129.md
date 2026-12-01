@@ -251,3 +251,9 @@
 - `0cb3eba` 說明 Esc 可取消這次鍵位變更，並顯示取消回饋。`7bad419` 在本機鍵位變更或重設時立即保存，避免快速重載遺失設定。
 - Node 24.22.1 完整測試 109 檔、911 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 960×540 較大字級驗過第一次 Esc 取消、第二次 Esc 關閉設定、改用 D 移動及 F 對話，立即重載後兩鍵仍可用。此樣本在操作回饋後 14 毫秒內已觀測到鍵位寫入。投擲盜賊已擊敗司鐘者並領完 q19，四個替代二轉皆有通關紀錄。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta291-release/validation.log) · [取消鍵位](../../output/playwright/continuous-20261129/beta291-release/keyboard-capture-cancelled.jpg) · [重載後對話](../../output/playwright/continuous-20261129/beta291-release/keyboard-mapping-after-reload.jpg) · [投擲盜賊終章](../../output/playwright/continuous-20261129/thrower-long-run/q19-wrap-up.js.log)
 - 版本提交 `05c2de7`，Actions `46613109851` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,876 bytes。下一項核對較短視窗的首領階段與預警。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.291) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46613109851)
+
+## v1.0.0-beta.292・小視窗戰鬥介面
+
+- `79a6307` 將短視窗的手帳按鈕和快捷列排在同一排，露出首領和地面預警。`241f480` 讓較大字級涵蓋首領名稱、生命值和階段。
+- Node 24.22.1 完整測試 109 檔、911 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。隔離存檔在 640×360 以正常按鍵觀察司鐘者的重擊、橫掃與轉階段。正式 ZIP 驗過階段轉換、第二階段、切換字級及以 Enter／Esc 開關地圖。手帳按鈕位於畫面底部，第二階段與生命值由 11px 增為 14px。其他首領的所有招式、音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta292-release/validation.log) · [調整前](../../output/playwright/continuous-20261129/boss-phase-compact/second-phase-1.jpg) · [橫掃預警](../../output/playwright/continuous-20261129/boss-phase-layout-candidate/second-phase-3.jpg) · [正式 ZIP 的較大字級](../../output/playwright/continuous-20261129/beta292-release/boss-larger-text.jpg)
+- 版本提交 `94a24b0`，Actions `46614939788` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,949 bytes。下一項延長連續遊玩並量測城鎮、嫩芽林道與菌傘深林換圖。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.292) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46614939788)
