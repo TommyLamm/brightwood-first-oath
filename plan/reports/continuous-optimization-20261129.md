@@ -239,3 +239,9 @@
 - `3d2cf51` 讓行舟領獎時指出下一項內殿委託及長廊東側入口。`fb92e0e` 讓芷衡領獎時指出歸途任務和左側直航。
 - Node 24.22.1 完整測試 109 檔、910 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 實測長廊交付後出現內殿任務，以及領取司鐘者獎勵、接取歸途後搭船回木葉鎮。秘法已正常領完 q19。投擲盜賊的日井守衛戰耗盡大紅後倒下，保留進度與金幣，補給後已重新走到日井祭壇。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta289-release/validation.log) · [內殿入口](../../output/playwright/continuous-20261129/beta289-release/q17-ready-dialogue.jpg) · [芷衡直航指引](../../output/playwright/continuous-20261129/beta289-release/q18-ready-dialogue.jpg)
 - 版本提交 `f9aa0d1`，Actions `46518926617` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,846 bytes。下一項核對純補給任務的獎勵顯示，並接續投擲盜賊日井戰。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.289) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46518926617)
+
+## v1.0.0-beta.290・任務獎勵顯示
+
+- `1cc086e` 省略純補給任務的零金幣列。`7e9b28f` 只在未領獎且角色低於保底等級時顯示升級保底。
+- Node 24.22.1 完整測試 109 檔、910 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在手帳和對話驗過營站補給、司鐘者 1,600 金幣與守誓旅冠，以及守衛獎勵在 29 級顯示保底、30 級省略。投擲盜賊擊倒日井守衛，完成潮痕與長廊交付並抵達誓鐘內殿。音效、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta290-release/validation.log) · [營站補給](../../output/playwright/continuous-20261129/beta290-release/tide-supplies-quest-reward.jpg) · [29 級守衛獎勵](../../output/playwright/continuous-20261129/beta290-release/guardian-reward-level-29.jpg)
+- 版本提交 `5d8b7b6`，Actions `46610787093` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,034,855 bytes。下一項接續投擲盜賊終章與自訂鍵位驗收。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.290) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46610787093)
