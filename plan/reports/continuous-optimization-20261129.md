@@ -289,3 +289,9 @@
 - `6069550` 在暫停選單提供設定入口。`b52a09a` 讓開啟設定後的焦點直接進到面板。
 - Node 24.22.1 完整測試 109 檔、919 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 以純鍵盤進設定，首次 Tab 到普通攻擊控制，改綁 Tab 開地圖，再用 Esc 暫停並開設定。恢復預設後，離開暫停即可以 M 開地圖。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta297-release/validation.log) · [開設定後首次 Tab](../../output/playwright/continuous-20261129/beta297-release/settings-first-keyboard-control.jpg) · [從暫停開設定](../../output/playwright/continuous-20261129/beta297-release/paused-settings-focused.jpg)
 - 版本提交 `d1a37c6`，Actions `46646227879` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,035,788 bytes。下一項補上任務裝備的出售預覽提示。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.297) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46646227879)
+
+## v1.0.0-beta.298・任務裝備出售與累計進度
+
+- `644e83b` 讓出售預覽提示賣掉最後一件任務所需裝備的影響。`afd54e9` 將菌林調查的擊退條件說清楚是累計六隻。
+- Node 24.22.1 完整測試 109 檔、921 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 實測出售最後一把精製鋼短刃前顯示山徑封印提示，出售後追蹤欄指向赤背野豬。再次驗過霜牙整批、單筆及多餘數量，並以 5／6 擊退、3／4 樣本驗證菌林調查對話。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta298-release/validation.log) · [短刃出售](../../output/playwright/continuous-20261129/beta298-release/quest-gear-before-sale.jpg) · [菌林調查進度](../../output/playwright/continuous-20261129/beta298-release/mushroom-partial-progress.jpg)
+- 版本提交 `0a635fe`，Actions `46647851262` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,035,850 bytes。下一項補查古礦守衛第二階段的小視窗攻擊預警。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.298) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46647851262)
