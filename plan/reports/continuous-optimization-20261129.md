@@ -283,3 +283,9 @@
 - `efbb3bb` 讓本機音量與靜音立即保存。`7fde84b` 釐清取消靜音後會套用目前音量。`34a0a0b` 用拾取金幣產生一般存檔，沿用跨分頁回歸測試覆蓋延遲存檔與返回角色列表。
 - Node 24.22.1 完整測試 109 檔、919 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 驗過總音量 75%、音效 0% 及靜音在快速重載後保留。無頭 Chrome 量得靜音時總增益 0，取消後恢復 0.75，音效滑桿仍為 0%。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta296-release/validation.log) · [重載保留靜音](../../output/playwright/continuous-20261129/beta296-release/audio-settings-after-reload.jpg)
 - 版本提交 `45d273e`，Actions `46644404103` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,035,712 bytes。下一項處理改綁 Tab 後的純鍵盤設定路徑。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.296) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46644404103)
+
+## v1.0.0-beta.297・純鍵盤設定路徑
+
+- `6069550` 在暫停選單提供設定入口。`b52a09a` 讓開啟設定後的焦點直接進到面板。
+- Node 24.22.1 完整測試 109 檔、919 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 以純鍵盤進設定，首次 Tab 到普通攻擊控制，改綁 Tab 開地圖，再用 Esc 暫停並開設定。恢復預設後，離開暫停即可以 M 開地圖。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta297-release/validation.log) · [開設定後首次 Tab](../../output/playwright/continuous-20261129/beta297-release/settings-first-keyboard-control.jpg) · [從暫停開設定](../../output/playwright/continuous-20261129/beta297-release/paused-settings-focused.jpg)
+- 版本提交 `d1a37c6`，Actions `46646227879` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,035,788 bytes。下一項補上任務裝備的出售預覽提示。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.297) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46646227879)
