@@ -7,6 +7,7 @@ import {
   formatDamageNumber,
   isDamageNumberEvent,
   monsterHealthBarGeometry,
+  monsterLabelY,
   telegraphCueGeometry,
 } from './combat-primitives.js';
 import { bodyOverlapsTelegraph } from '../domain/combat/telegraph.js';
@@ -19,6 +20,18 @@ describe('renderer combat primitives', () => {
     const warning = { x: 120, y: 65, width: 18, height: 20 };
     expect(combatLabelY(label, [label, warning])).toBe(33);
     expect(combatLabelY(label, [warning, label])).toBe(33);
+  });
+
+  it('places an ordinary monster label below the right HUD when there is room', () => {
+    const view = { x: 200, y: 100, width: 640, height: 360 };
+    const hud = { x: .5, y: 0, width: .5, height: .58 };
+    const label = { x: 740, y: 300, width: 60, height: 20 };
+    const belowHud = monsterLabelY(label, [], view, 350, hud);
+    expect(belowHud).toBeCloseTo(312.8);
+    expect(monsterLabelY({ ...label, x: 420 }, [], view, 350, hud)).toBe(300);
+    expect(monsterLabelY(label, [], view, 325, hud)).toBe(300);
+    expect(monsterLabelY(label, [{ x: 740, y: belowHud + 22, width: 20, height: 16 }], view, 350, hud)).toBe(300);
+    expect(monsterLabelY(label, [label], view, 350)).toBe(276);
   });
 
   it('anchors ordinary and boss HP bars above their displayed bodies and clamps HP ratio', () => {

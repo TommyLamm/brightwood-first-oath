@@ -34,6 +34,7 @@ import {
 } from './animation.js';
 import {
   combatLabelY,
+  monsterLabelY,
   DAMAGE_NUMBER_LIFETIME_MS,
   damageNumberGeometry,
   formatDamageNumber,
@@ -1407,7 +1408,7 @@ export function createWorldRenderer(
         const bounds = {
           x: markerAnchor.x - width / 2, y: bar.y - nameHeight, width, height: nameHeight + bar.height,
         };
-        const labelY = combatLabelY(bounds, occupiedLabels);
+        const labelY = monsterLabelY(bounds, occupiedLabels, viewport, position.y, isNamedBoss ? undefined : snapshot.rightHudBounds);
         const lift = bounds.y - labelY;
         occupiedLabels.push({ ...bounds, y: labelY });
         bar.y -= lift;

@@ -1,6 +1,7 @@
 import type { Telegraph, Vec2 } from '../contracts/types.js';
-import type { VisualEvent } from '../contracts/ports.js';
+import type { HudBounds, VisualEvent } from '../contracts/ports.js';
 import { activeTelegraphRemainingMs } from '../domain/combat/telegraph.js';
+import { labelYOutsideHud } from './geometry.js';
 
 export const DAMAGE_NUMBER_LIFETIME_MS = 900;
 
@@ -46,6 +47,20 @@ export function combatLabelY(bounds: CombatLabelBounds, occupied: readonly Comba
     if (!overlap) return y;
     y = overlap.y - bounds.height - gap;
   }
+}
+
+export function monsterLabelY(
+  bounds: CombatLabelBounds,
+  occupied: readonly CombatLabelBounds[],
+  viewport: HudBounds,
+  footY: number,
+  rightHud?: HudBounds,
+): number {
+  const y = combatLabelY(bounds, occupied);
+  if (!rightHud) return y;
+  const belowHud = labelYOutsideHud({ ...bounds, y }, viewport, rightHud);
+  if (belowHud === y || belowHud + bounds.height > footY) return y;
+  return combatLabelY({ ...bounds, y: belowHud }, occupied) === belowHud ? belowHud : y;
 }
 
 /** Places a procedural HP bar above an actor using its live snapshot HP and display size. */
