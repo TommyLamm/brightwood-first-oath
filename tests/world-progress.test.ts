@@ -9,6 +9,7 @@ import {
   bellKeeperVictoryGuide,
   deriveWorldProgress,
   dialogueQuestsForNpc,
+  echoSteleDialogueGuide,
   frostRouteMarkerInspectCommand,
   frostVictoryGuide,
   groupWorldQuests,
@@ -33,6 +34,26 @@ function quest(questId: string, status: QuestView['status']): Pick<QuestView, 'q
 }
 
 describe('four-region journal progress', () => {
+  it('replaces the tuning action with the next objective after each Echo Gallery stele', () => {
+    const data = save();
+    const west = 'ruins-stele-west';
+    const east = 'ruins-stele-east';
+    const guide = (targetId: string, counters: Record<string, number>) => {
+      data.quests.q17 = { status: 'active', counters };
+      return echoSteleDialogueGuide(getQuestView(data, 'q17', catalog), targetId);
+    };
+
+    expect(guide(west, {})).toMatchObject({ canTune: true });
+    expect(guide(west, { [west]: 1 })).toMatchObject({ canTune: false, text: expect.stringContaining('往右') });
+    expect(guide(east, { [east]: 1 })).toMatchObject({ canTune: false, text: expect.stringContaining('往左') });
+    expect(guide(east, { [west]: 1, [east]: 1 })).toMatchObject({ canTune: false, text: expect.stringContaining('斷弦木偶') });
+    expect(guide(east, { [west]: 1, [east]: 1, 'ruins-string-puppet': 2 })).toMatchObject({
+      canTune: false, text: expect.stringContaining('找行舟回報'),
+    });
+    data.quests.q17.status = 'claimed';
+    expect(echoSteleDialogueGuide(getQuestView(data, 'q17', catalog), east)).toBeNull();
+  });
+
   it('offers the ready Sands quest before accepting another quest from the same NPC', () => {
     const data = save();
     data.player.level = 30;

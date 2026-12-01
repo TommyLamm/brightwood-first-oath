@@ -218,6 +218,30 @@ export function saveUpgradeConfirmCommand(upgrade: SaveUpgradeRequired | null | 
   return upgrade ? { type: 'confirmSaveUpgrade', payload: {} } : null;
 }
 
+export function echoSteleDialogueGuide(
+  quest: QuestView | undefined,
+  targetId: string,
+): { text: string; canTune: boolean } | null {
+  if (!quest || (quest.status !== 'active' && quest.status !== 'ready')) return null;
+  const objective = quest.objectives.find((entry) => entry.type === 'inspect' && entry.targetId === targetId);
+  if (!objective) return null;
+  if (objective.current < objective.required) {
+    return { text: '確認調律後，這塊石碑的記錄便會清晰。', canTune: true };
+  }
+
+  const remaining = quest.objectives.filter(({ current, required }) => current < required);
+  const nextStele = remaining.find(({ type }) => type === 'inspect');
+  if (nextStele) {
+    const approach = nextStele.targetId === 'ruins-stele-east' ? '往右走到東回聲碑' : '往左走到西回聲碑';
+    return { text: '這塊石碑已調律。回到長廊底層，' + approach + '下方，再爬梯上去。', canTune: false };
+  }
+  const puppets = remaining.find(({ type }) => type === 'kill');
+  const followUp = puppets
+    ? '回到長廊底層，再擊敗 ' + (puppets.required - puppets.current) + ' 隻斷弦木偶。'
+    : '回到長廊底層，往左找行舟回報並領獎。';
+  return { text: '兩座回聲碑都已調律。' + followUp, canTune: false };
+}
+
 export function frostRouteMarkerInspectCommand(
   interactionNpcId: string | undefined,
   questStatus: QuestView['status'] | undefined,

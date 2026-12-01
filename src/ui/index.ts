@@ -18,7 +18,7 @@ import { buildQuestRewards, buildVisualStats, buildVisualQuests, chooseJournalQu
 import { buildWorldMap } from './world-map.js';
 import { PLANNED_REGIONS, savedProgressDisplayMapId } from './world-map-model.js';
 import {
-  bellKeeperVictoryGuide, deriveWorldProgress, dialogueQuestsForNpc, frostRouteMarkerInspectCommand, frostVictoryGuide, groupWorldQuests,
+  bellKeeperVictoryGuide, deriveWorldProgress, dialogueQuestsForNpc, echoSteleDialogueGuide, frostRouteMarkerInspectCommand, frostVictoryGuide, groupWorldQuests,
   guardianVictoryGuide, nextMainlineDialogueGuide, saveUpgradeConfirmCommand, saveUpgradePrompt, sunwellVictoryGuide,
 } from './world-progress-model.js';
 import {
@@ -4276,10 +4276,9 @@ function buildDialoguePanel(document: Document, view: UiSnapshot, parent: HTMLEl
   }
   if (interaction.npcId === 'ruins-stele-west' || interaction.npcId === 'ruins-stele-east') {
     const quest = view.questViews.find(({ questId }) => questId === 'q17');
-    if (view.saveData?.quests.q17?.status === 'active') {
-      const objective = quest?.objectives.find(({ targetId, type }) => type === 'inspect' && targetId === interaction.npcId);
-      const tuned = objective !== undefined && objective.current >= objective.required;
-      parent.append(makeElement(document, 'p', 'ms-panel-note', tuned ? '這塊石碑已留下調律回聲。' : '確認調律後，這塊石碑的記錄便會清晰。'));
+    const guide = echoSteleDialogueGuide(quest, interaction.npcId);
+    if (guide) parent.append(makeElement(document, 'p', 'ms-panel-note', guide.text));
+    if (guide?.canTune) {
       parent.append(makeButton(document, '調律石碑', 'inspect-stele', {
         className: 'ms-button ms-button--primary',
         data: { targetId: interaction.npcId, focus: 'dialogue-inspect-' + interaction.npcId },
