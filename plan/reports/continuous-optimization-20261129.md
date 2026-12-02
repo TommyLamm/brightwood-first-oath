@@ -411,3 +411,10 @@
 - `57e4d76` 說明相連區域按鈕用於查看情報，返程按鈕可直接移動角色。 `c8af129` 讓查看相連區域後的焦點移到新標題。
 - Node 24.22.1 完整測試 109 檔、928 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 960×540 實測查看砂丘關道時角色仍在琥珀砂岸，焦點落在關道標題，Tab 可接續查看琥珀砂岸。按「返回木葉鎮」後實際抵達木葉鎮，直返入口停用。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta317-release/validation.log) · [地圖畫面](../../output/playwright/continuous-20261129/beta317-release/atlas-preview-and-return.jpg) · [鍵盤驗收](../../output/playwright/continuous-20261129/beta317-release/verify-travel.js.log)
 - 版本提交 `a4c5310`，Actions `46861830173` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,037,141 bytes。下一項比較短視窗的幀率與載入時間。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.317) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46861830173)
+- 640×360 較大字級下，同機同存檔及輸入的回聲長廊樣本各約 26 秒。beta.306／beta.317 分別為 52.8／53.4 FPS，p95 幀間隔 20.7／20.5 毫秒，載入地圖約 606／572 毫秒。[beta.306 樣本](../../output/playwright/continuous-20261129/late-perf-beta306/verify-perf.js.log) · [beta.317 樣本](../../output/playwright/continuous-20261129/late-perf-beta317/verify-perf.js.log)
+
+## v1.0.0-beta.318・本機存檔匯入與升級畫面
+
+- `be028be` 將升級與暫時遊玩的動作留在說明捲動區外。 `1457e12` 讓標題的匯入和略過選項完整可見。
+- Node 24.22.1 完整測試 109 檔、928 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 較大字級驗過鍵盤略過與匯入、捲動升級說明、備份與格式 9 重載。隔離格式 8 原件及其備份逐字比對一致。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta318-release/validation.log) · [匯入畫面](../../output/playwright/continuous-20261129/beta318-release/legacy-import-640-large.jpg) · [升級畫面](../../output/playwright/continuous-20261129/beta318-release/save-upgrade-640-large.jpg)
+- 版本提交 `c51b909`，Actions `46863829612` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,037,250 bytes。下一項查驗多分頁存檔衝突和鍵盤復原。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.318) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46863829612)
