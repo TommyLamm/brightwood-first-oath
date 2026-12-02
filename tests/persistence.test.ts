@@ -752,7 +752,8 @@ describe('local saves shared between tabs', () => {
 
   it('keeps saving across consecutive writes, a first save and a retried failed write', async () => {
     const storage = new MemoryStorage();
-    const tab = openTab(storage);
+    const onStatus = vi.fn();
+    const tab = createPersistence({ gameId: GAME, storage, cloud: null, catalog, onStatus });
     await tab.initialize();
     const profile = profileFromLegacySave(makeSave());
 
@@ -761,9 +762,14 @@ describe('local saves shared between tabs', () => {
     tab.checkpointProfile!(changed(profile, 'Two'));
     await expect(tab.flush()).resolves.toBe(true);
 
-    storage.setItem.mockImplementationOnce(() => { throw new Error('quota'); });
+    const savedBytes = storage.entries.get(key);
+    storage.setItem.mockImplementationOnce(() => { throw new DOMException('Storage quota exceeded', 'QuotaExceededError'); });
     tab.checkpointProfile!(changed(profile, 'Three'));
     await expect(tab.flush()).resolves.toBe(false);
+    expect(onStatus.mock.lastCall?.slice(0, 2)).toEqual([
+      'saveError', '本機儲存空間不足，這次進度尚未保存。請釋出空間後重試保存。',
+    ]);
+    expect(storage.entries.get(key)).toBe(savedBytes);
     expect(storedProfile(storage).characters[profile.activeCharacterId!]?.player.name).toBe('Two');
     await tab.retry();
     await expect(tab.flush()).resolves.toBe(true);

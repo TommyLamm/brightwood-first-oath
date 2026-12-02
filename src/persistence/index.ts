@@ -681,7 +681,10 @@ export function createPersistence(options: PersistenceOptions): Persistence {
     } catch (error) {
       if (generation !== runtime.generation) return;
       runtime.retryLocal = cloneProfile(snapshot);
-      setStatus('saveError', errorMessage(error, '寫入本機存檔失敗；可重試。'));
+      const message = isRecord(error) && error.name === 'QuotaExceededError'
+        ? '本機儲存空間不足，這次進度尚未保存。請釋出空間後重試保存。'
+        : errorMessage(error, '寫入本機存檔失敗；可重試。');
+      setStatus('saveError', message);
     }
   };
 
