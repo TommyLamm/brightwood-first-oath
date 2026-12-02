@@ -455,3 +455,9 @@
 - `c1b7c2a` 把保存失敗和重試放進標題卡並將焦點移到重試。`b70f849` 保留轉移後的捲動和焦點，來源物品移完後回到該角色的管理標題。
 - Node 24.22.1 完整測試 109 檔、929 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 較大字級驗過連續存入兩次黏液並整組取回。模擬存入後本機寫入失敗，舊存檔逐字一致，按 Enter 後存檔內背包 4、倉庫 1。實體音訊、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta324-release/validation.log) · [連續轉移](../../output/playwright/continuous-20261129/beta324-release/verify-warehouse.js.log) · [標題重試](../../output/playwright/continuous-20261129/beta324-release/warehouse-save-failure-640-large.jpg)
 - 版本提交 `41c2f25`，Actions `46923874356` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,038,284 bytes。滿倉基準確認原檔保留，失敗原因在捲動區外且被標題卡遮住。下一項讓失敗原因與操作的物品同時可見。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.324) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46923874356) · [滿倉原況](../../output/playwright/continuous-20261129/warehouse-capacity-640/verify-full.js.log)
+
+## v1.0.0-beta.325・倉庫容量提示與鍵盤跳轉
+
+- `3ab60fc` 將轉移失敗原因放到操作的物品旁。`8a6ad32` 加入跳轉至目的地的按鈕，讓玩家可就近存入或取回物品以騰出空位。
+- Node 24.22.1 完整測試 109 檔、929 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 較大字級實測兩個方向。滿倉的取回動作由原先 21 次 Tab 改為兩次 Tab 再按 Enter。滿背包則以一次 Tab、Enter 到存入。兩次拒絕都保留舊檔，騰出空位後已保存。實體音訊、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta325-release/validation.log) · [滿倉](../../output/playwright/continuous-20261129/beta325-release/verify-full.js.log) · [滿背包](../../output/playwright/continuous-20261129/beta325-release/verify-full-bag.js.log)
+- 版本提交 `447e037`，Actions `46961557173` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,038,580 bytes。下一項取樣遠古遺跡換圖與重返首領房的載入和幀率。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.325) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46961557173)
