@@ -24,7 +24,9 @@ export function portalCaptionOffset(
   const top = Math.min(label.y, markerY - 12);
   const caption = { ...label, y: top, height: label.y + label.height - top };
   const clearTop = labelYOutsideHud(caption, viewport, shortcuts, 'above');
-  return clearTop >= viewport.y + 4 ? clearTop - top : 0;
+  if (clearTop >= viewport.y + 4) return clearTop - top;
+  const belowHud = labelYOutsideHud(caption, viewport, shortcuts, 'below');
+  return belowHud + caption.height <= viewport.y + viewport.height - 4 ? belowHud - top : 0;
 }
 
 export type SegmentTileGeometry = {

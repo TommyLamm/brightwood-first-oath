@@ -837,17 +837,24 @@ export function createUi(
       width: overlay.width / surface.width,
       height: (bottom - overlay.top) / surface.height,
     } : undefined;
-    const actions = actionBar.getBoundingClientRect();
-    leftActionBounds = surface.width && surface.height && actions.width && actions.height ? {
-      x: (actions.x - surface.x) / surface.width,
-      y: (actions.y - surface.y) / surface.height,
-      width: actions.width / surface.width,
-      height: actions.height / surface.height,
-    } : undefined;
+    const leftCards = getComputedStyle(profile).position === 'absolute' ? [actionBar, profile] : [actionBar];
+    const leftRects = leftCards.map((card) => card.getBoundingClientRect()).filter(({ width, height }) => width > 0 && height > 0);
+    leftActionBounds = undefined;
+    if (surface.width && surface.height && leftRects.length > 0) {
+      const left = Math.min(...leftRects.map(({ left }) => left));
+      const top = Math.min(...leftRects.map(({ top }) => top));
+      leftActionBounds = {
+        x: (left - surface.x) / surface.width,
+        y: (top - surface.y) / surface.height,
+        width: (Math.max(...leftRects.map(({ right }) => right)) - left) / surface.width,
+        height: (Math.max(...leftRects.map(({ bottom }) => bottom)) - top) / surface.height,
+      };
+    }
   });
   hudResize?.observe(root);
   hudResize?.observe(region);
   hudResize?.observe(actionBar);
+  hudResize?.observe(profile);
   for (const card of rightHudCards) hudResize?.observe(card);
   const gameSurface = document.getElementById('game-root');
   const modalFocus = createScreenModalFocus(screenLayer, [hud, bottomBar, actionBar, panelHost, toast, footer,

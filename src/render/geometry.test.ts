@@ -46,6 +46,14 @@ describe('renderer terrain geometry', () => {
     expect(portalCaptionOffset(label, 161, viewport)).toBe(0);
   });
 
+  it('moves the portal caption below upper cards when there is no space above them', () => {
+    const viewport = { x: 0, y: 0, width: 640, height: 360 };
+    const cards = { x: .02, y: .03, width: .22, height: .5 };
+    const label = { x: 40, y: 174, width: 65, height: 14 };
+    expect(portalCaptionOffset(label, 168, viewport, cards)).toBeCloseTo(38.8);
+    expect(portalCaptionOffset(label, 168, viewport, { ...cards, height: .94 })).toBe(0);
+  });
+
   it('keeps world layers at their fixed depth order', () => {
     expect(WORLD_DEPTH).toEqual({
       sky: 0,
