@@ -821,7 +821,7 @@ export function createUi(
   const focusBanner = makeElement(document, 'div', 'ms-focus-banner', '遊戲畫面失去焦點，冒險已安全暫停。');
   focusBanner.setAttribute('role', 'status');
   focusBanner.hidden = true;
-  shell.append(hud, bottomBar, actionBar, panelHost, screenLayer, toast, focusBanner, footer);
+  shell.append(footer, hud, bottomBar, actionBar, panelHost, screenLayer, toast, focusBanner);
   root.append(shell);
   shell.dataset.readingSize = readingPreference.size;
   let rightHudBounds: HudBounds | undefined;
@@ -2035,6 +2035,7 @@ export function createUi(
   const renderFooter = (view: UiSnapshot): void => {
     const hideFocusBanner = view.windowFocused !== false || view.screen !== 'playing';
     if (focusBanner.hidden !== hideFocusBanner) focusBanner.hidden = hideFocusBanner;
+    const restoreWorldFocus = footer.classList.contains('ms-footer--save-retry') && footer.contains(document.activeElement);
     const retryInDialog = view.saveStatus === 'saveError' && !screenLayer.hidden
       && screenLayer.querySelector('[data-ui-action="retry-save"]') !== null;
     const retryInPanel = view.saveStatus === 'saveError' && screenLayer.hidden && view.panels.length > 0;
@@ -2055,6 +2056,9 @@ export function createUi(
     const hideFooter = retryInDialog || retryInPanel
       || (!view.error && !['loadError', 'saveError', 'conflict', 'localConflict'].includes(view.saveStatus));
     if (footer.hidden !== hideFooter) footer.hidden = hideFooter;
+    if (restoreWorldFocus && !retryInWorld && screenLayer.hidden && view.screen === 'playing' && view.panels.length === 0) {
+      focusGameCanvas();
+    }
     const toastText = view.toast ?? '';
     const repeatsBossLootNotice = view.screen === 'playing' && view.pendingBossLoot !== undefined
       && view.defeatedBossName !== undefined && toastText === view.defeatedBossName + '已倒下。';
