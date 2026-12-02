@@ -1235,7 +1235,7 @@ export function completeMapTransition(
   if (!pending) return { gameplay: current, screen: current.saveData.player.hp <= 0 ? 'dead' : current.bossResult ? 'result' : 'playing' };
   const map = catalog.world.maps[pending.mapId];
   const spawn = map?.spawns.find(({ id }) => id === pending.spawnId);
-  if (!map || !spawn) return failMapTransition(current, '目的地地圖或出生點資料不存在。');
+  if (!map || !spawn) return failMapTransition(current, map?.name);
 
   const visitedMaps = current.saveData.visitedMaps.includes(map.id)
     ? [...current.saveData.visitedMaps]
@@ -1280,10 +1280,11 @@ export function completeMapTransition(
 }
 
 /** Load failures leave saved location, progress and checkpoint eligibility untouched. */
-export function failMapTransition(current: GameplayState, message: string): GameplayStepResult {
+export function failMapTransition(current: GameplayState, destinationName?: string): GameplayStepResult {
   const after = current.pendingTransition?.after;
+  const destination = destinationName ? '暫時無法前往' + destinationName : '暫時無法前往目的地';
   return {
-    gameplay: { ...current, pendingTransition: null, toast: `地圖載入失敗：${message}` },
+    gameplay: { ...current, pendingTransition: null, toast: destination + '，進度已保留。請檢查連線後再試一次。' },
     screen: after === 'respawn' ? 'dead' : after === 'retryBoss' ? 'result' : 'playing',
   };
 }

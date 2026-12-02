@@ -512,10 +512,11 @@ describe('app gameplay vertical slice', () => {
     const gameplay = started.gameplay;
     gameplay.pendingTransition = { mapId: 'town', spawnId: 'center', after: 'travel' };
     const previousSave = structuredClone(gameplay.saveData);
-    const failed = failMapTransition(gameplay, 'simulated loadError');
+    const failed = failMapTransition(gameplay, '木葉鎮');
     expect(failed.screen).toBe('playing');
     expect(failed.gameplay?.saveData).toEqual(previousSave);
     expect(failed.gameplay?.pendingTransition).toBeNull();
+    expect(failed.gameplay?.toast).toBe('暫時無法前往木葉鎮，進度已保留。請檢查連線後再試一次。');
     // T14 has no persistence/checkpoint writer wired at this stage. A failed
     // renderer load therefore has no route that can checkpoint this transition.
   });

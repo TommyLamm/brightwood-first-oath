@@ -423,7 +423,10 @@ export class GameApp {
     if (expectedWorldRevision !== this.stateValue.worldRevision) return;
     const { gameplay } = this.stateValue;
     if (!gameplay) return;
-    const result = failMapTransition(gameplay, message);
+    const destinationId = gameplay.pendingTransition?.mapId;
+    const destination = destinationId ? this.stateValue.catalog?.world.maps[destinationId] : undefined;
+    console.warn('Map transition failed', message);
+    const result = failMapTransition(gameplay, destination?.name);
     this.setState({ ...this.stateValue, gameplay: result.gameplay, screen: result.screen });
   }
 
