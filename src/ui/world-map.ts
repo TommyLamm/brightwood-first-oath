@@ -434,9 +434,12 @@ function buildDetails(
     const data = view.saveData;
     const visited = new Set([...data.visitedMaps, data.location.mapId]);
     const status = selected.id === data.location.mapId ? '目前位置' : visited.has(selected.id) ? '已探索' : '未探索';
+    const regionName = element(document, 'h3', 'ms-atlas-region-name', selected.name);
+    regionName.tabIndex = -1;
+    regionName.dataset.focus = 'atlas-region-name';
     details.append(
       element(document, 'span', 'ms-atlas-eyebrow', (scope === 'frost' ? 'FROST ISLES · ' : scope === 'sand' ? 'GOLDEN SANDS · ' : scope === 'ruins' ? 'ANCIENT RUINS · ' : 'REGION · ') + status),
-      element(document, 'h3', 'ms-atlas-region-name', selected.name),
+      regionName,
       element(document, 'p', 'ms-atlas-level', mapLevelLabel(selected, view.catalog)),
       element(document, 'p', 'ms-atlas-description', landmarks[selected.id]?.description ?? ''),
     );

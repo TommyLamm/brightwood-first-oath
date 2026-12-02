@@ -2423,6 +2423,11 @@ export function createUi(
         selectedMapId = button.dataset.mapId;
         selectedMapFocus = null;
         renderPanel(view, true);
+        if (button.classList.contains('ms-atlas-region-link')) {
+          const heading = panelHost.querySelector<HTMLElement>('[data-focus="atlas-region-name"]');
+          heading?.focus({ preventScroll: true });
+          heading?.scrollIntoView({ block: 'nearest' });
+        }
         return;
       case 'review-npc-map':
       case 'review-quest-map': {
