@@ -1704,7 +1704,7 @@ export function createUi(
       }
       if (showTitle || showCreate) {
       if (showCreate) {
-        const card = makeScreenCard(document, '建立角色', '在空欄位開始新的冒險。既有角色進度會保留；先選訓練路線，Lv.10 完成試煉後正式轉職。');
+        const card = makeScreenCard(document, '建立角色', '選擇訓練路線，沿主線前往木葉鎮。完成一轉任務並領獎後，會正式轉職並升到至少 Lv.10。既有角色進度會保留。');
         card.classList.add('ms-screen-card--create');
         const content = makeElement(document, 'div', 'ms-create-content');
         content.append(...card.children);
