@@ -1182,3 +1182,4 @@
 .ms-roster-item { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .4rem 0; }
 .ms-roster-item__icon { width: 26px; height: 26px; flex: 0 0 26px; }
 .ms-roster-item__label { flex: 1 1 6rem; min-width: 0; overflow-wrap: anywhere; }
+.ms-roster-item .ms-roster-status { flex: 0 0 100%; margin: 0; }

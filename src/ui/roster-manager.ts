@@ -53,7 +53,7 @@ export function buildRosterManager(document: Document, view: UiSnapshot, dispatc
     section.append(description);
     if (view.saveMessage) {
       const message = document.createElement('p');
-      message.className = 'ms-warning';
+      message.className = 'ms-warning ms-roster-status';
       message.textContent = view.saveMessage;
       message.setAttribute('role', 'status');
       section.append(message);

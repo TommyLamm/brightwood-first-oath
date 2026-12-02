@@ -2053,11 +2053,14 @@ export function createUi(
       const controls = Array.from(roster.querySelectorAll<HTMLElement>('[data-focus]:not(:disabled)'));
       const target = controls.find((control) => control.dataset.focus === focusKey)
         ?? controls.find((control) => control.dataset.focus === groupKey);
+      const row = target?.closest('.ms-roster-item');
+      const notice = row && roster.querySelector('.ms-roster-status');
+      if (row && notice) row.append(notice);
       const card = roster.closest('.ms-screen-card');
       if (card) card.scrollTop = cardScrollTop;
       roster.scrollTop = scrollTop;
       target?.focus({ preventScroll: true });
-      target?.scrollIntoView({ block: 'nearest' });
+      (notice ? row : target)?.scrollIntoView({ block: 'nearest' });
     }
     modalFocus.sync();
   };
@@ -2093,7 +2096,8 @@ export function createUi(
     const repeatsBossLootNotice = view.screen === 'playing' && view.pendingBossLoot !== undefined
       && view.defeatedBossName !== undefined && toastText === view.defeatedBossName + '已倒下。';
     const hideToast = retryInDialog || !toastText || repeatsBossLootNotice
-      || ((retryInPanel || retryInWorld) && toastText === saveNotice);
+      || ((retryInPanel || retryInWorld) && toastText === saveNotice)
+      || (toastText === view.saveMessage && screenLayer.querySelector('.ms-roster-item .ms-roster-status') !== null);
     const starterControls = view.starterControls ? view.saveData?.settings.bindings ?? DEFAULT_KEY_BINDINGS : null;
     if (starterControls && starterControls !== lastStarterControls) {
       toast.replaceChildren(...STARTER_CONTROL_TIPS.map((tip) => {
