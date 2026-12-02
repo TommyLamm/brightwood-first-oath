@@ -8,7 +8,9 @@ export function createScreenModalFocus(layer: HTMLElement, backgrounds: readonly
   const focusCard = (): void => {
     if (!open || !document.hasFocus() || layer.contains(document.activeElement)) return;
     const card = layer.querySelector<HTMLElement>('[role="dialog"]');
-    const initial = card?.querySelector<HTMLElement>('[data-focus="focus-resume"], input:not(:disabled), textarea:not(:disabled)');
+    const initial = card?.querySelector<HTMLElement>(
+      '[data-focus="focus-resume"], [data-focus="title-retry-save"], input:not(:disabled), textarea:not(:disabled)',
+    );
     (initial ?? card)?.focus({ preventScroll: true });
   };
   document.defaultView?.addEventListener('focus', focusCard);

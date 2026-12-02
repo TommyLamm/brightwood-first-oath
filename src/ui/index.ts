@@ -1801,6 +1801,11 @@ export function createUi(
           : '森林的怪物躁動不安，古礦深處似乎有東西正在甦醒。\n從晨光營地出發，立下你的第一個誓約。');
         const status = makeElement(document, 'p', 'ms-screen-card__status', '存檔狀態：' + statusLabel(view.saveStatus));
         card.append(status);
+        if (view.saveStatus === 'saveError') {
+          const retry = makeButton(document, '重試保存', 'retry-save', { className: 'ms-button ms-button--primary' });
+          retry.dataset.focus = 'title-retry-save';
+          card.append(makeElement(document, 'p', 'ms-warning', view.saveMessage || '角色進度尚未保存。'), retry);
+        }
         if (view.saveStatus === 'loadError') {
           const recoveryActions = makeElement(document, 'div', 'ms-screen-card__actions');
           recoveryActions.append(
