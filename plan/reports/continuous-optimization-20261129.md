@@ -474,3 +474,9 @@
 - `12b46d6` 將短視窗首領房的角色資訊移到左上。`9f6014a` 讓出口標示避開左側資訊與按鈕。`22cdc9a` 讓防禦加成徽章完整顯示在肖像旁。
 - Node 24.22.1 完整測試 109 檔、930 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在誓鐘內殿以 640×360 較大字級檢查角色全身、HP／MP、出口名稱、肖像開啟能力面板、徒步退回回聲長廊，以及施放堅韌守護後的 +3 防禦。960×540 的資訊卡仍在下方。其餘首領未在此版本逐一驗畫面，實體音訊、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta327-release/validation.log) · [角色和退路](../../output/playwright/continuous-20261129/beta327-release/boss-profile-top-640-large.jpg) · [防禦加成](../../output/playwright/continuous-20261129/beta327-release/boss-guard-chip-640-large.jpg)
 - 版本提交 `5aae690`，Actions `46966633724` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,039,102 bytes。另已重現復活地點素材載入失敗時，倒下畫面遮住錯誤提示。原存檔逐字一致，恢復素材後可重試復活至 700 HP。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.327) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46966633724) · [復活故障基準](../../output/playwright/continuous-20261129/respawn-map-failure-baseline/verify-respawn.js.log)
+
+## v1.0.0-beta.328・復活與重打載入重試
+
+- `86730a6` 在倒下及首領結果畫面內顯示載入失敗的目的地與重試說明。`1664845` 將焦點移到相應的重試動作。
+- Node 24.22.1 完整測試 109 檔、932 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 較大字級阻擋木葉鎮素材，舊檔逐字相同，提示完整可讀。恢復素材後只按 Enter 即抵達木葉鎮，保存格式 9 和 700 HP。首領結果畫面保留由自動測試驗證，未在瀏覽器強制清除同一首領房的快取。實體音訊、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta328-release/validation.log) · [復活重試](../../output/playwright/continuous-20261129/beta328-release/respawn-failure-640-large.jpg) · [鍵盤驗收](../../output/playwright/continuous-20261129/beta328-release/verify-respawn.js.log)
+- 版本提交 `312e483`，Actions `46968022463` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,039,282 bytes。下一項核對繼續冒險後第一張地圖載入失敗時的存檔狀態、地名和重試焦點。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.328) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46968022463)
