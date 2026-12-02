@@ -496,12 +496,13 @@
 .ms-screen-card__details { color: #7a5d3f; font-size: 12px; }
 .ms-screen-card__details summary { cursor: pointer; }
 .ms-screen-card__details code { display: block; margin-top: 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
-.ms-screen-card--create {
+:is(.ms-screen-card--create, .ms-screen-card--save-upgrade) {
   grid-template-rows: minmax(0, 1fr) auto;
   max-height: min(calc(100vh - 32px), 650px);
   overflow: hidden;
 }
-.ms-create-content {
+.ms-create-content,
+.ms-screen-card__scroll-body {
   display: grid;
   align-content: start;
   gap: 12px;

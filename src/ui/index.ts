@@ -1681,16 +1681,23 @@ export function createUi(
         createRequested = false;
         const prompt = saveUpgradePrompt(view.saveUpgrade);
         const card = makeScreenCard(document, prompt.title, prompt.explanation);
-        card.append(makeElement(document, 'p', 'ms-screen-card__status', '存檔狀態：' + statusLabel(view.saveStatus)));
+        card.classList.add('ms-screen-card--save-upgrade');
+        const content = makeElement(document, 'div', 'ms-screen-card__scroll-body');
+        content.tabIndex = 0;
+        content.setAttribute('role', 'region');
+        content.setAttribute('aria-label', '存檔升級說明');
+        content.append(...card.children,
+          makeElement(document, 'p', 'ms-screen-card__status', '存檔狀態：' + statusLabel(view.saveStatus)));
         if (view.saveData) {
           const saved = view.saveData.player;
           const savedMapId = savedProgressDisplayMapId(view.saveData.location.mapId);
           const place = view.catalog.world.maps[savedMapId]?.name;
-          card.append(makeElement(document, 'p', 'ms-screen-card__save',
+          content.append(makeElement(document, 'p', 'ms-screen-card__save',
             '待確認進度：' + saved.name + '・Lv.' + saved.level + ' ' + playerClassLabel(saved) + (place ? '・' + place : '')));
         }
-        if (view.saveMessage) card.append(makeElement(document, 'p', 'ms-warning', view.saveMessage));
-        card.append(
+        if (view.saveMessage) content.append(makeElement(document, 'p', 'ms-warning', view.saveMessage));
+        const actions = makeElement(document, 'div', 'ms-screen-card__actions');
+        actions.append(
           makeButton(document, prompt.confirmLabel, 'confirm-save-upgrade', {
             className: 'ms-button ms-button--primary',
           }),
@@ -1698,6 +1705,7 @@ export function createUi(
             className: 'ms-button ms-button--secondary',
           }),
         );
+        card.append(content, actions);
         screenLayer.hidden = false;
         screenLayer.append(card);
         return;
