@@ -1681,7 +1681,7 @@ export function createUi(
         createRequested = false;
         const prompt = saveUpgradePrompt(view.saveUpgrade);
         const card = makeScreenCard(document, prompt.title, prompt.explanation);
-        card.classList.add('ms-screen-card--save-upgrade');
+        card.classList.add('ms-screen-card--save-choices');
         const content = makeElement(document, 'div', 'ms-screen-card__scroll-body');
         content.tabIndex = 0;
         content.setAttribute('role', 'region');
@@ -1871,11 +1871,20 @@ export function createUi(
           card.append(buildRosterManager(document, view, dispatchDraft));
         }
         if (view.legacyImportAvailable) {
-          card.append(
-            makeElement(document, 'p', 'ms-screen-card__save', view.legacyImportMessage ?? '找到這台裝置保留的舊版進度。'),
-            makeButton(document, '匯入舊版進度', 'import-legacy-save', { className: 'ms-button ms-button--secondary' }),
+          card.classList.add('ms-screen-card--save-choices');
+          const content = makeElement(document, 'div', 'ms-screen-card__scroll-body');
+          content.append(...card.children);
+          const importFooter = makeElement(document, 'div', 'ms-screen-card__save-actions');
+          const importActions = makeElement(document, 'div', 'ms-screen-card__actions');
+          importActions.append(
+            makeButton(document, '匯入舊版進度', 'import-legacy-save', { className: 'ms-button ms-button--primary' }),
             makeButton(document, '暫不匯入', 'dismiss-legacy-import', { className: 'ms-button ms-button--secondary' }),
           );
+          importFooter.append(
+            makeElement(document, 'p', 'ms-screen-card__save', view.legacyImportMessage ?? '找到這台裝置保留的舊版進度。'),
+            importActions,
+          );
+          card.append(content, importFooter);
         } else if (view.legacyImportMessage) {
           card.append(makeElement(document, 'p', 'ms-screen-card__save', view.legacyImportMessage));
         }

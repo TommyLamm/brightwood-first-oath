@@ -496,7 +496,7 @@
 .ms-screen-card__details { color: #7a5d3f; font-size: 12px; }
 .ms-screen-card__details summary { cursor: pointer; }
 .ms-screen-card__details code { display: block; margin-top: 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
-:is(.ms-screen-card--create, .ms-screen-card--save-upgrade) {
+:is(.ms-screen-card--create, .ms-screen-card--save-choices) {
   grid-template-rows: minmax(0, 1fr) auto;
   max-height: min(calc(100vh - 32px), 650px);
   overflow: hidden;
@@ -510,6 +510,7 @@
   padding: 6px;
   scroll-padding-block: 6px;
 }
+.ms-screen-card__save-actions { display: grid; gap: 6px; }
 .ms-route-loadout { display: flex; flex-wrap: wrap; gap: 7px; }
 .ms-route-loadout__entry, .ms-route-specializations li {
   display: flex;
