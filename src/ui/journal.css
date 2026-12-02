@@ -430,6 +430,17 @@
 .ms-panel__header { padding: 12px 16px; border-bottom: 2px solid #947247; background: var(--leather); color: #f6e4bf; }
 .ms-panel__title h2 { color: #f8e6bf; font-size: 17px; }
 .ms-panel__body { padding: 18px; scrollbar-color: #9d7d50 #e8d2ac; }
+.ms-panel__save-retry {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 16px;
+  border-bottom: 1px solid #b28e61;
+  background: #f1e0ba;
+}
+.ms-panel__save-retry .ms-warning { flex: 1 1 210px; margin: 0; font-size: inherit; }
 .ms-dialogue-actions { display: grid; flex: 0 0 auto; padding: 8px 18px 12px; border-top: 1px solid #c5a879; }
 .ms-panel__body[data-focus="dialogue-content"]:focus-visible { outline: 2px solid #326957; outline-offset: -2px; }
 .ms-panel__body :is(h3, h4, strong), .ms-section-title h3 { color: #513b24; }

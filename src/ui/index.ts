@@ -797,6 +797,13 @@ export function createUi(
   panelWarning.append(warningSymbol, document.createTextNode('攻擊將至，關閉面板躲避'));
   panelWarning.setAttribute('role', 'status');
   panelWarning.hidden = true;
+  const panelSaveRetry = makeElement(document, 'div', 'ms-panel__save-retry');
+  const panelSaveMessage = makeElement(document, 'p', 'ms-warning');
+  panelSaveMessage.setAttribute('role', 'status');
+  const panelRetryButton = makeButton(document, '重試保存', 'retry-save', { className: 'ms-button ms-button--small' });
+  panelRetryButton.dataset.focus = 'panel-retry-save';
+  panelSaveRetry.append(panelSaveMessage, panelRetryButton);
+  panelSaveRetry.hidden = true;
   panelHost.hidden = true;
   const screenLayer = makeElement(document, 'div', 'ms-screen-layer');
   screenLayer.hidden = true;
@@ -2031,14 +2038,23 @@ export function createUi(
     if (errorText.textContent !== error) errorText.textContent = error;
     const retryInDialog = view.saveStatus === 'saveError' && !screenLayer.hidden
       && screenLayer.querySelector('[data-ui-action="retry-save"]') !== null;
+    const retryInPanel = view.saveStatus === 'saveError' && screenLayer.hidden && view.panels.length > 0;
+    if (panelSaveRetry.hidden === retryInPanel) {
+      if (!retryInPanel && screenLayer.hidden && view.panels.length > 0 && panelSaveRetry.contains(document.activeElement)) {
+        panelHost.querySelector<HTMLElement>('[data-focus="panel-close"]')?.focus({ preventScroll: true });
+      }
+      panelSaveRetry.hidden = !retryInPanel;
+    }
+    const saveNotice = retryInPanel ? view.saveMessage || '進度尚未保存，請重試。' : '';
+    if (panelSaveMessage.textContent !== saveNotice) panelSaveMessage.textContent = saveNotice;
     // Keep recovery actions available without a permanent save badge occupying the HUD.
-    const hideFooter = retryInDialog
+    const hideFooter = retryInDialog || retryInPanel
       || (!view.error && !['loadError', 'saveError', 'conflict', 'localConflict'].includes(view.saveStatus));
     if (footer.hidden !== hideFooter) footer.hidden = hideFooter;
     const toastText = view.toast ?? '';
     const repeatsBossLootNotice = view.screen === 'playing' && view.pendingBossLoot !== undefined
       && view.defeatedBossName !== undefined && toastText === view.defeatedBossName + '已倒下。';
-    const hideToast = retryInDialog || !toastText || repeatsBossLootNotice;
+    const hideToast = retryInDialog || !toastText || repeatsBossLootNotice || (retryInPanel && toastText === saveNotice);
     const starterControls = view.starterControls ? view.saveData?.settings.bindings ?? DEFAULT_KEY_BINDINGS : null;
     if (starterControls && starterControls !== lastStarterControls) {
       toast.replaceChildren(...STARTER_CONTROL_TIPS.map((tip) => {
@@ -2267,7 +2283,7 @@ export function createUi(
           detail.open = openDetails.has(detail.dataset.detailId);
         }
       }
-      card.append(heading, body);
+      card.append(heading, panelSaveRetry, body);
       if (panel === 'dialogue') {
         const action = body.querySelector<HTMLButtonElement>('button[data-ui-action]:not(:disabled)');
         const details = action?.closest<HTMLElement>('.ms-dialogue-quest');
@@ -3012,8 +3028,12 @@ export function createUi(
           : '素材已就緒，正在整理地圖…';
       }
     }
+    const retryWasHidden = panelSaveRetry.hidden;
     renderFooter(view);
     renderPanel(view);
+    if (retryWasHidden && !panelSaveRetry.hidden && document.hasFocus() && document.activeElement === document.body) {
+      panelRetryButton.focus({ preventScroll: true });
+    }
     const panel = view.panels.at(-1);
     const previousPanel = previousView?.panels.at(-1);
     if (screenLayer.hidden && panel !== previousPanel) {
