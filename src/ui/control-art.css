@@ -29,6 +29,14 @@
 .maple-ui .ms-button--danger.ms-art-control { outline: 2px solid #9b4235; outline-offset: -3px; }
 .maple-ui .ms-category-bar { flex-wrap: wrap; }
 .maple-ui .ms-category-bar .ms-art-control { gap: 4px; }
+@media (min-width: 620px) and (max-height: 430px) {
+  .maple-ui .ms-panel[data-panel="inventory"] .ms-category-bar {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .maple-ui .ms-panel[data-panel="inventory"] .ms-category-bar .ms-chip { padding: 3px 4px !important; }
+  .maple-ui .ms-panel[data-panel="inventory"] .ms-category-bar .ms-control-icon { flex-basis: 20px; width: 20px; height: 20px; }
+}
 .maple-ui .ms-volume-control > .ms-control-icon { display: inline-block; }
 .maple-ui summary { cursor: pointer; }
 .maple-ui summary::marker { content: ''; }
