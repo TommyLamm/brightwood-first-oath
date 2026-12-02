@@ -812,6 +812,7 @@ export function createUi(
   toast.setAttribute('aria-live', 'polite');
   const footer = makeElement(document, 'footer', 'ms-footer');
   const errorText = makeElement(document, 'span', 'ms-footer__error');
+  errorText.setAttribute('role', 'status');
   const footerActions = makeElement(document, 'div', 'ms-footer__actions');
   footer.append(footerActions, errorText);
   footer.hidden = true;
@@ -2034,19 +2035,22 @@ export function createUi(
   const renderFooter = (view: UiSnapshot): void => {
     const hideFocusBanner = view.windowFocused !== false || view.screen !== 'playing';
     if (focusBanner.hidden !== hideFocusBanner) focusBanner.hidden = hideFocusBanner;
-    const error = view.error ?? '';
-    if (errorText.textContent !== error) errorText.textContent = error;
     const retryInDialog = view.saveStatus === 'saveError' && !screenLayer.hidden
       && screenLayer.querySelector('[data-ui-action="retry-save"]') !== null;
     const retryInPanel = view.saveStatus === 'saveError' && screenLayer.hidden && view.panels.length > 0;
+    const retryInWorld = view.saveStatus === 'saveError' && screenLayer.hidden && !retryInPanel && view.screen === 'playing';
+    const saveNotice = view.saveMessage || '進度尚未保存，請重試。';
+    const error = retryInWorld ? saveNotice : view.error ?? '';
+    if (errorText.textContent !== error) errorText.textContent = error;
+    footer.classList.toggle('ms-footer--save-retry', retryInWorld);
     if (panelSaveRetry.hidden === retryInPanel) {
       if (!retryInPanel && screenLayer.hidden && view.panels.length > 0 && panelSaveRetry.contains(document.activeElement)) {
         panelHost.querySelector<HTMLElement>('[data-focus="panel-close"]')?.focus({ preventScroll: true });
       }
       panelSaveRetry.hidden = !retryInPanel;
     }
-    const saveNotice = retryInPanel ? view.saveMessage || '進度尚未保存，請重試。' : '';
-    if (panelSaveMessage.textContent !== saveNotice) panelSaveMessage.textContent = saveNotice;
+    const panelNotice = retryInPanel ? saveNotice : '';
+    if (panelSaveMessage.textContent !== panelNotice) panelSaveMessage.textContent = panelNotice;
     // Keep recovery actions available without a permanent save badge occupying the HUD.
     const hideFooter = retryInDialog || retryInPanel
       || (!view.error && !['loadError', 'saveError', 'conflict', 'localConflict'].includes(view.saveStatus));
@@ -2054,7 +2058,8 @@ export function createUi(
     const toastText = view.toast ?? '';
     const repeatsBossLootNotice = view.screen === 'playing' && view.pendingBossLoot !== undefined
       && view.defeatedBossName !== undefined && toastText === view.defeatedBossName + '已倒下。';
-    const hideToast = retryInDialog || !toastText || repeatsBossLootNotice || (retryInPanel && toastText === saveNotice);
+    const hideToast = retryInDialog || !toastText || repeatsBossLootNotice
+      || ((retryInPanel || retryInWorld) && toastText === saveNotice);
     const starterControls = view.starterControls ? view.saveData?.settings.bindings ?? DEFAULT_KEY_BINDINGS : null;
     if (starterControls && starterControls !== lastStarterControls) {
       toast.replaceChildren(...STARTER_CONTROL_TIPS.map((tip) => {

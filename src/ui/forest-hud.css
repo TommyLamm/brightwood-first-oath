@@ -268,6 +268,13 @@
   pointer-events: auto;
 }
 .maple-ui .ms-footer__error { margin: 0; max-width: 100%; }
+.maple-ui .ms-footer--save-retry { grid-row: auto; justify-content: flex-start; font-size: 13px; }
+.ms-footer--save-retry .ms-footer__error {
+  order: -1;
+  flex: 1 1 145px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
 .maple-ui.is-pregame .ms-action-bar { visibility: hidden; }
 .maple-ui .ms-toast:not(.ms-toast--top) { bottom: calc(var(--edge) + 110px); }
 
@@ -338,7 +345,8 @@
   .maple-ui[data-reading-size="large"]:has(.ms-interaction-hint:not([hidden])) .ms-hud {
     bottom: calc(var(--edge) + 99px);
   }
-  .maple-ui:not(:has(.ms-boss-vitals:not([hidden]))) .ms-toast:not(.ms-toast--top) {
+  .maple-ui:not(:has(.ms-boss-vitals:not([hidden]), .ms-footer--save-retry:not([hidden]))) .ms-toast:not(.ms-toast--top),
+  .maple-ui:not(:has(.ms-boss-vitals:not([hidden]))) .ms-footer--save-retry {
     inset: var(--edge) auto auto var(--edge);
     max-width: calc(100% - var(--compact-quest-region-width) - 3 * var(--edge));
     transform: none;
