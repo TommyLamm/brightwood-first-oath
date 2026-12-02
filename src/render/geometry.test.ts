@@ -12,6 +12,7 @@ import {
   PLATFORM_TILE_DISPLAY_WIDTH,
   PLATFORM_TILE_SIDE_GUTTER,
   platformTilePositions,
+  portalCaptionOffset,
   portalFootAnchor,
   rendererViewportGeometry,
   segmentTileGeometry,
@@ -34,6 +35,15 @@ describe('renderer terrain geometry', () => {
     expect(labelYOutsideHud(label, viewport, hud)).toBe(374);
     expect(labelYOutsideHud({ ...label, x: 600 }, viewport, hud)).toBe(200);
     expect(labelYOutsideHud({ ...label, y: 390 }, viewport, hud)).toBe(390);
+  });
+
+  it('lifts a portal label and its marker above an overlapping shortcut', () => {
+    const viewport = { x: 0, y: 0, width: 960, height: 540 };
+    const shortcut = { x: .03, y: .34, width: .19, height: .12 };
+    const label = { x: 110, y: 178, width: 80, height: 14 };
+    expect(portalCaptionOffset(label, 161, viewport, shortcut)).toBeCloseTo(-12.4);
+    expect(portalCaptionOffset({ ...label, x: 260 }, 161, viewport, shortcut)).toBe(0);
+    expect(portalCaptionOffset(label, 161, viewport)).toBe(0);
   });
 
   it('keeps world layers at their fixed depth order', () => {

@@ -57,6 +57,7 @@ import {
   PLATFORM_TILE_DISPLAY_HEIGHT,
   PLATFORM_TILE_DISPLAY_WIDTH,
   platformTilePositions,
+  portalCaptionOffset,
   portalFootAnchor,
   rendererViewportGeometry,
   segmentTileGeometry,
@@ -94,7 +95,12 @@ type MapVisual = {
   backgrounds: Phaser.GameObjects.TileSprite[];
   environmentLayers: Phaser.GameObjects.Container[];
   environmentTextureKeys: Set<string>;
-  portalSprites: Map<string, Phaser.GameObjects.Sprite>;
+  portalVisuals: Map<string, {
+    sprite: Phaser.GameObjects.Sprite;
+    label?: Phaser.GameObjects.Text;
+    labelY: number;
+    markerY: number;
+  }>;
   npcSprites: Map<string, {
     imageKey: string;
     nameText: Phaser.GameObjects.Text;
@@ -818,7 +824,7 @@ export function createWorldRenderer(
       layers.push(decorations);
     }
     const environmentTextureKeys = new Set<string>();
-    const portalSprites: MapVisual['portalSprites'] = new Map();
+    const portalVisuals: MapVisual['portalVisuals'] = new Map();
     const npcSprites: MapVisual['npcSprites'] = new Map();
 
     try {
@@ -914,13 +920,14 @@ export function createWorldRenderer(
     for (const portal of map.portals) {
       const anchor = portalFootAnchor(portal);
       const sprite = addStaticSprite(terrainLayer, 'env:portal', anchor.x, anchor.y).setOrigin(anchor.originX, anchor.originY);
-      portalSprites.set(portal.id, sprite);
+      const portalImage = assets.images.get('env:portal')!;
+      const labelY = anchor.y - portalImage.displayHeight - 8;
+      let label: Phaser.GameObjects.Text | undefined;
       const destination = catalog.world.maps[portal.targetMapId];
       if (destination) {
-        const portalImage = assets.images.get('env:portal')!;
-        const label = scene.add.text(
+        label = scene.add.text(
           anchor.x,
-          anchor.y - portalImage.displayHeight - 8,
+          labelY,
           `前往${destination.name}`,
           {
             resolution: WORLD_TEXT_RESOLUTION,
@@ -937,6 +944,7 @@ export function createWorldRenderer(
         foregroundLayer.add(label);
         label.setDepth(anchor.y + 0.1);
       }
+      portalVisuals.set(portal.id, { sprite, label, labelY, markerY: labelY - 30 });
       environmentTextureKeys.add('env:portal');
     }
     for (const placement of map.npcs) {
@@ -957,7 +965,7 @@ export function createWorldRenderer(
       text.setDepth(placement.y + 0.1);
     }
     void effectLayer;
-    return { map, backgrounds, environmentLayers: layers, environmentTextureKeys, portalSprites, npcSprites };
+    return { map, backgrounds, environmentLayers: layers, environmentTextureKeys, portalVisuals, npcSprites };
     } catch (error) {
       for (const background of backgrounds) background.destroy();
       for (const layer of layers) layer.destroy(true);
@@ -1489,15 +1497,24 @@ export function createWorldRenderer(
     const contextPortal = contextKey?.startsWith('portal:') && activeVisual.map.portals.find(({ id }) => 'portal:' + id === contextKey);
     if (contextPortal && isInViewport(contextPortal)) drawContextFocus(guidanceGraphics, contextPortal, 50);
 
+    let questExitCaptionOffset = 0;
     for (const portal of activeVisual.map.portals) {
       const locked = snapshot.lockedPortalIds?.includes(portal.id) === true;
-      const sprite = activeVisual.portalSprites.get(portal.id)!;
+      const { sprite, label, labelY, markerY } = activeVisual.portalVisuals.get(portal.id)!;
       const alpha = locked ? .58 : 1;
       if (sprite.alpha !== alpha) sprite.setAlpha(alpha);
+      let captionOffset = 0;
+      if (label) {
+        if (snapshot.leftActionBounds) {
+          const bounds = { x: label.x - label.width / 2, y: labelY - label.height, width: label.width, height: label.height };
+          captionOffset = portalCaptionOffset(bounds, markerY, viewport, snapshot.leftActionBounds);
+        }
+        const y = labelY + captionOffset;
+        if (label.y !== y) label.setY(y);
+      }
+      if (portal.id === snapshot.questExitId) questExitCaptionOffset = captionOffset;
       if (!locked || !isInViewport(portal)) continue;
-      const portalImage = assets.images.get('env:portal')!;
-      const anchor = portalFootAnchor(portal);
-      drawPortalLock(guidanceGraphics, anchor.x, anchor.y - portalImage.displayHeight - 38);
+      drawPortalLock(guidanceGraphics, portal.x, markerY + captionOffset);
     }
 
     const showEdgeLabel = (label: string, { x, y, direction }: QuestEdgeTarget['cue'], text = questEdgeLabel): void => {
@@ -1539,9 +1556,8 @@ export function createWorldRenderer(
     };
     const climbEdge = climbEntrance && questEdgeCue(climbEntrance, viewport, snapshot);
     if (questExit) {
-      const anchor = portalFootAnchor(questExit);
-      const portalImage = assets.images.get('env:portal')!;
-      const point = { x: anchor.x, y: anchor.y - portalImage.displayHeight - 38 };
+      const markerY = activeVisual.portalVisuals.get(questExit.id)!.markerY;
+      const point = { x: questExit.x, y: markerY + questExitCaptionOffset };
       const cue = questExitCue(point, viewport, snapshot);
       drawQuestCue(guidanceGraphics, 'portal', cue.x, cue.y, cue.direction);
       const destination = catalog.world.maps[questExit.targetMapId];
