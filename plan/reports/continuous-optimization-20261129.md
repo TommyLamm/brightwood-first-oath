@@ -393,3 +393,9 @@
 - `c6143ac` 讓 Esc 可從音量滑桿關閉設定。 `0a5e7ff` 讓購買與出售數量欄位遵循相同的面板關閉操作。
 - Node 24.22.1 完整測試 109 檔、928 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 以方向鍵將總音量由 80% 調至 75%，將小紅藥水購買數量與霜牙出售數量由 1 調至 2。三個控制項取得焦點時均以 Esc 關閉面板，金幣維持原額。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta314-release/validation.log) · [音量操作](../../output/playwright/continuous-20261129/beta314-release/verify-escape.js.log) · [買賣操作](../../output/playwright/continuous-20261129/beta314-release/verify-quantity.js.log)
 - 版本提交 `cc31541`，Actions `46857842558` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,037,012 bytes。下一項核對建立角色的一轉等級說法與鍵盤流程。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.314) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46857842558)
+
+## v1.0.0-beta.315・建立角色的一轉說明與職業選項
+
+- `c1a0b13` 說明一轉領獎後至少升至 Lv.10。 `988b5cb` 讓職業按鈕使用文字作可讀名稱，保留原有職業圖示。
+- Node 24.22.1 完整測試 109 檔、928 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 較大字級驗過可讀名稱、法師選取後焦點、確認與取消按鈕的位置，並輸入中文名稱後按 Enter 建立角色和進入營地。用 Chrome 無障礙樹核對名稱，未使用實體螢幕閱讀器。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta315-release/validation.log) · [建立角色畫面](../../output/playwright/continuous-20261129/beta315-release/create-screen.jpg) · [可讀名稱與輸入](../../output/playwright/continuous-20261129/beta315-release/verify-create.js.log)
+- 版本提交 `4f5759b`，Actions `46859426543` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,037,047 bytes。下一項核對區域圖的怪物名稱及任務指引。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.315) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46859426543)
