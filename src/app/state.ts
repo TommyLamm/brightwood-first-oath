@@ -252,11 +252,18 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
     && (mapId === 'ruins-bell-sanctum' && gameplay.bossResult && state.screen === 'result'
       || saveData?.visitedMaps.includes('town') === true);
   const returnMapName = mapId ? catalog.world.maps[returnDestination(mapId).mapId]?.name : undefined;
-  const returnBlockMessage = canReturnTown ? undefined
+  let returnBlockMessage = canReturnTown ? undefined
     : mapId === 'town' ? '目前已在木葉鎮。'
-      : gameplay && map?.boss && !gameplay.bossResult && returnMapName
-        ? '擊敗首領後可直接返回' + returnMapName + '。'
-        : '目前狀態不允許直接返回。';
+      : '目前狀態不允許直接返回。';
+  if (!canReturnTown && gameplay && saveData && map?.boss && !gameplay.bossResult && returnMapName) {
+    returnBlockMessage = '擊敗首領後可直接返回' + returnMapName + '。';
+    const exit = map.portals.find((portal) => !isPortalLocked(saveData, portal));
+    const exitMap = exit && catalog.world.maps[exit.targetMapId];
+    if (exit && exitMap) {
+      const side = exit.x < map.width / 2 ? '左側' : '右側';
+      returnBlockMessage += '現在可從地圖' + side + '出口退回' + exitMap.name + '。';
+    }
+  }
   const respawnMapName = state.screen === 'dead' && saveData
     ? catalog.world.maps[respawnDestination(saveData.visitedMaps).mapId]?.name : undefined;
   const groundLoot = gameplay?.bossResult

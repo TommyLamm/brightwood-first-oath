@@ -700,7 +700,7 @@ describe('app gameplay vertical slice', () => {
     expect(inBattle).toMatchObject({
       canReturnTown: false,
       returnMapName: '雪痕海岸',
-      returnBlockMessage: '擊敗首領後可直接返回雪痕海岸。',
+      returnBlockMessage: '擊敗首領後可直接返回雪痕海岸。現在可從地圖左側出口退回霜松隘道。',
     });
     const spawn = catalog.world.maps['frost-tide-cavern']!.monsters.find(({ monsterId }) => monsterId === 'frost-tide-warden')!;
     const warden = gameplay.monsters.find(({ monsterId }) => monsterId === 'frost-tide-warden')!;

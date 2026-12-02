@@ -48,7 +48,7 @@ describe('Ruins Bell Keeper app integration', () => {
     expect(inBattle).toMatchObject({
       canReturnTown: false,
       returnMapName: '潮痕營站',
-      returnBlockMessage: '擊敗首領後可直接返回潮痕營站。',
+      returnBlockMessage: '擊敗首領後可直接返回潮痕營站。現在可從地圖左側出口退回回聲長廊。',
     });
 
     gameplay.bossResult = true;
