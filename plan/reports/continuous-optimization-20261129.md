@@ -387,3 +387,9 @@
 - `2985897` 在梯下顯示通往潮痕營站的攀爬鍵，並保留地面出口的目的地。 `9dabd89` 讓航路名稱與箭頭避開返回木葉鎮按鈕。
 - Node 24.22.1 完整測試 109 檔、928 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 較大字級實測地面按 Space 返回雪痕海岸，回到砂岸後攀上短梯並前往潮痕營站。另以未領獎的存檔確認鎖定提示與回報對象，按 Space 後留在原地。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta313-release/validation.log) · [梯口與航路名稱](../../output/playwright/continuous-20261129/beta313-release/two-exits-under-ladder.jpg) · [鎖定航路](../../output/playwright/continuous-20261129/beta313-release/verify-locked.js.log)
 - 版本提交 `496955c`，Actions `46820458841` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,036,989 bytes。下一項核對音量滑桿取得焦點時的 Esc 行為。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.313) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46820458841)
+
+## v1.0.0-beta.314・鍵盤離開數值控制項
+
+- `c6143ac` 讓 Esc 可從音量滑桿關閉設定。 `0a5e7ff` 讓購買與出售數量欄位遵循相同的面板關閉操作。
+- Node 24.22.1 完整測試 109 檔、928 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 以方向鍵將總音量由 80% 調至 75%，將小紅藥水購買數量與霜牙出售數量由 1 調至 2。三個控制項取得焦點時均以 Esc 關閉面板，金幣維持原額。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta314-release/validation.log) · [音量操作](../../output/playwright/continuous-20261129/beta314-release/verify-escape.js.log) · [買賣操作](../../output/playwright/continuous-20261129/beta314-release/verify-quantity.js.log)
+- 版本提交 `cc31541`，Actions `46857842558` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,037,012 bytes。下一項核對建立角色的一轉等級說法與鍵盤流程。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.314) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46857842558)
