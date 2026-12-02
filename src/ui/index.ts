@@ -1,6 +1,6 @@
 import './styles.css';
 import { classActionSkill, classPortrait, classSkillNames, combatSlotIconKey, playerClassLabel, equipmentJobLabel } from './class-presentation.js';
-import { buildRosterManager } from './roster-manager.js';
+import { buildRosterManager, placeRosterTransferNotice } from './roster-manager.js';
 import { specializationPanel } from './specialization-panel.js';
 import { isSpecialization, playerSkillRank, specializationMentors, specializations } from '../content/rules/specializations.js';
 import { canEquipForJob, effectiveJob, jobs, resolveSkillSlot } from '../content/rules/jobs.js';
@@ -2053,9 +2053,9 @@ export function createUi(
       const controls = Array.from(roster.querySelectorAll<HTMLElement>('[data-focus]:not(:disabled)'));
       const target = controls.find((control) => control.dataset.focus === focusKey)
         ?? controls.find((control) => control.dataset.focus === groupKey);
-      const row = target?.closest('.ms-roster-item');
-      const notice = row && roster.querySelector('.ms-roster-status');
-      if (row && notice) row.append(notice);
+      const row = target?.closest<HTMLElement>('.ms-roster-item');
+      const notice = row && roster.querySelector<HTMLElement>('.ms-roster-status');
+      if (row && notice) placeRosterTransferNotice(row, notice);
       const card = roster.closest('.ms-screen-card');
       if (card) card.scrollTop = cardScrollTop;
       roster.scrollTop = scrollTop;

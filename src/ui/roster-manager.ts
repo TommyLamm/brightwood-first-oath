@@ -68,13 +68,16 @@ export function buildRosterManager(document: Document, view: UiSnapshot, dispatc
         button('刪除角色並保留恢復備份', () => ({ type: 'delete', characterId, confirmation: confirm.value }), group, !!profile.deletedCharacter);
         const list = (from: 'bag' | 'warehouse'): void => {
           const stacks = from === 'bag' ? player.bag : profile.warehouse ?? [];
+          const area = document.createElement('section');
+          area.dataset.rosterList = from;
           const title = document.createElement('h4');
           title.textContent = from === 'bag' ? `${player.name}的背包（${stacks.length}/${BAG_CAPACITY}）` : `共享倉庫（${stacks.length}/${WAREHOUSE_CAPACITY}）`;
-          group.append(title);
+          title.tabIndex = -1;
+          area.append(title);
           if (!stacks.length) {
             const empty = document.createElement('p');
             empty.textContent = '目前沒有物品';
-            group.append(empty);
+            area.append(empty);
           }
           stacks.forEach((stack, index) => {
             const item = view.catalog.rules.items[stack.itemId]!;
@@ -94,8 +97,9 @@ export function buildRosterManager(document: Document, view: UiSnapshot, dispatc
               control.dataset.focus = `roster-transfer:${characterId}:${from}:${index}:${stack.itemId}:${quantity === 1 ? 'one' : 'stack'}`;
               control.dataset.rosterGroup = 'roster-section:' + characterId;
             }
-            group.append(row);
+            area.append(row);
           });
+          group.append(area);
         };
         list('bag');
         list('warehouse');
@@ -115,4 +119,29 @@ export function buildRosterManager(document: Document, view: UiSnapshot, dispatc
   });
   root.className = 'ms-roster-manager';
   return root;
+}
+
+export function placeRosterTransferNotice(row: HTMLElement, notice: HTMLElement): void {
+  const document = row.ownerDocument;
+  const feedback = document.createElement('div');
+  feedback.className = 'ms-roster-item__feedback';
+  feedback.append(notice);
+  const destination = row.closest<HTMLElement>('[data-roster-list]')?.dataset.rosterList === 'bag' ? 'warehouse' : 'bag';
+  const area = row.closest('details')?.querySelector<HTMLElement>(
+    destination === 'warehouse' ? '[data-roster-list="warehouse"]' : '[data-roster-list="bag"]',
+  );
+  const heading = area?.querySelector<HTMLElement>('h4');
+  if (area && heading) {
+    const review = document.createElement('button');
+    review.type = 'button';
+    review.className = 'ms-button ms-button--small';
+    review.textContent = destination === 'warehouse' ? '查看共享倉庫' : '查看角色背包';
+    review.addEventListener('click', () => {
+      const target = area.querySelector<HTMLButtonElement>('button:not(:disabled)') ?? heading;
+      heading.scrollIntoView({ block: 'start' });
+      target.focus();
+    });
+    feedback.append(review);
+  }
+  row.append(feedback);
 }
