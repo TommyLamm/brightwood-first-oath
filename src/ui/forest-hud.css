@@ -358,6 +358,31 @@
     max-width: calc(100% - var(--compact-quest-region-width) - 3 * var(--edge));
     transform: none;
   }
+
+  .maple-ui:has(.ms-boss-vitals:not([hidden])) {
+    --compact-boss-profile-width: 112px;
+  }
+  .maple-ui .ms-boss-vitals:not([hidden]) {
+    max-width: calc(100cqw - var(--compact-quest-region-width) - var(--compact-boss-profile-width) - 4 * var(--edge));
+  }
+  .maple-ui:has(.ms-boss-vitals:not([hidden])) .ms-bottom-bar > .ms-profile {
+    position: absolute;
+    inset: var(--edge) auto auto var(--edge);
+    grid-area: auto;
+    width: var(--compact-boss-profile-width);
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 26px auto 4px;
+    gap: 3px;
+  }
+  .maple-ui:has(.ms-boss-vitals:not([hidden])) .ms-profile__portrait { width: 30px; height: 26px; }
+  .maple-ui:has(.ms-boss-vitals:not([hidden])) .ms-profile__main { grid-area: 2 / 1; }
+  .maple-ui:has(.ms-boss-vitals:not([hidden])) .ms-profile__heading strong { font-size: 13px; }
+  .maple-ui:has(.ms-boss-vitals:not([hidden])) .ms-profile .ms-meter:not(.ms-meter--exp) { height: auto; padding: 0; }
+  .maple-ui:has(.ms-boss-vitals:not([hidden])) .ms-profile .ms-meter:not(.ms-meter--exp) .ms-meter__label { position: static; }
+  .maple-ui:has(.ms-boss-vitals:not([hidden])) .ms-profile .ms-meter:not(.ms-meter--exp) .ms-meter__track { height: 7px; }
+  .maple-ui:has(.ms-boss-vitals:not([hidden])) .ms-profile > .ms-meter--exp { grid-row: 3; }
+  .maple-ui:has(.ms-boss-vitals:not([hidden])) .ms-action-bar { top: calc(var(--edge) + 136px); bottom: auto; }
 }
 
 @container (min-width: 576px) and (max-width: 760px) and (max-height: 400px) {
