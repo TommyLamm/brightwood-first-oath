@@ -855,6 +855,7 @@ export function createUi(
 
   let currentView: UiSnapshot | null = null;
   let lastScreenSignature = '';
+  let rosterTransferFocus: { focusKey: string; groupKey: string; scrollTop: number; cardScrollTop: number } | null = null;
   let playerProfileView: ReturnType<typeof makePlayerProfileView> | null | undefined;
   let lastMapCoins: number | null = null;
   let lastQuestTracker: {
@@ -1626,6 +1627,16 @@ export function createUi(
     });
     if (signature === lastScreenSignature) return;
     lastScreenSignature = signature;
+    if (!showTitle) rosterTransferFocus = null;
+    const active = document.activeElement;
+    if (showTitle && active instanceof HTMLElement && active.dataset.focus && active.dataset.rosterGroup) {
+      rosterTransferFocus = {
+        focusKey: active.dataset.focus,
+        groupKey: active.dataset.rosterGroup,
+        scrollTop: active.closest('.ms-roster-manager')?.scrollTop ?? 0,
+        cardScrollTop: active.closest('.ms-screen-card')?.scrollTop ?? 0,
+      };
+    }
     preserveFocus(screenLayer, () => {
       const specializationPreviewOpen = showCreate
         && screenLayer.querySelector<HTMLDetailsElement>('.ms-route-specializations')?.open === true;
@@ -2033,6 +2044,20 @@ export function createUi(
         makeElement(document, 'p', 'ms-warning', view.saveMessage || '角色進度尚未保存。'),
         makeButton(document, '重試保存', 'retry-save', { className: 'ms-button ms-button--primary' }),
       );
+    }
+    const roster = screenLayer.querySelector<HTMLElement>('.ms-roster-manager');
+    if (roster && rosterTransferFocus && document.hasFocus()
+      && !['saving', 'saveError'].includes(view.saveStatus)) {
+      const { focusKey, groupKey, scrollTop, cardScrollTop } = rosterTransferFocus;
+      rosterTransferFocus = null;
+      const controls = Array.from(roster.querySelectorAll<HTMLElement>('[data-focus]:not(:disabled)'));
+      const target = controls.find((control) => control.dataset.focus === focusKey)
+        ?? controls.find((control) => control.dataset.focus === groupKey);
+      const card = roster.closest('.ms-screen-card');
+      if (card) card.scrollTop = cardScrollTop;
+      roster.scrollTop = scrollTop;
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: 'nearest' });
     }
     modalFocus.sync();
   };

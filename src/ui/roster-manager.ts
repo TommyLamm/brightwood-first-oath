@@ -12,6 +12,7 @@ function rosterSection(
   const section = document.createElement('details');
   const summary = document.createElement('summary');
   summary.textContent = label;
+  summary.dataset.focus = 'roster-section:' + key;
   section.append(summary);
   let built = false;
   const populate = (): void => {
@@ -35,10 +36,11 @@ function rosterSection(
 export function buildRosterManager(document: Document, view: UiSnapshot, dispatch: (draft: CommandDraft) => void): HTMLElement {
   const profile = view.profile!;
   const blocked = view.characterBusy === true || ['saving', 'saveError', 'conflict', 'localConflict'].includes(view.saveStatus);
-  const button = (label: string, action: () => ProfileAction, parent: HTMLElement, disabled = false): void => {
+  const button = (label: string, action: () => ProfileAction, parent: HTMLElement, disabled = false): HTMLButtonElement => {
     const node = document.createElement('button'); node.type = 'button'; node.className = 'ms-button ms-button--secondary';
     node.textContent = label; node.disabled = blocked || disabled;
     node.addEventListener('click', () => dispatch({ type: 'manageProfile', payload: action() })); parent.append(node);
+    return node;
   };
   const input = (label: string, parent: HTMLElement, maxLength: number, initial = ''): HTMLInputElement => {
     const wrap = document.createElement('label'); wrap.textContent = label;
@@ -87,8 +89,10 @@ export function buildRosterManager(document: Document, view: UiSnapshot, dispatc
             if (item.kind === 'quest') row.title = '任務物品無法轉移';
             row.append(icon, label);
             for (const quantity of stack.quantity > 1 ? [1, stack.quantity] : [1]) {
-              button((from === 'bag' ? '存入 ' : '取回 ') + quantity,
+              const control = button((from === 'bag' ? '存入 ' : '取回 ') + quantity,
                 () => ({ type: 'transfer', from, characterId, index, itemId: stack.itemId, quantity }), row, item.kind === 'quest');
+              control.dataset.focus = `roster-transfer:${characterId}:${from}:${index}:${stack.itemId}:${quantity === 1 ? 'one' : 'stack'}`;
+              control.dataset.rosterGroup = 'roster-section:' + characterId;
             }
             group.append(row);
           });
