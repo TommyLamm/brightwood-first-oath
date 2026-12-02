@@ -461,3 +461,10 @@
 - `3ab60fc` 將轉移失敗原因放到操作的物品旁。`8a6ad32` 加入跳轉至目的地的按鈕，讓玩家可就近存入或取回物品以騰出空位。
 - Node 24.22.1 完整測試 109 檔、929 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 較大字級實測兩個方向。滿倉的取回動作由原先 21 次 Tab 改為兩次 Tab 再按 Enter。滿背包則以一次 Tab、Enter 到存入。兩次拒絕都保留舊檔，騰出空位後已保存。實體音訊、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta325-release/validation.log) · [滿倉](../../output/playwright/continuous-20261129/beta325-release/verify-full.js.log) · [滿背包](../../output/playwright/continuous-20261129/beta325-release/verify-full-bag.js.log)
 - 版本提交 `447e037`，Actions `46961557173` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,038,580 bytes。下一項取樣遠古遺跡換圖與重返首領房的載入和幀率。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.325) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46961557173)
+
+## v1.0.0-beta.326・首領戰提示與徒步退路
+
+- `7e9b2b7` 把首領戰的提示移至血條下方。`3f0f8dc` 在直返鎖定時，也寫出可用的徒步退路。
+- Node 24.22.1 完整測試 109 檔、929 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 以 960×540、640×360 較大字級驗過魔力不足提示避開任務追蹤欄，並在誓鐘內殿對照圖鑑與直返按鈕的說明，按 Space 徒步返回回聲長廊。其餘首領未在此版本逐一試退。實體音訊、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta326-release/validation.log) · [魔力提示](../../output/playwright/continuous-20261129/beta326-release/boss-mana-feedback-960-large.jpg) · [圖鑑退路](../../output/playwright/continuous-20261129/beta326-release/boss-retreat-atlas-960-large.jpg)
+- beta.325 在 960×540 以同一隔離存檔往返回聲長廊與誓鐘內殿 24 次，約 72 秒。換圖中位數 60 毫秒、p95 97 毫秒，三段 52.4–52.9 FPS，無頁面錯誤。樣本未深入首領戰，也未用於判定長時間記憶體趨勢。[效能樣本](../../output/playwright/continuous-20261129/sanctum-soak-beta325/verify-soak.js.log)
+- 版本提交 `7f1da6a`，Actions `46964234580` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,038,767 bytes。下一項確認 640×360 首領房入口附近的角色資訊遮擋。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.326) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46964234580)
