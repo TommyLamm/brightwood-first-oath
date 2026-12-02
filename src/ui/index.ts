@@ -4535,6 +4535,7 @@ function buildSettingsPanel(document: Document, view: UiSnapshot, state: PanelBu
   const muteButton = makeButton(document, settings.muted ? '取消靜音' : '靜音', 'settings-mute', {
     className: 'ms-button ms-button--secondary',
     title: settings.muted ? '取消遊戲靜音' : '靜音遊戲音樂與音效',
+    data: { focus: 'settings-mute' },
   });
   muteButton.setAttribute('aria-describedby', 'brightwood-first-oath-audio-settings-note');
   parent.append(muteButton);
