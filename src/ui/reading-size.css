@@ -33,6 +33,10 @@
   font-size: 14px;
 }
 
+.maple-ui[data-reading-size="large"] .ms-panel__warning {
+  font-size: 14px;
+}
+
 .maple-ui[data-reading-size="large"] .ms-boss-vitals {
   flex-basis: clamp(170px, 24cqw, 290px);
 }

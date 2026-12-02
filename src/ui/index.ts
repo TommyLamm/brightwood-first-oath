@@ -794,7 +794,7 @@ export function createUi(
   const panelWarning = makeElement(document, 'span', 'ms-panel__warning');
   const warningSymbol = makeElement(document, 'span', 'ms-panel__warning-symbol', '!');
   warningSymbol.setAttribute('aria-hidden', 'true');
-  panelWarning.append(warningSymbol, document.createTextNode('位於攻擊預警區'));
+  panelWarning.append(warningSymbol, document.createTextNode('攻擊將至，關閉面板躲避'));
   panelWarning.setAttribute('role', 'status');
   panelWarning.hidden = true;
   panelHost.hidden = true;
