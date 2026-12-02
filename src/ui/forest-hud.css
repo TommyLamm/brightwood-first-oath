@@ -375,7 +375,9 @@
     grid-template-rows: 26px auto 4px;
     gap: 3px;
   }
-  .maple-ui:has(.ms-boss-vitals:not([hidden])) .ms-profile__portrait { width: 30px; height: 26px; }
+  .maple-ui:has(.ms-boss-vitals:not([hidden])) .ms-profile__portrait { height: 26px; }
+  .maple-ui:has(.ms-boss-vitals:not([hidden])) .ms-profile__hero { width: 32px; left: 0; }
+  .maple-ui:has(.ms-boss-vitals:not([hidden])) .ms-profile__guard { inset-inline-start: 34px; white-space: nowrap; }
   .maple-ui:has(.ms-boss-vitals:not([hidden])) .ms-profile__main { grid-area: 2 / 1; }
   .maple-ui:has(.ms-boss-vitals:not([hidden])) .ms-profile__heading strong { font-size: 13px; }
   .maple-ui:has(.ms-boss-vitals:not([hidden])) .ms-profile .ms-meter:not(.ms-meter--exp) { height: auto; padding: 0; }
