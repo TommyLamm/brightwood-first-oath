@@ -1722,7 +1722,10 @@ export function createUi(
           });
           button.dataset.focus = 'choose-route-' + route;
           button.setAttribute('aria-pressed', String(route === plannedJobDraft));
-          button.append(makeInterfaceIcon(document,view,route === 'swordsman' ? 'skill:heavy-strike' : 'skill:' + jobs[route].basicSkill,jobs[route].name,'ms-route-icon'));
+          const icon = makeInterfaceIcon(document, view,
+            route === 'swordsman' ? 'skill:heavy-strike' : 'skill:' + jobs[route].basicSkill, '', 'ms-route-icon');
+          icon.setAttribute('aria-hidden', 'true');
+          button.append(icon);
           routes.append(button);
         }
         content.append(routes);
