@@ -418,3 +418,10 @@
 - `be028be` 將升級與暫時遊玩的動作留在說明捲動區外。 `1457e12` 讓標題的匯入和略過選項完整可見。
 - Node 24.22.1 完整測試 109 檔、928 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 較大字級驗過鍵盤略過與匯入、捲動升級說明、備份與格式 9 重載。隔離格式 8 原件及其備份逐字比對一致。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta318-release/validation.log) · [匯入畫面](../../output/playwright/continuous-20261129/beta318-release/legacy-import-640-large.jpg) · [升級畫面](../../output/playwright/continuous-20261129/beta318-release/save-upgrade-640-large.jpg)
 - 版本提交 `c51b909`，Actions `46863829612` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,037,250 bytes。下一項查驗多分頁存檔衝突和鍵盤復原。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.318) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46863829612)
+
+## v1.0.0-beta.319・換圖重試與圖鑑出口指引
+
+- `0c5c279` 讓換圖失敗提示交代目的地、進度保留及重試方式。`7ef9f9f` 讓圖鑑在任務已可回報時顯示領獎對象。
+- Node 24.22.1 完整測試 109 檔、928 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 較大字級攔截嫩芽林道素材，失敗後存檔逐字一致，重試抵達後寫入目的地。琥珀砂岸的圖鑑出口及追蹤欄均指名琉砂。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta319-release/validation.log) · [換圖失敗](../../output/playwright/continuous-20261129/beta319-release/failed-exit-640-large.jpg) · [圖鑑出口](../../output/playwright/continuous-20261129/beta319-release/atlas-gate-ready.jpg)
+- beta.318 的兩分頁測試保住了較新的本機存檔，舊分頁可用鍵盤重載。此流程依序寫入，未測兩分頁同時寫入。另驗過啟動素材請求失敗後，展開技術資訊仍可用鍵盤重新載入。[分頁衝突](../../output/playwright/continuous-20261129/two-tabs-640-current/verify-tabs.js.log) · [啟動復原](../../output/playwright/continuous-20261129/boot-error-footer-baseline/verify-boot.js.log)
+- 版本提交 `172d34b`，Actions `46913606404` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,037,370 bytes。下一項實測首領戰中開啟面板時的預警與鍵盤操作。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.319) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46913606404)
