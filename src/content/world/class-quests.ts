@@ -44,9 +44,9 @@ export function questForPlayer(quest: QuestDef, player: Route, definitions: Reco
       ...ROGUE_TRIAL_IDS.map((targetId) => ({ type: 'inspect' as const, targetId, count: 1 }))],
     reward: { ...quest.reward, job: 'rogue', items: [{ itemId: 'iron-dagger', quantity: 1 }] },
     summary: '在木葉鎮向夜嵐學習近身、連刺及預警撤離，完成盜賊轉職。',
-    acceptText: '在木葉鎮找夜嵐接取試煉。先靠近近身靶用普攻命中，再對連刺靶按技能1完成兩段連刺；試煉連刺免費。紅框預警出現後離開框線，失敗可再連刺重試。完成後回木葉鎮找夜嵐領獎。',
-    progressText: '近身靶需普攻，連刺靶需技能1的兩段都命中。連刺後有900ms紅框預警，請走出框線；失敗只需重試，不要求無傷。回木葉鎮找夜嵐確認進度。',
-    completeText: '已掌握近身、連刺與撤離。回木葉鎮找夜嵐，正式成為Lv.10盜賊，領取木葉雙刃與1SP；正式技能需用SP學習。',
+    acceptText: '在木葉鎮找夜嵐接取試煉。先靠近近身靶用普攻命中，再對連刺靶按技能1完成兩段免費連刺。紅框預警出現後離開框線，失敗可再連刺重試。完成後回上層訓練臺左側找夜嵐領獎。',
+    progressText: '近身靶需普攻，連刺靶需技能1的兩段都命中。連刺後有900ms紅框預警，請走出框線。失敗可再連刺重試，不要求無傷。可到木葉鎮上層訓練臺左側找夜嵐回報進度。',
+    completeText: '已掌握近身、連刺與撤離。到木葉鎮上層訓練臺左側找夜嵐回報，正式成為Lv.10盜賊，領取木葉雙刃與1SP。正式技能需用SP學習。',
   };
   if (job === 'mage' && quest.id === 'q02') return {
     ...quest, name: '符文的初次共鳴', giverNpcId: 'mage-mentor', turnInNpcId: 'mage-mentor',
@@ -54,9 +54,9 @@ export function questForPlayer(quest: QuestDef, player: Route, definitions: Reco
       ...ARCHERY_TARGET_IDS.map((targetId) => ({ type: 'inspect' as const, targetId, count: 1 }))],
     reward: { ...quest.reward, job: 'mage', items: [{ itemId: 'iron-staff', quantity: 1 }] },
     summary: '向木葉鎮的符文研究者星蘅學習施法，站定用魔杖彈命中三座試煉靶。',
-    acceptText: '先站穩，再用零MP魔杖彈命中低位、高臺與遠臺三座靶。爬梯到相同高度，在220射程內施法，完成後回木葉鎮找星蘅轉職。魔力彈與冰霜環要消耗MP，記得為閃現保留魔力。',
-    progressText: '魔杖彈不消耗MP。請站在與靶相同高度，按普通攻擊施法；施法前搖期間需站定。三靶全中後回木葉鎮找星蘅回報。',
-    completeText: '符文已共鳴。回木葉鎮找星蘅領取木葉符文杖並正式成為Lv.10法師，再使用SP學習魔力彈。',
+    acceptText: '先站穩，再用零MP魔杖彈命中低位、高臺與遠臺三座靶。爬梯到相同高度，在220射程內施法。完成後回到地面找星蘅轉職。他在木葉鎮中央、木葉商人東側。魔力彈與冰霜環要消耗MP，記得為閃現保留魔力。',
+    progressText: '魔杖彈不消耗MP。請站在與靶相同高度，按普通攻擊施法，並站定直到魔杖彈射出。三靶全中後回到地面找星蘅。他在木葉鎮中央、木葉商人東側。',
+    completeText: '符文已共鳴。到木葉鎮地面，在木葉商人東側找星蘅回報。領取木葉符文杖並正式成為Lv.10法師後，可用SP學習魔力彈。',
   };
   if (quest.id === 'q02') return {
     ...quest, name: '弓箭手的選擇', giverNpcId: 'archer-mentor', turnInNpcId: 'archer-mentor',
@@ -64,9 +64,9 @@ export function questForPlayer(quest: QuestDef, player: Route, definitions: Reco
       ...ARCHERY_TARGET_IDS.map((targetId) => ({ type: 'inspect' as const, targetId, count: 1 }))],
     reward: { ...quest.reward, job: 'archer', items: [{ itemId: 'iron-bow', quantity: 1 }] },
     summary: '在木葉鎮向青翎學習弓術，從相同高度射中三座箭靶。',
-    acceptText: '在木葉鎮找青翎接取試煉，再用短弓射中低位箭靶、高臺箭靶與遠臺箭靶。箭只會水平飛行，請爬到對應高度；完成後回木葉鎮向青翎領獎。',
-    progressText: '請在木葉鎮用短弓射中三座不同箭靶；重複同一座不會增加進度。高臺箭靶與遠臺箭靶需要爬梯，完成後回木葉鎮找青翎。',
-    completeText: '三座箭靶都已命中！回木葉鎮向青翎領獎，完成Lv.10弓術轉職並取得木葉長弓。',
+    acceptText: '在木葉鎮找青翎接取試煉，再用短弓射中低位箭靶、高臺箭靶與遠臺箭靶。箭只會水平飛行，請爬到對應高度。完成後回到地面，在鎮西側找青翎領獎。',
+    progressText: '請在木葉鎮用短弓射中三座不同箭靶，每座各計一次。高臺箭靶與遠臺箭靶需要爬梯。三靶全中後回到地面，在鎮西側找青翎。',
+    completeText: '三座箭靶都已命中！到木葉鎮西側地面找青翎回報並領獎，完成Lv.10弓術轉職並取得木葉長弓。',
   };
   const replaceWeapons = (text: string): string => Object.entries(job === 'rogue' ? DAGGER_BY_SWORD : job === 'mage' ? STAFF_BY_SWORD : BOW_BY_SWORD).reduce((copy, [sword, bow]) =>
     definitions[sword] && definitions[bow] ? copy.replaceAll(definitions[sword]!.name, definitions[bow]!.name) : copy, text);
