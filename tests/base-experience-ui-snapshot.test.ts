@@ -124,7 +124,7 @@ describe('base experience UI snapshot', () => {
     gameplay.saveData.location = { mapId: 'town', spawnId: 'center' };
     const standBy = (id: string) => {
       const target = worldCatalog.maps.town!.npcs.find(({ npcId }) => npcId === id)!;
-      gameplay.movement.position = { x: target.x, y: target.y };
+      gameplay.movement = { ...gameplay.movement, position: { x: target.x, y: target.y }, mode: 'grounded' };
     };
     standBy('rogue-target-double');
     expect(snapshotFor(gameplay)?.interactionHint?.trialAttack).toBeUndefined();
@@ -169,6 +169,30 @@ describe('base experience UI snapshot', () => {
     expect(contextHint(escaping, reboundKey)?.parts).toEqual([{ key: 'A' }, ' 離開紅框']);
     gameplay.movement.position.x = center.x + 120;
     expect(snapshotFor(gameplay, { gameTimeMs: 300 })?.trialEscapeDirection).toBeUndefined();
+  });
+
+  it.each(['archer', 'mage'] as const)('guides the %s through the ladder before offering the trial attack', (job) => {
+    const gameplay = newGameplay(job);
+    gameplay.saveData.location = { mapId: 'town', spawnId: 'center' };
+    gameplay.saveData.quests = { q02: { status: 'active', counters: { town: 1 } } };
+    const ladder = worldCatalog.maps.town!.ladders.find(({ x }) => x === 650)!;
+    gameplay.movement = {
+      ...gameplay.movement,
+      position: { x: ladder.x, y: ladder.topY + 30 },
+      facing: -1,
+      mode: 'climbing',
+      ladderId: ladder.id,
+      footholdId: null,
+    };
+    const climbing = snapshotFor(gameplay)!;
+    expect(climbing.interactionHint?.trialAttack).toBeUndefined();
+    expect(contextHint(climbing, (action) => action)?.text)
+      .toBe('interact 查看說明：高臺箭靶\nclimbUp / climbDown 攀爬｜jump 跳離');
+
+    gameplay.movement = {
+      ...gameplay.movement, mode: 'grounded', ladderId: null, position: { x: ladder.x, y: ladder.topY },
+    };
+    expect(snapshotFor(gameplay)?.interactionHint?.trialAttack).toEqual({ action: 'attack', label: '命中' });
   });
 
   it('tells the player which resources the healer can restore', () => {

@@ -143,6 +143,8 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
       if (player.mp < stats.maxMp) passiveRecovery = 'mp';
     } else if (player.hp < stats.maxHp) passiveRecovery = 'hp';
   }
+  const combatUi = deriveCombatUiState(state.screen === 'playing' || state.screen === 'paused' ? gameplay : null,
+    catalog, state.gameTimeMs);
   const canShowInteractionHint = canShowContextHints(state);
   const interactionTarget = gameplay && (canShowInteractionHint || gameplay.interaction)
     ? resolveInteractionTarget(map, gameplay.movement.position) : null;
@@ -174,14 +176,16 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
         const unfinishedTrialTarget = objectives.some(({ targetId, current, required }) => targetId === npc.id && current < required);
         const retryEscape = npc.id === ROGUE_TRIAL_IDS[1] && !gameplay.rogueTrial
           && objectives.some(({ targetId, current, required }) => targetId === ROGUE_TRIAL_IDS[2] && current < required);
-        const trialPrompt = unfinishedTrialTarget ? trialAttack
+        const trialAttempt = unfinishedTrialTarget ? trialAttack
           : retryEscape && trialAttack ? { ...trialAttack, label: '重試撤離' } : undefined;
+        const trialPrompt = combatUi.stanceBlock ? undefined : trialAttempt;
         const { position, facing, mode } = gameplay.movement;
         const behindPlayer = trialPrompt && (target.placement.x - position.x) * facing < -COMBAT_TRIAL_TARGET_BODY.width / 2;
         const turn = mode === 'grounded' && behindPlayer ? (facing === 1 ? 'moveLeft' : 'moveRight') : undefined;
         const specializationGuide = map?.id === 'town' && canChooseSpecialization(saveData.player)
           && npc.id === specializationMentors[effectiveJob(saveData.player)];
-        let actionLabel = specializationGuide ? '查看二轉分支' : npc.role === 'merchant' ? '開啟商店'
+        let actionLabel = specializationGuide ? '查看二轉分支' : trialAttempt && !trialPrompt ? '查看說明'
+          : npc.role === 'merchant' ? '開啟商店'
           : npc.actorKey === 'actor:ruins-stele' ? '查看' : undefined;
         if (npc.role === 'healer' && stats) {
           const needsHp = saveData.player.hp < stats.maxHp;
@@ -214,8 +218,6 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
       };
     }
   }
-  const combatUi = deriveCombatUiState(state.screen === 'playing' || state.screen === 'paused' ? gameplay : null,
-    catalog, state.gameTimeMs);
   let trialEscapeDirection: UiSnapshot['trialEscapeDirection'];
   const activeTrial = gameplay?.rogueTrial;
   if (canShowInteractionHint && gameplay && activeTrial && state.gameTimeMs < activeTrial.resolveAtMs) {
