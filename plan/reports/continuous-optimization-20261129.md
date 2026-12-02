@@ -437,3 +437,9 @@
 - `6cad4b3` 讓儲存空間不足時的訊息說明進度尚未保存與重試方式。`10b61c7` 把提示與重試動作放進開啟中的面板，重試後把焦點移回面板。
 - Node 24.22.1 完整測試 109 檔、929 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 較大字級隔離模擬儲存空間不足，保存失敗前後的原檔逐字一致，重試後寫入格式 9 與新的靜音狀態。提示及按鈕完整可見，按 Enter 後焦點回到設定關閉按鈕。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta321-release/validation.log) · [面板中的保存重試](../../output/playwright/continuous-20261129/beta321-release/save-retry-640-large.jpg) · [鍵盤驗收](../../output/playwright/continuous-20261129/beta321-release/verify-retry.js.log)
 - 版本提交 `761de33`，Actions `46918431712` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,037,807 bytes。換圖後若本機保存失敗，重試能寫入新地點，按鈕在短視窗會蓋到任務追蹤欄，列入下一輪。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.321) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46918431712) · [場景遮擋](../../output/playwright/continuous-20261129/field-save-full-baseline/save-retry-640-large.jpg)
+
+## v1.0.0-beta.322・野外保存重試
+
+- `86a6dd6` 將野外保存失敗的原因與重試動作排在同一區，短視窗留出任務追蹤欄。`43e1860` 讓野外保存失敗後的第一個 Tab 到達重試動作，成功後回到遊戲。
+- Node 24.22.1 完整測試 109 檔、929 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 較大字級，按 Space 從木葉鎮前往嫩芽林道，並模擬本機儲存空間不足。原檔逐字一致，提示與追蹤欄無重疊。Tab、Enter 重試後成功保存 `forest-edge`。這批未在首領房模擬保存失敗，實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta322-release/validation.log) · [野外重試](../../output/playwright/continuous-20261129/beta322-release/save-retry-640-large.jpg) · [鍵盤驗收](../../output/playwright/continuous-20261129/beta322-release/verify-retry.js.log)
+- 版本提交 `8191287`，Actions `46920151265` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,037,973 bytes。下一項改善快捷鍵開啟手帳與地圖後的 Tab 順序。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.322) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46920151265)
