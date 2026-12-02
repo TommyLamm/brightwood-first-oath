@@ -375,3 +375,9 @@
 - `0b0dfab` 讓任務目標在較大字級的多行互動提示旁保有可讀空間。 `9eb8078` 在較窄視窗把日誌按鈕排到快捷列旁，為右上方追蹤欄留出空間。木葉鎮高臺箭靶的目標區從 640×360 約 1 px 增至 35 px，600×360 則由 0 px 增至約 29 px。
 - Node 24.22.1 完整測試 109 檔、924 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 驗過爬到高臺、用 Tab 和 End 捲到遠臺箭靶，以及在 600×360 用 Enter 開啟任務日誌。640×360 回聲長廊的鎖定出口可讀到完整目標，按 Enter 可查看通行任務。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta311-release/validation.log) · [600×360 高臺箭靶](../../output/playwright/continuous-20261129/beta311-release/town-archer-narrow.jpg) · [640×360 鎖定出口](../../output/playwright/continuous-20261129/beta311-release/locked-portal-tracker.jpg)
 - 版本提交 `10d6d8e`，Actions `46817621629` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,036,537 bytes。下一項處理高臺箭靶在攀爬時提前顯示攻擊指令的情況。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.311) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46817621629)
+
+## v1.0.0-beta.312・木葉鎮試煉操作和回報
+
+- `ecfc14b` 依實際可用的姿態顯示試煉攻擊鍵，攀爬時可繼續看說明。 `d79cb0b` 將回報位置寫入弓箭手、法師與盜賊的試煉任務及相關訓練靶對話。
+- Node 24.22.1 完整測試 109 檔、926 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 驗過爬短梯途中用 Space 看說明、到頂後用 Ctrl 命中高臺箭靶，追蹤進度從 1／4 增至 2／4。用正常按鍵走到青翎、星蘅和夜嵐身邊核對對話。法師的攀爬提示另由測試覆蓋。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta312-release/validation.log) · [梯上提示](../../output/playwright/continuous-20261129/beta312-release/while-climbing.jpg) · [命中箭靶](../../output/playwright/continuous-20261129/beta312-release/archer-trial-hit.jpg) · [三處回報指引](../../output/playwright/continuous-20261129/beta312-release/verify-routes.js.log)
+- 版本提交 `5d424a5`，Actions `46819117559` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,036,631 bytes。下一項核對琥珀砂岸回程出口與前往潮痕營站的梯口。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.312) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46819117559)
