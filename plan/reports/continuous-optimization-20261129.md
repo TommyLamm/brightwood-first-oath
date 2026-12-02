@@ -405,3 +405,9 @@
 - `a2a99d4` 讓雪痕海岸與霜松隘道的區域圖指出霜牙雪狼、冰甲蟹與洞窟方向。 `e1e38f5` 讓日井祭壇的描述採用「日井守衛」。
 - Node 24.22.1 完整測試 109 檔、928 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 960×540 以 Enter 選擇日井祭壇、雪痕海岸與霜松隘道，核對地圖說明與怪物清單。這批未重打首領。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta316-release/validation.log) · [霜松隘道區域圖](../../output/playwright/continuous-20261129/beta316-release/frost-atlas-copy.jpg) · [日井祭壇區域圖](../../output/playwright/continuous-20261129/beta316-release/sunwell-atlas-copy.jpg)
 - 版本提交 `5329341`，Actions `46860576676` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,037,056 bytes。下一項核對查看相連區域與直接返程的操作說明及鍵盤焦點。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.316) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46860576676)
+
+## v1.0.0-beta.317・區域情報與返程
+
+- `57e4d76` 說明相連區域按鈕用於查看情報，返程按鈕可直接移動角色。 `c8af129` 讓查看相連區域後的焦點移到新標題。
+- Node 24.22.1 完整測試 109 檔、928 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 960×540 實測查看砂丘關道時角色仍在琥珀砂岸，焦點落在關道標題，Tab 可接續查看琥珀砂岸。按「返回木葉鎮」後實際抵達木葉鎮，直返入口停用。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta317-release/validation.log) · [地圖畫面](../../output/playwright/continuous-20261129/beta317-release/atlas-preview-and-return.jpg) · [鍵盤驗收](../../output/playwright/continuous-20261129/beta317-release/verify-travel.js.log)
+- 版本提交 `a4c5310`，Actions `46861830173` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,037,141 bytes。下一項比較短視窗的幀率與載入時間。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.317) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46861830173)
