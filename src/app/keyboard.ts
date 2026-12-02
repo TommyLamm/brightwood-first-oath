@@ -245,7 +245,7 @@ function isTextEntryTarget(target: EventTarget | null): boolean {
   if (!target || typeof target !== 'object' || !('closest' in target)) return false;
   const element = target as Element;
   return typeof element.closest === 'function'
-    && element.closest('input:not([type="range"]), textarea, select, [contenteditable="true"], [role="textbox"]') !== null;
+    && element.closest('input:not([type="range"], [type="number"]), textarea, select, [contenteditable="true"], [role="textbox"]') !== null;
 }
 
 /** Installs the browser keyboard lifecycle while keeping the action mapping independently testable. */
