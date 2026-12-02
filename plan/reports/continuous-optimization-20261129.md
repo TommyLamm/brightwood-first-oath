@@ -369,3 +369,9 @@
 - `05d57a0` 將短視窗的起步操作提示移到左側。 `58e1fbd` 讓一般互動回饋使用同一位置，首領登場時則顯示在首領血條下方。
 - Node 24.22.1 完整測試 109 檔、924 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 於 640×360 隔離無頭 Chrome 確認四組起步按鍵和 Space 方向提示均與追蹤欄、地圖牌零重疊，並以正常入口進守衛祭壇確認提示在首領血條下方。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta310-release/validation.log) · [起步操作](../../output/playwright/continuous-20261129/beta310-release/starter-and-tracker.jpg) · [互動方向](../../output/playwright/continuous-20261129/beta310-release/interaction-tip-at-spawn.jpg) · [守衛祭壇](../../output/playwright/continuous-20261129/beta310-release/guardian-ui-feedback.jpg)
 - 版本提交 `b9b2625`，Actions `46815941787` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,036,497 bytes。下一項檢查短視窗中的多行互動提示和任務目標能否同時閱讀。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.310) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46815941787)
+
+## v1.0.0-beta.311・短視窗的任務目標與控制項
+
+- `0b0dfab` 讓任務目標在較大字級的多行互動提示旁保有可讀空間。 `9eb8078` 在較窄視窗把日誌按鈕排到快捷列旁，為右上方追蹤欄留出空間。木葉鎮高臺箭靶的目標區從 640×360 約 1 px 增至 35 px，600×360 則由 0 px 增至約 29 px。
+- Node 24.22.1 完整測試 109 檔、924 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 驗過爬到高臺、用 Tab 和 End 捲到遠臺箭靶，以及在 600×360 用 Enter 開啟任務日誌。640×360 回聲長廊的鎖定出口可讀到完整目標，按 Enter 可查看通行任務。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta311-release/validation.log) · [600×360 高臺箭靶](../../output/playwright/continuous-20261129/beta311-release/town-archer-narrow.jpg) · [640×360 鎖定出口](../../output/playwright/continuous-20261129/beta311-release/locked-portal-tracker.jpg)
+- 版本提交 `10d6d8e`，Actions `46817621629` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,036,537 bytes。下一項處理高臺箭靶在攀爬時提前顯示攻擊指令的情況。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.311) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46817621629)
