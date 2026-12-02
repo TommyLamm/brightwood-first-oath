@@ -2113,6 +2113,9 @@ export function createUi(
     if (toast.hidden !== hideToast) toast.hidden = hideToast;
     // An open panel fills the middle of the screen; lift the toast above it so it never covers panel rows.
     toast.classList.toggle('ms-toast--top', view.panels.length > 0);
+    const toastUnderBoss = view.screen === 'playing' && !bossVitals.hidden && view.panels.length === 0;
+    if (toastUnderBoss && toast.parentElement !== bossVitals) bossVitals.append(toast);
+    else if (!toastUnderBoss && toast.parentElement !== shell) shell.insertBefore(toast, focusBanner);
     if (lastFooterActionStatus === view.saveStatus) return;
     lastFooterActionStatus = view.saveStatus;
     footerActions.replaceChildren();

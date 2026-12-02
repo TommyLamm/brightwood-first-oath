@@ -277,6 +277,13 @@
 }
 .maple-ui.is-pregame .ms-action-bar { visibility: hidden; }
 .maple-ui .ms-toast:not(.ms-toast--top) { bottom: calc(var(--edge) + 110px); }
+.maple-ui .ms-boss-vitals { position: relative; }
+.maple-ui .ms-boss-vitals > .ms-toast:not(.ms-toast--top) {
+  inset: calc(100% + 7px) 0 auto auto;
+  width: max-content;
+  max-width: min(290px, max(100%, 28cqw));
+  transform: none;
+}
 
 @container (max-width: 1100px) {
   .maple-ui .ms-bottom-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 310px) minmax(0, 1fr); gap: 12px; }
