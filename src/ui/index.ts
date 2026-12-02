@@ -1684,7 +1684,7 @@ export function createUi(
         const load = view.mapVisualLoad;
         const failed = load.status === 'failed';
         const card = makeScreenCard(document, failed ? '地圖未能載入' : '正在前往' + load.name,
-          failed ? '地圖素材未能載入。請檢查連線後重試，冒險進度仍保留。' : '正在準備地圖；完成前冒險會安全暫停。');
+          failed ? '暫時無法載入' + load.name + '，冒險進度仍保留。請檢查連線後重試。' : '正在準備地圖；完成前冒險會安全暫停。');
         if (failed) {
           card.append(makeButton(document, '重試地圖載入', 'retry-map-load', { className: 'ms-button ms-button--primary' }),
             makeButton(document, '返回標題', 'return-title', { className: 'ms-button ms-button--secondary' }));
