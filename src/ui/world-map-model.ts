@@ -21,8 +21,8 @@ export const WORLD_LANDMARKS: Record<string, MapLandmark> = {
 
 /** Coordinates belong to the Frost Isles chart; only real catalog maps are rendered. */
 export const FROST_LANDMARKS: Record<string, MapLandmark> = {
-  'frost-shore': { x: 20, y: 70, description: '越過守衛祭壇後，霜雪群島的海岸在冰霧間展開。' },
-  'frost-pine-pass': { x: 50, y: 48, description: '松林與冰蝕岩壁夾成的隘道，雪狼在風雪之間巡行。' },
+  'frost-shore': { x: 20, y: 70, description: '越過守衛祭壇便抵達冰霧籠罩的雪痕海岸。霜牙雪狼沿岸巡行。' },
+  'frost-pine-pass': { x: 50, y: 48, description: '冰甲蟹與霜牙雪狼在松林隘道出沒。沿隘道往東可抵達冰潮洞窟入口。' },
   'frost-tide-cavern': { x: 80, y: 25, description: '潮汐洞窟藏在冰峰之下，洞口隨著寒潮吐出幽藍霧氣。' },
 };
 
