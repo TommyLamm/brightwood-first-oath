@@ -470,7 +470,7 @@ function buildDetails(
       if (!target) continue;
       const requirement = portalRequirements(portal, data, view.catalog);
       const row = element(document, 'div', 'ms-atlas-connection');
-      const link = mapButton(document, target.id, '↗ ' + target.name, 'ms-atlas-region-link');
+      const link = mapButton(document, target.id, '查看' + target.name, 'ms-atlas-region-link');
       row.append(link, element(document, 'span', requirement.open ? 'ms-atlas-condition is-open' : 'ms-atlas-condition', requirement.text));
       if (portal.id === questExitId) {
         row.classList.add('is-quest-route');
@@ -505,6 +505,8 @@ function buildDetails(
   if (view.pendingBossLoot) {
     details.append(element(document, 'p', 'ms-atlas-return-note', view.pendingBossLoot.name + '還在場上，離開前可先拾取。'));
   }
-  details.append(element(document, 'p', 'ms-atlas-hint', '點選地標查看情報；實際移動仍須使用場景中已開放的傳點。'));
+  details.append(element(document, 'p', 'ms-atlas-hint', '點選地標或相連區域可查看情報。'
+    + (view.canReturnTown ? '可使用場景傳點，或按「' + returnLabel + '」直接移動角色。'
+      : '使用場景中已開放的傳點可前往相連區域。')));
   return details;
 }
