@@ -431,3 +431,9 @@
 - `9094edd` 放大較大字級下的戰鬥預警，補上關閉面板後躲避的指引。`4182b48` 讓短視窗的五種分類同列，首排道具完整可見。`81aed28` 讓背包開啟時取得焦點，關閉後回到遊戲。
 - Node 24.22.1 完整測試 109 檔、929 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 較大字級驗過冰潮守望獸預警與 Esc 回場、五個分類與第一排八格道具可見、Tab 和方向鍵選取，以及預設 I 和自訂 B 關閉。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta320-release/validation.log) · [戰鬥預警](../../output/playwright/continuous-20261129/beta320-release/warden-inventory-warning-640-large.jpg) · [第一排道具](../../output/playwright/continuous-20261129/beta320-release/inventory-first-row-640-large.jpg) · [自訂快捷鍵](../../output/playwright/continuous-20261129/beta320-release/verify-custom.js.log)
 - 版本提交 `11be24b`，Actions `46916404987` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,037,517 bytes。下一項改善本機儲存空間不足時的玩家指引和重試介面。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.320) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46916404987)
+
+## v1.0.0-beta.321・本機保存失敗與重試
+
+- `6cad4b3` 讓儲存空間不足時的訊息說明進度尚未保存與重試方式。`10b61c7` 把提示與重試動作放進開啟中的面板，重試後把焦點移回面板。
+- Node 24.22.1 完整測試 109 檔、929 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 較大字級隔離模擬儲存空間不足，保存失敗前後的原檔逐字一致，重試後寫入格式 9 與新的靜音狀態。提示及按鈕完整可見，按 Enter 後焦點回到設定關閉按鈕。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta321-release/validation.log) · [面板中的保存重試](../../output/playwright/continuous-20261129/beta321-release/save-retry-640-large.jpg) · [鍵盤驗收](../../output/playwright/continuous-20261129/beta321-release/verify-retry.js.log)
+- 版本提交 `761de33`，Actions `46918431712` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,037,807 bytes。換圖後若本機保存失敗，重試能寫入新地點，按鈕在短視窗會蓋到任務追蹤欄，列入下一輪。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.321) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46918431712) · [場景遮擋](../../output/playwright/continuous-20261129/field-save-full-baseline/save-retry-640-large.jpg)
