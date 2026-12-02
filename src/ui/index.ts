@@ -1635,6 +1635,7 @@ export function createUi(
     });
     if (signature === lastScreenSignature) return;
     lastScreenSignature = signature;
+    const focusMapRetry = Boolean(view.mapTransitionError && !screenLayer.querySelector('.ms-map-transition-error'));
     if (!showTitle) rosterTransferFocus = null;
     const active = document.activeElement;
     if (showTitle && active instanceof HTMLElement && active.dataset.focus && active.dataset.rosterGroup) {
@@ -1959,7 +1960,9 @@ export function createUi(
           card.append(vitals);
         }
         card.append(
-          makeButton(document, '在' + safeMapName + '復活', 'respawn', { className: 'ms-button ms-button--primary' }),
+          makeButton(document, '在' + safeMapName + '復活', 'respawn', {
+            className: 'ms-button ms-button--primary', data: { focus: 'map-transition-retry' },
+          }),
           makeButton(document, '返回標題', 'return-title', { className: 'ms-button ms-button--secondary' }),
         );
         screenLayer.hidden = false;
@@ -2013,7 +2016,9 @@ export function createUi(
           disabled: !view.canReturnTown,
           title: view.canReturnTown ? returnLabel : view.returnBlockMessage,
         }));
-        card.append(makeButton(document, retryLabel, 'retry-boss', { className: 'ms-button ms-button--secondary' }));
+        card.append(makeButton(document, retryLabel, 'retry-boss', {
+          className: 'ms-button ms-button--secondary', data: { focus: 'map-transition-retry' },
+        }));
         card.append(makeButton(document, '返回標題', 'return-title', { className: 'ms-button ms-button--secondary' }));
         screenLayer.hidden = false;
         screenLayer.append(card);
@@ -2047,11 +2052,12 @@ export function createUi(
       }
     });
     if (view.mapTransitionError) {
-      const retry = screenLayer.querySelector('[data-ui-action="respawn"], [data-ui-action="retry-boss"]');
+      const retry = screenLayer.querySelector<HTMLButtonElement>('[data-focus="map-transition-retry"]');
       if (retry) {
-        const message = makeElement(document, 'p', 'ms-warning', view.mapTransitionError);
+        const message = makeElement(document, 'p', 'ms-warning ms-map-transition-error', view.mapTransitionError);
         message.setAttribute('role', 'status');
         retry.before(message);
+        if (focusMapRetry && document.hasFocus()) retry.focus();
       }
     }
     if (view.saveStatus === 'saveError') {
