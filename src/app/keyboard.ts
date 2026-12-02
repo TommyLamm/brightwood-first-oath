@@ -160,7 +160,9 @@ export class KeyboardInputState {
 
   keyDown(code: string, context: KeyDownContext): KeyDownResult {
     const action = actionForCode(this.bindings, code);
-    if (context.textInput || (!context.focused && !(context.uiFocused && action === 'escape'))) {
+    const closeInventory = action === 'inventory' && context.panels.at(-1) === 'inventory'
+      && !['Tab', 'Space', 'Enter', 'NumpadEnter'].includes(code);
+    if (context.textInput || (!context.focused && !(context.uiFocused && (action === 'escape' || closeInventory)))) {
       return { command: null, preventDefault: false };
     }
     // Held game keys must not start scrolling the host page after the first keydown.

@@ -2475,7 +2475,7 @@ export function createUi(
         dispatchDraft(closing
           ? { type: 'closePanel', payload: {} }
           : { type: 'setPanel', payload: { panel } });
-        if (view.screen !== 'paused' && (panel !== 'settings' || closing)) focusGameCanvas(button);
+        if (view.screen !== 'paused' && (closing || (panel !== 'settings' && panel !== 'inventory'))) focusGameCanvas(button);
         return;
       }
       case 'close-panel':
@@ -3014,8 +3014,14 @@ export function createUi(
     }
     renderFooter(view);
     renderPanel(view);
-    if (screenLayer.hidden && view.panels.at(-1) === 'settings' && previousView?.panels.at(-1) !== 'settings') {
-      panelHost.querySelector<HTMLElement>('[data-focus="panel-close"]')?.focus({ preventScroll: true });
+    const panel = view.panels.at(-1);
+    const previousPanel = previousView?.panels.at(-1);
+    if (screenLayer.hidden && panel !== previousPanel) {
+      if (panel === 'settings' || (panel === 'inventory' && !panelHost.contains(document.activeElement))) {
+        panelHost.querySelector<HTMLElement>('[data-focus="panel-close"]')?.focus({ preventScroll: true });
+      } else if (!panel && previousPanel === 'inventory') {
+        focusGameCanvas();
+      }
     }
     const warningHidden = !view.panelDanger;
     if (panelWarning.hidden !== warningHidden) panelWarning.hidden = warningHidden;

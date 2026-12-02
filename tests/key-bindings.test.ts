@@ -82,6 +82,18 @@ describe('keyboard binding helpers', () => {
       .toEqual({ command: null, preventDefault: true });
   });
 
+  it('closes a focused inventory with its shortcut while preserving native Tab and button activation', () => {
+    const context = { focused: false, uiFocused: true, textInput: false, panels: ['inventory'] as const };
+    const input = new KeyboardInputState({ inventory: 'KeyB' });
+    expect(input.keyDown('KeyB', context)).toEqual({ command: { type: 'closePanel', payload: {} }, preventDefault: true });
+    expect(input.keyDown('KeyB', { ...context, panels: ['inventory', 'settings'] }).command).toBeNull();
+    expect(input.keyDown('KeyB', { ...context, textInput: true }).preventDefault).toBe(false);
+    for (const code of ['Tab', 'Space', 'Enter', 'NumpadEnter']) {
+      input.setBindings({ inventory: code });
+      expect(input.keyDown(code, context)).toEqual({ command: null, preventDefault: false });
+    }
+  });
+
   it('resolves defaults, ignores invalid overrides, and preserves exact duplicate priority', () => {
     expect(resolveEffectiveBindings()).toEqual(DEFAULT_KEY_BINDINGS);
 
