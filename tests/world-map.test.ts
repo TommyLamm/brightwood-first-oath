@@ -198,7 +198,7 @@ describe('world atlas information', () => {
     const portal = worldCatalog.maps.camp!.portals[0]!;
     data.quests.q01 = { status: 'active', counters: { snail: 3 } };
     const before = JSON.stringify(data);
-    expect(portalRequirements(portal, data, catalog)).toEqual({ open: false, text: '需完成「第一次出發」並領獎' });
+    expect(portalRequirements(portal, data, catalog)).toEqual({ open: false, text: '向森芽回報「第一次出發」並領獎' });
     expect(JSON.stringify(data)).toBe(before);
     data.quests.q01.status = 'claimed';
     expect(portalRequirements(portal, data, catalog)).toEqual({ open: true, text: '通道已開放' });
@@ -207,7 +207,9 @@ describe('world atlas information', () => {
   it('shows both quest and level blockers, while an unrestricted return path stays open', () => {
     const data = save();
     const portal = { ...worldCatalog.maps.camp!.portals[0]!, minLevel: 5 };
-    expect(portalRequirements(portal, data, catalog).text).toContain('需要 Lv.5');
+    expect(portalRequirements(portal, data, catalog)).toEqual({ open: false, text: '需完成「第一次出發」並領獎・需要 Lv.5' });
+    data.quests.q01 = { status: 'active', counters: { snail: 3 } };
+    expect(portalRequirements(portal, data, catalog)).toEqual({ open: false, text: '向森芽回報「第一次出發」並領獎・需要 Lv.5' });
     data.quests.q01 = { status: 'claimed', counters: {} };
     expect(portalRequirements(portal, data, catalog).open).toBe(false);
     data.player.level = 5;

@@ -1,8 +1,10 @@
 import type { ContentCatalog, MapDef, Portal } from '../contracts/definitions.js';
 import type { SaveData } from '../contracts/types.js';
+import { classCatalog } from '../content/world/class-quests.js';
 import {
   atlasScopeForMapId, isAncientRuinsMapId, isFrostMapId, isGoldSandMapId, type AtlasScope,
 } from '../content/world/maps.js';
+import { getQuestView } from '../domain/quests/index.js';
 
 export { atlasScopeForMapId, isAncientRuinsMapId, isFrostMapId, isGoldSandMapId, type AtlasScope };
 
@@ -141,8 +143,16 @@ export function mapLevelLabel(map: MapDef, catalog: ContentCatalog): string {
 
 export function portalRequirements(portal: Portal, data: SaveData, catalog: ContentCatalog): { open: boolean; text: string } {
   const unmet: string[] = [];
-  if (portal.requiredQuestId && data.quests[portal.requiredQuestId]?.status !== 'claimed') {
-    unmet.push('需完成「' + (catalog.world.quests[portal.requiredQuestId]?.name ?? portal.requiredQuestId) + '」並領獎');
+  const questId = portal.requiredQuestId;
+  if (questId && data.quests[questId]?.status !== 'claimed') {
+    const routeCatalog = classCatalog(catalog, data.player);
+    const quest = routeCatalog.world.quests[questId];
+    if (quest && data.quests[questId]?.status === 'active' && getQuestView(data, questId, routeCatalog).status === 'ready') {
+      const npcName = routeCatalog.world.npcs[quest.turnInNpcId]?.name ?? '委託人';
+      unmet.push('向' + npcName + '回報「' + quest.name + '」並領獎');
+    } else {
+      unmet.push('需完成「' + (quest?.name ?? questId) + '」並領獎');
+    }
   }
   if (data.player.level < portal.minLevel) unmet.push('需要 Lv.' + portal.minLevel);
   return { open: unmet.length === 0, text: unmet.join('・') || '通道已開放' };
