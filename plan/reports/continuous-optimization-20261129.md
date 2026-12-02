@@ -381,3 +381,9 @@
 - `ecfc14b` 依實際可用的姿態顯示試煉攻擊鍵，攀爬時可繼續看說明。 `d79cb0b` 將回報位置寫入弓箭手、法師與盜賊的試煉任務及相關訓練靶對話。
 - Node 24.22.1 完整測試 109 檔、926 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 驗過爬短梯途中用 Space 看說明、到頂後用 Ctrl 命中高臺箭靶，追蹤進度從 1／4 增至 2／4。用正常按鍵走到青翎、星蘅和夜嵐身邊核對對話。法師的攀爬提示另由測試覆蓋。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta312-release/validation.log) · [梯上提示](../../output/playwright/continuous-20261129/beta312-release/while-climbing.jpg) · [命中箭靶](../../output/playwright/continuous-20261129/beta312-release/archer-trial-hit.jpg) · [三處回報指引](../../output/playwright/continuous-20261129/beta312-release/verify-routes.js.log)
 - 版本提交 `5d424a5`，Actions `46819117559` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,036,631 bytes。下一項核對琥珀砂岸回程出口與前往潮痕營站的梯口。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.312) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46819117559)
+
+## v1.0.0-beta.313・琥珀砂岸兩條航路
+
+- `2985897` 在梯下顯示通往潮痕營站的攀爬鍵，並保留地面出口的目的地。 `9dabd89` 讓航路名稱與箭頭避開返回木葉鎮按鈕。
+- Node 24.22.1 完整測試 109 檔、928 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 較大字級實測地面按 Space 返回雪痕海岸，回到砂岸後攀上短梯並前往潮痕營站。另以未領獎的存檔確認鎖定提示與回報對象，按 Space 後留在原地。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta313-release/validation.log) · [梯口與航路名稱](../../output/playwright/continuous-20261129/beta313-release/two-exits-under-ladder.jpg) · [鎖定航路](../../output/playwright/continuous-20261129/beta313-release/verify-locked.js.log)
+- 版本提交 `496955c`，Actions `46820458841` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,036,989 bytes。下一項核對音量滑桿取得焦點時的 Esc 行為。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.313) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46820458841)
