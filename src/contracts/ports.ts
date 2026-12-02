@@ -267,6 +267,7 @@ export type UiSnapshot = {
   /** Actor sheets, used for NPC dialogue portraits. */
   actorManifest?: AssetManifest | null;
   saveStatus: SaveStatus;
+  temporaryPlay?: boolean;
   /** Human-readable detail for the current save status, when the app has one. */
   saveMessage?: string | null;
   /** Old-format save details requiring an explicit choice before the first format 5 write. */

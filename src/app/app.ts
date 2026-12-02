@@ -128,7 +128,9 @@ export class GameApp {
   }
 
   get uiSnapshot(): UiSnapshot | null {
-    return createUiSnapshot(this.stateValue);
+    const snapshot = createUiSnapshot(this.stateValue);
+    if (snapshot && this.temporaryPlay) snapshot.temporaryPlay = true;
+    return snapshot;
   }
 
   get queuedCommandCount(): number {

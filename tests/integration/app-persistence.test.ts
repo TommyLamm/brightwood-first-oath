@@ -64,6 +64,7 @@ describe('T14-c persistence wiring', () => {
     await app.initialize();
     expect(app.state.saveStatus).toBe('upgradeRequired');
     expect(app.uiSnapshot?.saveUpgrade).toEqual({ formatVersion: 4, source: 'cloud' });
+    expect(app.uiSnapshot?.temporaryPlay).toBeFalsy();
     app.dispatch({ type: 'continue', payload: {} });
     app.update(0);
     expect(app.state.screen).toBe('title');
@@ -71,6 +72,7 @@ describe('T14-c persistence wiring', () => {
     app.dispatch({ type: 'playTemporary', payload: {} });
     app.update(0);
     expect(app.state.screen).toBe('playing');
+    expect(app.uiSnapshot?.temporaryPlay).toBe(true);
     expect(app.state.gameplay?.saveData).toEqual(oldData);
     const settings = app.state.gameplay!.saveData.settings;
     app.dispatch({ type: 'setSettings', payload: { settings: { ...settings, muted: true } } });

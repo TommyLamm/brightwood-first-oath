@@ -651,6 +651,11 @@ export function createUi(
   const mapCard = makeElement(document, 'section', 'ms-card ms-map-indicator');
   const mapNameLabel = makeElement(document, 'strong', '', '尚未開始');
   const mapCoins = makeElement(document, 'span', 'ms-map-indicator__coins');
+  const mapCoinsText = document.createTextNode('');
+  const temporarySaveNotice = makeElement(document, 'span', '', ' · 不存檔');
+  temporarySaveNotice.hidden = true;
+  temporarySaveNotice.setAttribute('role', 'status');
+  mapCoins.append(mapCoinsText, temporarySaveNotice);
   mapCoins.hidden = true;
   mapCard.append(mapNameLabel, mapCoins);
   const region = makeElement(document, 'aside', 'ms-region');
@@ -1144,11 +1149,13 @@ export function createUi(
     const mapId = view.saveData?.location.mapId;
     const name = mapId ? view.catalog.world.maps[mapId]?.name ?? mapId : '尚未開始';
     if (mapNameLabel.textContent !== name) mapNameLabel.textContent = name;
+    const hideTemporaryNotice = view.temporaryPlay !== true;
+    if (temporarySaveNotice.hidden !== hideTemporaryNotice) temporarySaveNotice.hidden = hideTemporaryNotice;
     const coins = view.saveData?.player.coins ?? null;
     if (lastMapCoins === coins) return;
     lastMapCoins = coins;
     mapCoins.hidden = coins === null;
-    if (coins !== null) mapCoins.textContent = '金幣 ' + formatNumber(coins);
+    if (coins !== null) mapCoinsText.data = '金幣 ' + formatNumber(coins);
   };
 
   const renderBossVitals = ({ bossVitals: boss }: UiSnapshot): void => {
