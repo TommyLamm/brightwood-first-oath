@@ -821,7 +821,7 @@ export function createUi(
   const focusBanner = makeElement(document, 'div', 'ms-focus-banner', '遊戲畫面失去焦點，冒險已安全暫停。');
   focusBanner.setAttribute('role', 'status');
   focusBanner.hidden = true;
-  shell.append(footer, hud, bottomBar, actionBar, panelHost, screenLayer, toast, focusBanner);
+  shell.append(footer, panelHost, hud, bottomBar, actionBar, screenLayer, toast, focusBanner);
   root.append(shell);
   shell.dataset.readingSize = readingPreference.size;
   let rightHudBounds: HudBounds | undefined;
