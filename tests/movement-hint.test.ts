@@ -65,6 +65,23 @@ describe('contextual movement controls', () => {
     }
   });
 
+  it('identifies the route above a ladder beside a different ground exit', () => {
+    const catalog = { rules: rulesCatalog, world: worldCatalog };
+    const initial = createInitialAppState(68, 'upper-exit-hint');
+    const started = startNewGame('旅人', catalog, initial.nextEntityId);
+    if ('error' in started) throw new Error(started.error);
+    const { gameplay } = started;
+    gameplay.saveData.location = { mapId: 'sand-glass-shore', spawnId: 'left' };
+    gameplay.saveData.quests = { q14: { status: 'claimed', counters: { 'sunwell-sentinel': 1 } } };
+    gameplay.movement = { ...gameplay.movement, position: { x: 160, y: 600 }, mode: 'grounded' };
+    const state = { ...initial, screen: 'playing' as const, catalog, gameplay };
+    const text = () => contextHint(createUiSnapshot(state)!, (action) => keys[action])?.text;
+    expect(text()).toBe('W 攀爬至潮痕營站入口\nE 前往：雪痕海岸');
+
+    gameplay.saveData.quests.q14 = { status: 'active', counters: { 'sunwell-sentinel': 1 } };
+    expect(text()).toBe('E 前往：雪痕海岸\nW 攀爬');
+  });
+
   it('gives interactions priority and retains the exact locked-portal explanation', () => {
     const view = { movementHint: { kind: 'climb' as const, targetKey: 'climb:l', attached: false, direction: 'both' as const },
       interactionHint: { targetKey: 'portal:p', kind: 'portal' as const, label: '木葉鎮', blockedMessage: '請先回報任務。' } };

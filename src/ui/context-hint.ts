@@ -9,7 +9,8 @@ function movementParts(hint: MovementHint, key: (action: MovementKey) => HintPar
   if (hint.kind === 'drop') return [key('climbDown'), ' + ', key('jump'), ' 向下跳落'];
   const parts: HintPart[] = hint.direction === 'both'
     ? [key('climbUp'), ' / ', key('climbDown'), ' 攀爬']
-    : [key(hint.direction === 'up' ? 'climbUp' : 'climbDown'), ' 攀爬'];
+    : [key(hint.direction === 'up' ? 'climbUp' : 'climbDown'),
+      hint.exitDestination ? ' 攀爬至' + hint.exitDestination + '入口' : ' 攀爬'];
   if (hint.attached) parts.push('｜', key('jump'), ' 跳離');
   return parts;
 }
@@ -65,7 +66,9 @@ export function contextHint(
       return { ...makeHint(interaction.targetKey, parts), secondaryPickupKey: pickup.targetKey };
     }
     if (!interaction.blockedMessage && movement) {
-      parts.push('\n', ...movementParts(movement, key));
+      const controls = movementParts(movement, key);
+      if (movement.kind === 'climb' && movement.exitDestination) parts.unshift(...controls, '\n');
+      else parts.push('\n', ...controls);
     }
     return makeHint(interaction.targetKey, parts);
   }

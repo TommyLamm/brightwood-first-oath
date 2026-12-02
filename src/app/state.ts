@@ -13,7 +13,7 @@ import { applyPanelCommand, isWorldFrozen } from './panels.js';
 import { PASSIVE_RECOVERY_DELAY_MS, STARTER_CONTROLS_TOAST, respawnDestination, returnDestination, type GameplayState } from './gameplay.js';
 import { deriveCombatUiState } from './combat-ui-state.js';
 import { canShowContextHints, deriveMovementHint } from './movement-hint.js';
-import { canTradeWithMerchant, isNearSpecializationMentor, portalBlockMessage, resolveInteractionTarget, unclaimedPortalQuest } from './interaction-target.js';
+import { canTradeWithMerchant, INTERACTION_RANGE_PX, isNearSpecializationMentor, isPortalLocked, portalBlockMessage, resolveInteractionTarget, unclaimedPortalQuest } from './interaction-target.js';
 import { findPickupTarget } from './pickup-target.js';
 import { deriveActiveGuard } from './guard-status.js';
 import { COMBAT_TRIAL_TARGET_BODY, ROGUE_TRIAL_IDS, classCatalog, combatTrialAttack } from '../content/world/class-quests.js';
@@ -146,6 +146,16 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
   const combatUi = deriveCombatUiState(state.screen === 'playing' || state.screen === 'paused' ? gameplay : null,
     catalog, state.gameTimeMs);
   const canShowInteractionHint = canShowContextHints(state);
+  const movementHint = gameplay && canShowInteractionHint
+    ? deriveMovementHint(gameplay.movement, map, catalog.rules.movement) : null;
+  if (saveData && movementHint?.kind === 'climb' && movementHint.direction === 'up') {
+    const { ladder } = movementHint;
+    const exit = map?.portals.find((portal) => portal.y < ladder.bottomY - INTERACTION_RANGE_PX
+      && Math.hypot(portal.x - ladder.x, portal.y - ladder.topY) <= INTERACTION_RANGE_PX
+      && !isPortalLocked(saveData, portal));
+    const destination = exit && catalog.world.maps[exit.targetMapId];
+    if (destination) movementHint.exitDestination = destination.name;
+  }
   const interactionTarget = gameplay && (canShowInteractionHint || gameplay.interaction)
     ? resolveInteractionTarget(map, gameplay.movement.position) : null;
   let interactionHint: UiSnapshot['interactionHint'] = null;
@@ -292,8 +302,7 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
     holdBasicAttack: state.holdBasicAttack,
     backgroundMotion: state.backgroundMotion,
     mapVisualLoad: state.mapVisualLoad ? { ...state.mapVisualLoad } : null,
-    movementHint: gameplay && canShowInteractionHint
-      ? deriveMovementHint(gameplay.movement, map, catalog.rules.movement) : null,
+    movementHint,
     combatUi,
     saveStatus: state.saveStatus,
     saveMessage: state.saveMessage,

@@ -145,7 +145,7 @@ export type DropState = {
   expiresAtMs: number;
 };
 
-type ClimbHint = { kind: 'climb'; targetKey: string; attached: boolean; direction: 'up' | 'down' | 'both' };
+type ClimbHint = { kind: 'climb'; targetKey: string; attached: boolean; direction: 'up' | 'down' | 'both'; exitDestination?: string };
 type DropHint = { kind: 'drop'; targetKey: string };
 
 export type MovementGuide =
