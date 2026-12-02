@@ -521,6 +521,25 @@ describe('app gameplay vertical slice', () => {
     // renderer load therefore has no route that can checkpoint this transition.
   });
 
+  it.each([
+    ['respawn', 'dead', 'town', 'center', '木葉鎮'],
+    ['retryBoss', 'result', 'guardian-arena', 'entry', '守衛祭壇'],
+  ] as const)('keeps a failed %s beside the current screen action', (after, screen, mapId, spawnId, name) => {
+    const started = startNewGame('旅人', catalog, createNextEntityId('screen-load-error'));
+    if ('error' in started) throw new Error(started.error);
+    const gameplay = started.gameplay;
+    gameplay.pendingTransition = { mapId, spawnId, after };
+    const failed = failMapTransition(gameplay, name);
+    expect(failed.screen).toBe(screen);
+    expect(failed.gameplay?.saveData).toBe(gameplay.saveData);
+    expect(failed.gameplay?.pendingTransition).toBeNull();
+    const state = { ...createInitialAppState(1, 'screen-load-error'), catalog, ...failed };
+    expect(createUiSnapshot(state)).toMatchObject({
+      mapTransitionError: '暫時無法前往' + name + '，進度已保留。請檢查連線後再試一次。',
+      toast: null,
+    });
+  });
+
   it('applies settings through the gameplay command path', () => {
     const started = startNewGame('旅人', catalog, createNextEntityId('settings'));
     if ('error' in started) throw new Error(started.error);

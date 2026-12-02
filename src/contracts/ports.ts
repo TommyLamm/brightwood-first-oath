@@ -276,6 +276,7 @@ export type UiSnapshot = {
   legacyImportAvailable?: boolean;
   legacyImportMessage?: string | null;
   toast: string | null;
+  mapTransitionError?: string;
   starterControls?: boolean;
   panels: PanelId[];
   interaction: { npcId: Id; dialogue: string[] } | null;

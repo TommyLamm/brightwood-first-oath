@@ -317,6 +317,7 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
     legacyImportAvailable: state.legacyImportAvailable,
     legacyImportMessage: state.legacyImportMessage,
     toast: gameplay?.toast ?? state.saveMessage,
+    mapTransitionError: gameplay?.mapTransitionError,
     ...(gameplay?.toast === STARTER_CONTROLS_TOAST ? { starterControls: true } : {}),
     panels: [...state.panels],
     interaction: gameplay?.interaction ?? null,

@@ -84,6 +84,7 @@ export type GameplayState = {
   bossResult: boolean;
   deathAtMs: number | null;
   toast: string | null;
+  mapTransitionError?: string;
   /** A toast that a successful swing must not wipe (it still expires normally), e.g. "quest ready". */
   stickyToast?: string;
   /** When the current toast text first appeared; used to auto-dismiss it. */
@@ -1214,6 +1215,7 @@ function requestTransition(
     return { gameplay: { ...gameplay, toast: '目的地地圖或出生點資料不存在。' }, screen: 'playing' };
   }
   gameplay.pendingTransition = { mapId, spawnId, after };
+  delete gameplay.mapTransitionError;
   delete gameplay.jumpAssist;
   gameplay.combat = createCombatState();
   delete gameplay.rogueRhythm; delete gameplay.smoke; delete gameplay.rogueTrial; delete gameplay.poisons; delete gameplay.rallyUntilMs;
@@ -1256,6 +1258,7 @@ export function completeMapTransition(
   const gameplay: GameplayState = {
     ...current,
     saveData,
+    mapTransitionError: undefined,
     playerEntityId: current.playerEntityId,
     movement: createMovement({ x: spawn.x, y: spawn.y }),
     monsters: map.monsters.map((placement) => createMonster(nextEntityId(), placement, map, catalog.rules)),
@@ -1283,9 +1286,16 @@ export function completeMapTransition(
 export function failMapTransition(current: GameplayState, destinationName?: string): GameplayStepResult {
   const after = current.pendingTransition?.after;
   const destination = destinationName ? '暫時無法前往' + destinationName : '暫時無法前往目的地';
+  const message = destination + '，進度已保留。請檢查連線後再試一次。';
+  const screen = after === 'respawn' ? 'dead' : after === 'retryBoss' ? 'result' : 'playing';
   return {
-    gameplay: { ...current, pendingTransition: null, toast: destination + '，進度已保留。請檢查連線後再試一次。' },
-    screen: after === 'respawn' ? 'dead' : after === 'retryBoss' ? 'result' : 'playing',
+    gameplay: {
+      ...current,
+      pendingTransition: null,
+      toast: screen === 'playing' ? message : null,
+      mapTransitionError: screen === 'playing' ? undefined : message,
+    },
+    screen,
   };
 }
 

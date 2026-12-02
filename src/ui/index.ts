@@ -1618,6 +1618,7 @@ export function createUi(
       focusResumeRequired: view.focusResumeRequired ?? false,
       mapVisualLoad: view.mapVisualLoad ? { mapId: view.mapVisualLoad.mapId, name: view.mapVisualLoad.name,
         status: view.mapVisualLoad.status, message: view.mapVisualLoad.message } : null,
+      mapTransitionError: view.mapTransitionError,
       hasSave: view.saveData !== null,
       profile: showTitle ? view.profile : undefined,
       characterBusy: view.characterBusy,
@@ -2045,6 +2046,14 @@ export function createUi(
         screenLayer.append(card);
       }
     });
+    if (view.mapTransitionError) {
+      const retry = screenLayer.querySelector('[data-ui-action="respawn"], [data-ui-action="retry-boss"]');
+      if (retry) {
+        const message = makeElement(document, 'p', 'ms-warning', view.mapTransitionError);
+        message.setAttribute('role', 'status');
+        retry.before(message);
+      }
+    }
     if (view.saveStatus === 'saveError') {
       const returnButton = screenLayer.querySelector('[data-ui-action="return-title"]');
       returnButton?.before(
