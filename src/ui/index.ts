@@ -3040,7 +3040,9 @@ export function createUi(
     const retryWasHidden = panelSaveRetry.hidden;
     renderFooter(view);
     renderPanel(view);
-    if (retryWasHidden && !panelSaveRetry.hidden && document.hasFocus() && document.activeElement === document.body) {
+    const activeControl = document.activeElement;
+    if (retryWasHidden && !panelSaveRetry.hidden && document.hasFocus()
+      && (activeControl === document.body || (activeControl instanceof HTMLButtonElement && panelHost.contains(activeControl)))) {
       panelRetryButton.focus({ preventScroll: true });
     }
     const panel = view.panels.at(-1);
