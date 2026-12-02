@@ -399,3 +399,9 @@
 - `c1a0b13` 說明一轉領獎後至少升至 Lv.10。 `988b5cb` 讓職業按鈕使用文字作可讀名稱，保留原有職業圖示。
 - Node 24.22.1 完整測試 109 檔、928 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 較大字級驗過可讀名稱、法師選取後焦點、確認與取消按鈕的位置，並輸入中文名稱後按 Enter 建立角色和進入營地。用 Chrome 無障礙樹核對名稱，未使用實體螢幕閱讀器。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta315-release/validation.log) · [建立角色畫面](../../output/playwright/continuous-20261129/beta315-release/create-screen.jpg) · [可讀名稱與輸入](../../output/playwright/continuous-20261129/beta315-release/verify-create.js.log)
 - 版本提交 `4f5759b`，Actions `46859426543` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,037,047 bytes。下一項核對區域圖的怪物名稱及任務指引。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.315) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46859426543)
+
+## v1.0.0-beta.316・霜雪群島與日井祭壇的地圖說明
+
+- `a2a99d4` 讓雪痕海岸與霜松隘道的區域圖指出霜牙雪狼、冰甲蟹與洞窟方向。 `e1e38f5` 讓日井祭壇的描述採用「日井守衛」。
+- Node 24.22.1 完整測試 109 檔、928 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 960×540 以 Enter 選擇日井祭壇、雪痕海岸與霜松隘道，核對地圖說明與怪物清單。這批未重打首領。實體音訊輸出、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta316-release/validation.log) · [霜松隘道區域圖](../../output/playwright/continuous-20261129/beta316-release/frost-atlas-copy.jpg) · [日井祭壇區域圖](../../output/playwright/continuous-20261129/beta316-release/sunwell-atlas-copy.jpg)
+- 版本提交 `5329341`，Actions `46860576676` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,037,056 bytes。下一項核對查看相連區域與直接返程的操作說明及鍵盤焦點。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.316) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46860576676)
