@@ -2482,11 +2482,16 @@ export function createUi(
         heading.scrollIntoView({ block: 'start' });
       }
     }
-    if (panel === 'skills' && pendingSkillReview) {
-      const heading = document.getElementById('brightwood-first-oath-skill-heading-' + pendingSkillReview);
+    const skillFocusFallback = previousPanelButton?.dataset.uiAction === 'learn-skill'
+      && document.hasFocus() && !panelHost.contains(document.activeElement)
+      ? previousPanelButton.dataset.skillId : undefined;
+    const skillToFocus = pendingSkillReview ?? skillFocusFallback;
+    if (panel === 'skills' && skillToFocus) {
+      const heading = document.getElementById('brightwood-first-oath-skill-heading-' + skillToFocus);
+      const scrollTarget = pendingSkillReview ? heading?.closest('.ms-skill-card') : heading;
       pendingSkillReview = null;
       heading?.focus({ preventScroll: true });
-      heading?.closest('.ms-skill-card')?.scrollIntoView({ block: 'nearest' });
+      scrollTarget?.scrollIntoView({ block: 'nearest' });
     }
     if (panel === 'skills' && pendingSpecializationReview) {
       pendingSpecializationReview = false;
@@ -3318,7 +3323,8 @@ export function createUi(
     if (!(target instanceof Element) || !target.closest(
       '.ms-panel[data-panel="dialogue"] button[data-ui-action], .ms-screen-card button[data-ui-action="discard-save"],'
       + ' .ms-panel[data-panel="shop"] button:is([data-ui-action="buy"], [data-ui-action="sell-bag"]),'
-      + ' .ms-panel[data-panel="stats"] button[data-ui-action="allocate-ap"]',
+      + ' .ms-panel[data-panel="stats"] button[data-ui-action="allocate-ap"],'
+      + ' .ms-panel[data-panel="skills"] button[data-ui-action="learn-skill"]',
     )) return;
     // Confirmation requires a fresh key press even when the panel restores focus.
     event.preventDefault();
@@ -4186,6 +4192,7 @@ function buildSkillsPanel(document: Document, view: UiSnapshot, parent: HTMLElem
       title: learningPreview.ok ? '消耗 1 SP 學習或提升技能；' + learningSummary : learningPreview.message,
       data: { skillId: skill.id },
     });
+    actionButton.dataset.focus = 'skill-learn-' + skill.id;
     actionButton.setAttribute('aria-label', actionLabel + '：' + skill.name + '，目前等級 ' + rank + '/' + skill.maxRank);
     if (learningPreview.ok) {
       const skillPreviewNote = makeElement(document, 'p', 'ms-panel-note', learningSummary);
