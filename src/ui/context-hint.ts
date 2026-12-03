@@ -61,6 +61,7 @@ export function contextHint(
     if (interaction.specializationGuide) parts.push(' ', { specialization: true });
     if (interaction.questStatus) parts.push('｜', { questStatus: interaction.questStatus },
       interaction.questStatus === 'ready' ? '可交付' : '可接取');
+    if (interaction.caution) parts.push('｜' + interaction.caution);
     if (!interaction.blockedMessage && pickup && !pickup.blockedMessage) {
       parts.push('\n', ...pickupParts(pickup, key('pickup')));
       return { ...makeHint(interaction.targetKey, parts), secondaryPickupKey: pickup.targetKey };

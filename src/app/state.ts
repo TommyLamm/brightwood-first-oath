@@ -5,6 +5,7 @@ import type { HeroAnchorManifest } from '../contracts/hero-anchors.js';
 import type { GameProfile, RandomSource, SaveStatus, SaveUpgradeRequired, UiSnapshot } from '../contracts/index.js';
 import { createNextEntityId, createSeededRandom } from '../contracts/helpers.js';
 import { deriveStats } from '../domain/progression/index.js';
+import { isLowHealth } from '../domain/combat/index.js';
 import { activeTelegraphRemainingMs, bodyOverlapsTelegraph } from '../domain/combat/telegraph.js';
 import { escapedRogueTrial } from '../domain/combat/rogue.js';
 import { getQuestViews } from '../domain/quests/index.js';
@@ -221,12 +222,15 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
     } else if (target?.kind === 'portal') {
       const questId = unclaimedPortalQuest(saveData, target.portal);
       const quest = questId ? questViews.find((view) => view.questId === questId) : undefined;
+      const lowHealthBeforeAltar = target.portal.id === 'mine-gate:east' && saveData.quests.q08?.status === 'claimed'
+        && stats && isLowHealth(saveData.player.hp, stats.maxHp);
       interactionHint = {
         targetKey: 'portal:' + target.portal.id,
         kind: 'portal',
         label: catalog.world.maps[target.portal.targetMapId]?.name ?? target.portal.targetMapId,
         blockedMessage: portalBlockMessage(saveData, target.portal, catalog, quest),
         ...(questId && catalog.world.quests[questId] ? { blockedQuestId: questId } : {}),
+        ...(lowHealthBeforeAltar ? { caution: '先補血' } : {}),
       };
     }
   }

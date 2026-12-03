@@ -43,6 +43,23 @@ function snapshotFor(
 }
 
 describe('base experience UI snapshot', () => {
+  it('warns a low-HP traveler before the altar crossing without blocking the portal', () => {
+    const gameplay = newGameplay('mage');
+    gameplay.saveData.location = { mapId: 'mine-gate', spawnId: 'right' };
+    gameplay.saveData.player = { ...gameplay.saveData.player, job: 'mage', level: 30, hp: 41 };
+    gameplay.saveData.quests = { q07: { status: 'claimed', counters: {} }, q08: { status: 'claimed', counters: {} } };
+    const portal = catalog.world.maps['mine-gate']!.portals.find(({ id }) => id === 'mine-gate:east')!;
+    gameplay.movement.position = { x: portal.x, y: portal.y };
+
+    const lowHealth = snapshotFor(gameplay)!;
+    expect(lowHealth.interactionHint?.blockedMessage).toBeNull();
+    expect(contextHint(lowHealth, () => 'F')?.text).toContain('F 前往：守衛祭壇｜先補血');
+
+    gameplay.saveData.player.hp = lowHealth.stats!.maxHp;
+    const recovered = snapshotFor(gameplay)!;
+    expect(contextHint(recovered, () => 'F')?.text).not.toContain('先補血');
+  });
+
   it('only offers to resume the conversation while the same NPC is in range', () => {
     const gameplay = newGameplay();
     gameplay.interaction = { npcId: 'guide', dialogue: [] };
