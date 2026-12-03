@@ -98,6 +98,7 @@ describe('archer trial and route rewards', () => {
       expect(getQuestView(data, id, catalog).reward.items).toEqual(original.reward.items.map((item) =>
         ({ ...item, itemId: classItemId(item.itemId, data.player) })));
     }
+    expect(questForPlayer(worldCatalog.quests.q14!, data.player).acceptText).toContain('領取日井誓弓');
     expect(questForPlayer(worldCatalog.quests.q06!, data.player).objectives).toContainEqual({ type: 'equip', targetId: 'steel-bow', count: 1 });
     for (const [sword, bow] of Object.entries(BOW_BY_SWORD)) {
       expect(rulesCatalog.items[bow]).toMatchObject({ attack: rulesCatalog.items[sword]!.attack,

@@ -157,7 +157,7 @@ export const quests: Record<Id, QuestDef> = {
     objectives: [{ type: 'kill', targetId: 'sunwell-sentinel', count: 1 }], consumeItems: [],
     reward: { exp: 0, coins: 1800, items: [{ itemId: 'sunwell-oathblade', quantity: 1 }] },
     summary: '擊敗日井守衛並向琉砂領取日井誓刃，完成黃金沙海的守望誓約。',
-    acceptText: '日井祭壇的日井守衛仍看守著古井誓約。請擊敗守衛，再回琥珀砂岸找琉砂領取誓刃。',
+    acceptText: '日井祭壇的日井守衛仍看守著古井誓約。請擊敗守衛，再回琥珀砂岸找琉砂領取日井誓刃。',
     progressText: '日井守衛尚未倒下；請前往日井祭壇擊敗牠一次，再回琥珀砂岸找琉砂報告。',
     completeText: '日井守衛已被擊敗。向琥珀砂岸的琉砂回報並領取日井誓刃與一千八百金幣後，可從砂岸高台的南方航路前往潮痕營站。',
   },
