@@ -25,7 +25,7 @@ export const quests: Record<Id, QuestDef> = {
     consumeItems: [{ itemId: 'forest-seed', quantity: 5 }],
     reward: { exp: 600, coins: 250, items: [{ itemId: 'leather-vest', quantity: 1 }], minLevel: 13 },
     summary: '從嫩芽林道的史萊姆身上收集林心種子，查明森林脈動。',
-    acceptText: '請前往嫩芽林道，從正在活躍的嫩芽史萊姆身上收集五枚林心種子。集齊後回木葉鎮找岩嶺教官交付樣本。',
+    acceptText: '從木葉鎮最右端的出口前往嫩芽林道，擊敗嫩芽史萊姆取得五枚林心種子。集齊後回木葉鎮找岩嶺教官交付樣本。',
     progressText: '背包裡還沒有五枚林心種子；只有接取任務後擊敗林道史萊姆才會取得。集齊五枚後回木葉鎮找岩嶺教官。',
     completeText: '五枚林心種子已備齊，交給木葉鎮的岩嶺教官即可完成調查。請回鎮上找他領取金幣與輕革甲。',
   },
