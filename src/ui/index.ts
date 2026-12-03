@@ -2344,6 +2344,8 @@ export function createUi(
       && previousFocus instanceof HTMLButtonElement && panelHost.contains(previousFocus)
       ? previousFocus.dataset.focus
       : undefined;
+    const hadBuyFocus = shop && samePanel && previousFocus instanceof HTMLButtonElement
+      && previousFocus.dataset.uiAction === 'buy' && panelHost.contains(previousFocus) && document.hasFocus();
     const scrollTop = samePanel ? panelHost.querySelector<HTMLElement>('.ms-panel__body')?.scrollTop ?? 0 : 0;
     const openDetails = new Set(samePanel
       ? Array.from(panelHost.querySelectorAll<HTMLDetailsElement>('details[open][data-detail-id]')).map((detail) => detail.dataset.detailId)
@@ -2415,6 +2417,9 @@ export function createUi(
       if (focusStableBagHeading) panelHost.querySelector<HTMLElement>('[data-focus="panel-heading"]')?.focus();
     } else {
       preserveFocus(panelHost, buildPanel, panel === 'dialogue');
+      if (hadBuyFocus && !panelHost.contains(document.activeElement)) {
+        panelHost.querySelector<HTMLElement>('[data-focus="panel-heading"]')?.focus({ preventScroll: true });
+      }
     }
     const renderedBody = panelHost.querySelector<HTMLElement>('.ms-panel__body');
     if (renderedBody && samePanel) renderedBody.scrollTop = scrollTop;
@@ -3303,9 +3308,10 @@ export function createUi(
     if (!(event instanceof KeyboardEvent) || !event.repeat || (event.key !== 'Enter' && event.key !== ' ')) return;
     const target = event.target;
     if (!(target instanceof Element) || !target.closest(
-      '.ms-panel[data-panel="dialogue"] button[data-ui-action], .ms-screen-card button[data-ui-action="discard-save"]',
+      '.ms-panel[data-panel="dialogue"] button[data-ui-action], .ms-screen-card button[data-ui-action="discard-save"],'
+      + ' .ms-panel[data-panel="shop"] button[data-ui-action="buy"]',
     )) return;
-    // A held key must not activate the next dialogue action or confirm a save backup.
+    // Confirmation requires a fresh key press even when the panel restores focus.
     event.preventDefault();
     event.stopPropagation();
   };
@@ -4298,6 +4304,7 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
       title: preview.reason || '購買 ' + preview.quantity + ' 個，總價 ' + preview.total + ' 金幣',
       data: { itemId: item.id },
     });
+    buyButton.dataset.focus = 'shop-buy-' + item.id;
     buyButton.setAttribute('aria-label', '購買：' + item.name + '，數量 ' + preview.quantity + '，總價 ' + formatNumber(preview.total) + ' 金幣');
     if (!preview.disabled) {
       const buyPreviewNote = makeElement(document, 'p', 'ms-panel-note ms-shop-card__balance');
