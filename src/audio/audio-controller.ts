@@ -121,6 +121,10 @@ export function createAudio(manifest: AssetManifest, initialSettings: Settings):
   let disposed = false;
   let stingerUntil = 0;
 
+  function audible(channel: 'musicVolume' | 'sfxVolume'): boolean {
+    return !settings.muted && settings.masterVolume > 0 && settings[channel] > 0;
+  }
+
   function applySettings(): void {
     if (!context || !graph) return;
     try {
@@ -209,7 +213,7 @@ export function createAudio(manifest: AssetManifest, initialSettings: Settings):
   }
 
   async function loadOneShots(targetContext: AudioContext): Promise<void> {
-    if (settings.muted || oneShotsReady) return;
+    if (!audible('sfxVolume') || oneShotsReady) return;
     const buffers = await Promise.all(oneShots.map((entry) => loadBuffer(entry, targetContext)));
     oneShotsReady = buffers.every(Boolean);
   }
@@ -265,7 +269,7 @@ export function createAudio(manifest: AssetManifest, initialSettings: Settings):
 
   async function startDesiredMusic(): Promise<void> {
     const targetContext = context;
-    if (!targetContext || !graph || !unlocked || paused || settings.muted || disposed || !musicKey) return;
+    if (!targetContext || !graph || !unlocked || paused || !audible('musicVolume') || disposed || !musicKey) return;
     if (currentSet?.key === musicKey) return;
     const wanted = musicKey;
     const entries = layersBySet.get(wanted);
@@ -276,7 +280,7 @@ export function createAudio(manifest: AssetManifest, initialSettings: Settings):
       evictMusic();
       return;
     }
-    if (paused || settings.muted || currentSet?.key === wanted || !graph) return;
+    if (paused || !audible('musicVolume') || currentSet?.key === wanted || !graph) return;
     const playable = entries.flatMap((entry, index) => (buffers[index] ? [{ entry, buffer: buffers[index]! }] : []));
     if (!playable.some(({ entry }) => (entry.layer ?? 'base') === 'base')) return;
 
@@ -340,7 +344,8 @@ export function createAudio(manifest: AssetManifest, initialSettings: Settings):
 
   function readyForInput(): boolean {
     return !disposed && unlocked && context?.state === 'running'
-      && (settings.muted || (oneShotsReady && (!musicKey || currentSet?.key === musicKey)));
+      && (!audible('sfxVolume') || oneShotsReady)
+      && (!audible('musicVolume') || !musicKey || currentSet?.key === musicKey);
   }
 
   async function unlock(): Promise<void> {
@@ -354,12 +359,14 @@ export function createAudio(manifest: AssetManifest, initialSettings: Settings):
       unlocked = false;
       return;
     }
-    if (!unlocked || paused || settings.muted || disposed) {
+    if (!unlocked || paused || disposed) {
       applySettings();
       return;
     }
-    ensureAmbience();
-    ambience?.setPreset(ambienceTheme);
+    if (audible('sfxVolume')) {
+      ensureAmbience();
+      ambience?.setPreset(ambienceTheme);
+    }
     // The click that unlocks audio usually also changes screens; wait for that frame so a set
     // about to be replaced (e.g. the title theme on "continue") is never downloaded.
     await Promise.all([loadOneShots(targetContext), nextFrame().then(startDesiredMusic)]);
@@ -373,8 +380,8 @@ export function createAudio(manifest: AssetManifest, initialSettings: Settings):
       if (disposed || (key !== null && !layersBySet.has(key))) return;
       if (musicKey === key && currentSet?.key === key) return;
       musicKey = key;
-      if (settings.muted) {
-        // A later unmute should only play the current map's music.
+      if (!audible('musicVolume')) {
+        // A later volume increase should only play the current map's music.
         for (const set of sets) if (set.key !== key) releaseSet(set, true);
         return;
       }
@@ -399,7 +406,7 @@ export function createAudio(manifest: AssetManifest, initialSettings: Settings):
     },
 
     playSfx(key: string): void {
-      if (disposed || paused || settings.muted || !unlocked || !context || context.state !== 'running' || !ensureGraph() || !graph) return;
+      if (disposed || paused || !audible('sfxVolume') || !unlocked || !context || context.state !== 'running' || !ensureGraph() || !graph) return;
       const entry = audioByKey.get(key);
       if (!entry || entry.kind !== 'sfx') return;
       const buffer = decoded.get(key);
@@ -430,7 +437,8 @@ export function createAudio(manifest: AssetManifest, initialSettings: Settings):
 
     setSettings(nextSettings: Settings): void {
       if (disposed) return;
-      const unmuted = settings.muted && !nextSettings.muted;
+      const musicWasAudible = audible('musicVolume');
+      const effectsWereAudible = audible('sfxVolume');
       settings = {
         ...nextSettings,
         masterVolume: safeVolume(nextSettings.masterVolume),
@@ -439,7 +447,8 @@ export function createAudio(manifest: AssetManifest, initialSettings: Settings):
         bindings: { ...nextSettings.bindings },
       };
       applySettings();
-      if (unmuted && unlocked && !paused) void unlock();
+      const channelEnabled = (!musicWasAudible && audible('musicVolume')) || (!effectsWereAudible && audible('sfxVolume'));
+      if (channelEnabled && unlocked && !paused) void unlock();
     },
 
     setPaused(nextPaused: boolean): void {
@@ -455,9 +464,11 @@ export function createAudio(manifest: AssetManifest, initialSettings: Settings):
       void targetContext.resume().then(async () => {
         unlocked = targetContext.state === 'running';
         applySettings();
-        if (unlocked && !settings.muted) {
-          ensureAmbience();
-          ambience?.setPreset(ambienceTheme);
+        if (unlocked) {
+          if (audible('sfxVolume')) {
+            ensureAmbience();
+            ambience?.setPreset(ambienceTheme);
+          }
           await Promise.all([loadOneShots(targetContext), startDesiredMusic()]);
         }
       }).catch(() => {

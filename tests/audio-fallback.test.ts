@@ -105,6 +105,28 @@ describe('music loading', () => {
     audio.dispose();
   });
 
+  it.each([
+    ['musicVolume', ['assets/audio/ui-click.wav']],
+    ['sfxVolume', ['assets/audio/theme-wood.ogg', 'assets/audio/theme-wood-combat.ogg']],
+    ['masterVolume', []],
+  ] as const)('only loads audible channels when %s is zero', async (volume, earlyRequests) => {
+    const fetched = installFakeAudio([], [], async () => ({ kind: 'audio' }));
+    const audio = createAudio(manifest, { ...settings, [volume]: 0 });
+    await audio.setMusic('theme-wood');
+    await audio.unlock();
+    expect(fetched).toEqual(earlyRequests);
+
+    audio.setSettings(settings);
+    await vi.waitFor(() => expect(audio.readyForInput).toBe(true));
+    expect(fetched).toHaveLength(3);
+    expect(new Set(fetched)).toEqual(new Set([
+      'assets/audio/ui-click.wav',
+      'assets/audio/theme-wood.ogg',
+      'assets/audio/theme-wood-combat.ogg',
+    ]));
+    audio.dispose();
+  });
+
   it('skips a warm unlock and resumes again after the context is suspended', async () => {
     const fetched = installFakeAudio([]);
     const resume = vi.spyOn(AudioContext.prototype, 'resume');
