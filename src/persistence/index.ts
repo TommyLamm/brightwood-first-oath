@@ -354,7 +354,7 @@ export function createPersistence(options: PersistenceOptions): Persistence {
       runtime.initialized = false;
       runtime.unreadableRaw = validated.unreadable ? rawText : null;
       setStatus(validated.status, validated.message);
-      return { mode: 'memory', status: validated.status, data: null, message: validated.message };
+      return { mode: 'memory', status: validated.status, data: null, message: validated.message, canBackupUnreadableSave: validated.unreadable };
     }
     if (generation !== runtime.generation) return { mode: 'memory', status: runtime.status, data: null };
     runtime.lastCheckpoint = cloneProfile(validated.data);

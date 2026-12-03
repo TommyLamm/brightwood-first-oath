@@ -1603,6 +1603,7 @@ export function createUi(
   };
 
   const renderScreen = (view: UiSnapshot): void => {
+    if (!view.canBackupUnreadableSave) discardConfirmed = false;
     const showCreate = createRequested || view.screen === 'create';
     const showTitle = view.screen === 'title' && !view.error && !showCreate;
     const pausedSettings = view.screen === 'paused' && view.focusResumeRequired !== true && view.panels.at(-1) === 'settings';
@@ -1629,6 +1630,7 @@ export function createUi(
       slotDraft,
       discardConfirmed,
       saveMessage: view.saveMessage,
+      canBackupUnreadableSave: view.canBackupUnreadableSave,
       legacyImportAvailable: view.legacyImportAvailable,
       legacyImportMessage: view.legacyImportMessage,
       nameDraft,
@@ -1835,11 +1837,13 @@ export function createUi(
             makeButton(document, '重試讀取存檔', 'retry-save', { className: 'ms-button ms-button--primary' }),
             makeButton(document, '暫時遊玩', 'play-temporary', { className: 'ms-button ms-button--secondary' }),
           );
-          card.append(
-            makeElement(document, 'p', 'ms-warning', (view.saveMessage ? view.saveMessage + ' ' : '') + '請重試讀取；若存檔已無法修復，可另存備份後重新開始，或選擇不寫入正式存檔的暫時遊玩。'),
-            recoveryActions,
-            makeButton(document, discardConfirmed ? '再按一次確認：備份並重新開始' : '備份損毀存檔並重新開始', 'discard-save', { className: 'ms-button ms-button--secondary' }),
-          );
+          const recoveryHint = view.canBackupUnreadableSave
+            ? '請重試讀取。也可備份這份存檔後重新開始，或選擇只保留在這個分頁的暫時遊玩。'
+            : '請重試讀取，或選擇只保留在這個分頁的暫時遊玩。';
+          card.append(makeElement(document, 'p', 'ms-warning', [view.saveMessage, recoveryHint].filter(Boolean).join(' ')), recoveryActions);
+          if (view.canBackupUnreadableSave) {
+            card.append(makeButton(document, discardConfirmed ? '再按一次確認：備份並重新開始' : '備份損毀存檔並重新開始', 'discard-save', { className: 'ms-button ms-button--secondary' }));
+          }
         } else if (view.saveStatus === 'incompatible') {
           card.append(
             makeElement(document, 'p', 'ms-warning', view.saveMessage ?? '此版本不能讀取目前存檔。原始資料已保留。'),
@@ -2637,6 +2641,7 @@ export function createUi(
         dispatchDraft({ type: 'dismissLegacyImport', payload: {} });
         return;
       case 'discard-save':
+        if (!view.canBackupUnreadableSave) return;
         if (!discardConfirmed) {
           discardConfirmed = true;
           lastScreenSignature = '';

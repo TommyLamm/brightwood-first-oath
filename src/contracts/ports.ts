@@ -95,6 +95,7 @@ export type LoadOutcome = {
   /** Canonical format-6 data; data above is only the active character projection. */
   profile?: GameProfile | null;
   message?: string | null;
+  canBackupUnreadableSave?: boolean;
   legacyImportAvailable?: boolean;
   legacyImportMessage?: string | null;
   saveUpgrade?: SaveUpgradeRequired | null;
@@ -270,6 +271,8 @@ export type UiSnapshot = {
   temporaryPlay?: boolean;
   /** Human-readable detail for the current save status, when the app has one. */
   saveMessage?: string | null;
+  /** The current local save was read and its original bytes can be backed up. */
+  canBackupUnreadableSave?: boolean;
   /** Old-format save details requiring an explicit choice before the first format 5 write. */
   saveUpgrade?: SaveUpgradeRequired | null;
   /** A validated, local legacy save can be copied only after explicit player choice. */

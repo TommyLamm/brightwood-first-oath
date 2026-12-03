@@ -455,7 +455,7 @@ export class GameApp {
     if (!catalogResult.ok) return this.failStartup([catalogResult.message]);
     const generation = ++this.operationGeneration;
     const catalog = catalogResult.value;
-    this.setState({ ...this.stateValue, screen: 'loading', startupStatus: 'loading', startupIssues: [], catalog });
+    this.setState({ ...this.stateValue, screen: 'loading', startupStatus: 'loading', startupIssues: [], catalog, canBackupUnreadableSave: false });
 
     this.persistence?.dispose();
     this.temporaryPlay = false;
@@ -610,7 +610,7 @@ export class GameApp {
         }
         return true;
       case 'discardUnreadableSave':
-        if (this.stateValue.screen !== 'title' || this.stateValue.saveStatus !== 'loadError') {
+        if (this.stateValue.screen !== 'title' || this.stateValue.saveStatus !== 'loadError' || !this.stateValue.canBackupUnreadableSave) {
           this.setToast('目前沒有需要清除的損毀存檔。');
         } else if (!this.persistence?.discardUnreadableLocalSave?.()) {
           this.setToast('無法清除這份存檔；請重試讀取，或改用暫時遊玩。');
@@ -837,6 +837,7 @@ export class GameApp {
       panels: [],
       saveStatus: 'unavailable',
       saveMessage: '暫時遊玩不會寫入本機或雲端存檔。',
+      canBackupUnreadableSave: false,
       saveUpgrade: null,
       legacyImportAvailable: false,
       legacyImportMessage: null,
@@ -915,6 +916,7 @@ export class GameApp {
       ...(clearFocusResume ? { focusResumeRequired: false } : {}),
       saveStatus: 'loading',
       saveMessage: '正在重新載入存檔…',
+      canBackupUnreadableSave: false,
       saveUpgrade: null,
       legacyImportAvailable: false,
       legacyImportMessage: null,
@@ -956,6 +958,7 @@ export class GameApp {
       panels: [],
       saveStatus: outcome.status,
       saveMessage: repairedArenaLocation ? '首領戰存檔已安全返回礦道入口。' : outcome.message ?? null,
+      canBackupUnreadableSave: outcome.canBackupUnreadableSave === true,
       saveUpgrade: outcome.saveUpgrade ?? null,
       legacyImportAvailable: outcome.legacyImportAvailable === true && !this.legacyImportDismissedForSession,
       legacyImportMessage: this.legacyImportDismissedForSession && outcome.legacyImportAvailable

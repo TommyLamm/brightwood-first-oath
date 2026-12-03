@@ -228,6 +228,7 @@ describe('T14-c persistence wiring', () => {
     expect(result.ready).toBe(true);
     expect(app.state.saveStatus).toBe('loadError');
     expect(app.state.gameplay).toBeNull();
+    expect(app.uiSnapshot?.canBackupUnreadableSave).toBe(false);
 
     app.dispatch({ type: 'newGame', payload: { name: '不應覆蓋' } });
     app.update(0);
@@ -244,6 +245,32 @@ describe('T14-c persistence wiring', () => {
     app.update(0);
     expect(app.state.gameplay!.saveData.settings.muted).toBe(true);
     expect(storage.values.get(localKey)).toBe('keep local save');
+    expect(storage.writes).toBe(0);
+    app.dispose();
+  });
+
+  it('offers a backup only after reading corrupt local save bytes', async () => {
+    const key = localSaveKeyForGame(BRIGHTWOOD_GAME_ID, import.meta.env.DEV);
+    const raw = '{broken';
+    let readFailed = true;
+    class IntermittentStorage extends MemoryStorage {
+      override getItem(name: string): string | null {
+        if (readFailed && name === key) throw new Error('Temporary local read failure');
+        return super.getItem(name);
+      }
+    }
+    const storage = new IntermittentStorage();
+    storage.values.set(key, raw);
+    const app = new GameApp({ baseUrl: './', fetcher: fetchManifests, storage });
+    await app.initialize();
+    expect(app.uiSnapshot).toMatchObject({ saveStatus: 'loadError', canBackupUnreadableSave: false });
+
+    readFailed = false;
+    app.dispatch({ type: 'retrySave', payload: {} });
+    app.update(0);
+    await flushMicrotasks();
+    expect(app.uiSnapshot).toMatchObject({ saveStatus: 'loadError', canBackupUnreadableSave: true });
+    expect(storage.values.get(key)).toBe(raw);
     expect(storage.writes).toBe(0);
     app.dispose();
   });

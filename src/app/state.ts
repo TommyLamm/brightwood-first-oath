@@ -43,6 +43,7 @@ export type GameAppState = {
   characterBusy: boolean;
   saveStatus: SaveStatus;
   saveMessage: string | null;
+  canBackupUnreadableSave: boolean;
   saveUpgrade: SaveUpgradeRequired | null;
   legacyImportAvailable: boolean;
   legacyImportMessage: string | null;
@@ -76,6 +77,7 @@ export function createInitialAppState(seed = 0, sessionPrefix = 'game'): GameApp
     characterBusy: false,
     saveStatus: 'unavailable',
     saveMessage: null,
+    canBackupUnreadableSave: false,
     saveUpgrade: null,
     legacyImportAvailable: false,
     legacyImportMessage: null,
@@ -313,6 +315,7 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
     combatUi,
     saveStatus: state.saveStatus,
     saveMessage: state.saveMessage,
+    canBackupUnreadableSave: state.canBackupUnreadableSave,
     saveUpgrade: state.saveUpgrade,
     legacyImportAvailable: state.legacyImportAvailable,
     legacyImportMessage: state.legacyImportMessage,
