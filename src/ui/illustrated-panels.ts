@@ -146,7 +146,10 @@ export function buildVisualStats(document: Document, view: UiSnapshot): HTMLElem
     const art = node(document, 'div', 'ms-ability-art');
     art.append(spec.stat === 'luk' ? icon(document, view, 'skill:rogue-combo-rhythm', '幸運訓練') : spec.stat === 'int' || mage ? icon(document, view, 'skill:mage-rune-study', spec.name + '訓練') : rogue ? icon(document,view,spec.stat === 'dex' ? 'skill:dagger-basic' : 'skill:rogue-dagger-mastery',spec.name+'訓練') : archer ? icon(document,view,spec.stat === 'dex' ? 'skill:bow-basic' : 'skill:archer-bow-mastery',spec.name+'訓練') : picture(document, 'assets/interface/illustrated/' + spec.file, '', spec.name + '訓練插畫'));
     const title = node(document, 'div', 'ms-ability-title');
-    title.append(node(document, 'h3', '', spec.name + ' ' + spec.stat.toUpperCase()), node(document, 'strong', '', String(spec.value)));
+    const abilityHeading = node(document, 'h3', '', spec.name + ' ' + spec.stat.toUpperCase());
+    abilityHeading.tabIndex = -1;
+    abilityHeading.dataset.focus = 'ability-heading-' + spec.stat;
+    title.append(abilityHeading, node(document, 'strong', '', String(spec.value)));
     const effects = node(document, 'div', 'ms-ability-effects');
     for (const effect of spec.effects) effects.append(node(document, 'span', '', effect));
     const actions = node(document, 'div', 'ms-ability-actions');

@@ -2427,6 +2427,12 @@ export function createUi(
       slot?.focus({ preventScroll: true });
       slot?.scrollIntoView({ block: 'nearest' });
     }
+    if (previousPanelButton?.dataset.uiAction === 'allocate-ap' && document.hasFocus()
+      && !panelHost.contains(document.activeElement)) {
+      const heading = panelHost.querySelector<HTMLElement>('[data-focus="ability-heading-' + previousPanelButton.dataset.stat + '"]');
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ block: 'nearest' });
+    }
     const activeAfterRender = document.activeElement;
     if (previousPanelButton?.dataset.uiAction === 'unequip' && activeAfterRender instanceof HTMLHeadingElement) {
       activeAfterRender.scrollIntoView({ block: 'nearest' });
