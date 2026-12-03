@@ -37,7 +37,7 @@ export type PersistenceOptions = {
   storage: StorageLike | null;
   cloud: CloudPort | null;
   catalog: ContentCatalog;
-  withLocalWriteLock?: (key: string, write: () => void) => Promise<void>;
+  withLocalWriteLock?: <Result>(key: string, write: () => Result) => Promise<Result>;
   onStatus?: (status: SaveStatus, message?: string, upgradeCompleted?: boolean) => void;
 };
 
@@ -551,60 +551,74 @@ export function createPersistence(options: PersistenceOptions): Persistence {
       return { mode: 'memory', status: runtime.status, data: null };
     }
 
-    let currentTarget: string | null;
-    let currentSource: string | null;
-    try {
-      currentTarget = storage.getItem(key);
-      currentSource = storage.getItem(legacyKey);
-    } catch (error) {
-      return cancel('loadError', `確認這台裝置的進度時發生錯誤，已取消匯入；這次操作尚未寫入資料。${errorMessage(error, '')}`);
-    }
-    if (generation !== runtime.generation || runtime.disposed) {
-      return { mode: 'memory', status: runtime.status, data: null };
-    }
-    if (currentTarget !== null || currentSource !== candidate.raw) {
-      return reloadAfterRace(currentTarget !== null ? 'target' : currentSource === null ? 'source-removed' : 'source-changed');
-    }
-
-    const validated = validateLocalSave(currentSource, options.catalog);
-    if (!validated.ok) return localOutcome(generation);
-
-    try {
-      // Recheck immediately before copying. localStorage does not provide cross-tab compare-and-swap.
-      const preCopyTarget = storage.getItem(key);
-      const preCopySource = preCopyTarget === null ? storage.getItem(legacyKey) : null;
-      if (preCopyTarget !== null || preCopySource !== candidate.raw) {
-        return reloadAfterRace(preCopyTarget !== null ? 'target' : preCopySource === null ? 'source-removed' : 'source-changed');
+    const copy = (): LoadOutcome => {
+      if (generation !== runtime.generation || runtime.disposed) {
+        return { mode: 'memory', status: runtime.status, data: null };
       }
-      storage.setItem(key, candidate.raw);
-      if (storage.getItem(key) !== candidate.raw || storage.getItem(legacyKey) !== candidate.raw) {
-        return cancel('loadError', '匯入內容未能完整確認；已停止後續操作，請重新讀取這台裝置的進度。');
+      let currentTarget: string | null;
+      let currentSource: string | null;
+      try {
+        currentTarget = storage.getItem(key);
+        currentSource = storage.getItem(legacyKey);
+      } catch (error) {
+        return cancel('loadError', `確認這台裝置的進度時發生錯誤，已取消匯入；這次操作尚未寫入資料。${errorMessage(error, '')}`);
       }
-    } catch (error) {
-      return cancel('loadError', `匯入未能完成，請重新讀取這台裝置的進度。${errorMessage(error, '')}`);
-    }
-    if (generation !== runtime.generation || runtime.disposed) {
-      return { mode: 'memory', status: runtime.status, data: null };
-    }
+      if (generation !== runtime.generation || runtime.disposed) {
+        return { mode: 'memory', status: runtime.status, data: null };
+      }
+      if (currentTarget !== null || currentSource !== candidate.raw) {
+        return reloadAfterRace(currentTarget !== null ? 'target' : currentSource === null ? 'source-removed' : 'source-changed');
+      }
 
-    runtime.legacyCandidate = null;
-    runtime.knownRaw = candidate.raw;
-    runtime.lastCheckpoint = cloneProfile(validated.data);
-    runtime.profile = cloneProfile(validated.data);
-    runtime.initialized = true;
-    const saveUpgrade = validated.formatVersion < SAVE_FORMAT_VERSION
-      ? { formatVersion: validated.formatVersion, source: 'local' as const }
-      : null;
-    runtime.saveUpgrade = saveUpgrade;
-    runtime.upgradeRaw = saveUpgrade ? candidate.raw : null;
-    const status = saveUpgrade ? 'upgradeRequired' : 'ready';
-    const message = saveUpgrade
-      ? `舊版進度已匯入；原件仍保留。首次寫入 format ${SAVE_FORMAT_VERSION} 前，請選擇備份並升級或暫不升級。`
-      : validated.repairMessage
-        ? `舊版進度已匯入並安全修復；原件仍保留。${validated.repairMessage}`
-        : '舊版進度已匯入；原件仍保留。';
-    setStatus(status, message);
-    return { mode: 'local', status, data: activeSaveData(validated.data), profile: cloneProfile(validated.data), message, saveUpgrade };
+      const validated = validateLocalSave(currentSource, options.catalog);
+      if (!validated.ok) return localOutcome(generation);
+
+      try {
+        // Recheck for changes from older clients, which may write without the lock.
+        const preCopyTarget = storage.getItem(key);
+        const preCopySource = preCopyTarget === null ? storage.getItem(legacyKey) : null;
+        if (preCopyTarget !== null || preCopySource !== candidate.raw) {
+          return reloadAfterRace(preCopyTarget !== null ? 'target' : preCopySource === null ? 'source-removed' : 'source-changed');
+        }
+        storage.setItem(key, candidate.raw);
+        if (storage.getItem(key) !== candidate.raw || storage.getItem(legacyKey) !== candidate.raw) {
+          return cancel('loadError', '匯入內容未能完整確認；已停止後續操作，請重新讀取這台裝置的進度。');
+        }
+      } catch (error) {
+        return cancel('loadError', `匯入未能完成，請重新讀取這台裝置的進度。${errorMessage(error, '')}`);
+      }
+      if (generation !== runtime.generation || runtime.disposed) {
+        return { mode: 'memory', status: runtime.status, data: null };
+      }
+
+      runtime.legacyCandidate = null;
+      runtime.knownRaw = candidate.raw;
+      runtime.lastCheckpoint = cloneProfile(validated.data);
+      runtime.profile = cloneProfile(validated.data);
+      runtime.initialized = true;
+      const saveUpgrade = validated.formatVersion < SAVE_FORMAT_VERSION
+        ? { formatVersion: validated.formatVersion, source: 'local' as const }
+        : null;
+      runtime.saveUpgrade = saveUpgrade;
+      runtime.upgradeRaw = saveUpgrade ? candidate.raw : null;
+      const status = saveUpgrade ? 'upgradeRequired' : 'ready';
+      const message = saveUpgrade
+        ? `舊版進度已匯入；原件仍保留。首次寫入 format ${SAVE_FORMAT_VERSION} 前，請選擇備份並升級或暫不升級。`
+        : validated.repairMessage
+          ? `舊版進度已匯入並安全修復；原件仍保留。${validated.repairMessage}`
+          : '舊版進度已匯入；原件仍保留。';
+      setStatus(status, message);
+      return { mode: 'local', status, data: activeSaveData(validated.data), profile: cloneProfile(validated.data), message, saveUpgrade };
+    };
+
+    try {
+      return withLocalWriteLock ? await withLocalWriteLock(key, copy) : copy();
+    } catch {
+      if (generation !== runtime.generation || runtime.disposed) {
+        return { mode: 'memory', status: runtime.status, data: null };
+      }
+      return cancel('loadError', '暫時無法確認分頁間的本機存檔，已取消匯入；請重新讀取這台裝置的進度。');
+    }
   };
 
   const writeLocal = (snapshot: GameProfile, generation: number): void => {

@@ -6,6 +6,7 @@ import { worldCatalog } from '../src/content/world/index.js';
 import { applyProgressAction, createPlayer } from '../src/domain/progression/index.js';
 import { getQuestView } from '../src/domain/quests/index.js';
 import { BRIGHTWOOD_GAME_ID, createPersistence, LEGACY_GAME_ID, localSaveKeyForGame, SAVE_FORMAT_VERSION, profileFromLegacySave, validateSave } from '../src/persistence/index.js';
+import type { PersistenceOptions } from '../src/persistence/index.js';
 
 const catalog = { rules: rulesCatalog, world: worldCatalog };
 
@@ -655,7 +656,7 @@ describe('local saves shared between tabs', () => {
   const GAME = 'maplewood-swordsman';
   const key = localSaveKeyForGame(GAME, import.meta.env.DEV);
 
-  const openTab = (storage: StorageLike, statuses: SaveStatus[] = [], withLocalWriteLock?: (key: string, write: () => void) => Promise<void>) => createPersistence({
+  const openTab = (storage: StorageLike, statuses: SaveStatus[] = [], withLocalWriteLock?: PersistenceOptions['withLocalWriteLock']) => createPersistence({
     gameId: GAME, storage, cloud: null, catalog, withLocalWriteLock, onStatus: (status) => statuses.push(status),
   });
 
@@ -700,9 +701,11 @@ describe('local saves shared between tabs', () => {
     const storage = new MemoryStorage();
     const profile = seedStorage(storage);
     const queued: Array<() => void> = [];
-    const withLocalWriteLock = vi.fn((_key: string, write: () => void) => new Promise<void>((resolve) => {
-      queued.push(() => { write(); resolve(); });
-    }));
+    const requested = vi.fn<(key: string) => void>();
+    const withLocalWriteLock = <Result>(key: string, write: () => Result): Promise<Result> => {
+      requested(key);
+      return new Promise((resolve) => queued.push(() => resolve(write())));
+    };
     const statuses: SaveStatus[] = [];
     const first = openTab(storage, [], withLocalWriteLock);
     const second = openTab(storage, statuses, withLocalWriteLock);
@@ -715,7 +718,7 @@ describe('local saves shared between tabs', () => {
     const secondSaved = second.flush();
     await Promise.resolve();
 
-    expect(withLocalWriteLock.mock.calls.map(([name]) => name)).toEqual([key, key]);
+    expect(requested.mock.calls.map(([name]) => name)).toEqual([key, key]);
     expect(storage.setItem).not.toHaveBeenCalled();
     queued.shift()!();
     queued.shift()!();
@@ -732,8 +735,12 @@ describe('local saves shared between tabs', () => {
     const storage = new MemoryStorage();
     const profile = seedStorage(storage);
     const statuses: SaveStatus[] = [];
-    const withLocalWriteLock = vi.fn(async (_key: string, write: () => void) => write())
+    const acquire = vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
       .mockRejectedValueOnce(new Error('Lock unavailable'));
+    const withLocalWriteLock = async <Result>(_key: string, write: () => Result): Promise<Result> => {
+      await acquire();
+      return write();
+    };
     const tab = openTab(storage, statuses, withLocalWriteLock);
     await tab.initialize();
 
@@ -882,6 +889,46 @@ describe('local saves shared between tabs', () => {
     const saved = JSON.parse(storage.entries.get(target)!) as { data: GameProfile };
     expect(saved.data.characters[profile.activeCharacterId!]?.player.name).toBe('Imported');
     tab.dispose();
+  });
+
+  it('rechecks the destination after a first checkpoint ahead of a legacy import', async () => {
+    const storage = new MemoryStorage();
+    const source = localSaveKeyForGame(LEGACY_GAME_ID, import.meta.env.DEV);
+    const target = localSaveKeyForGame(BRIGHTWOOD_GAME_ID, import.meta.env.DEV);
+    const profile = profileFromLegacySave(makeSave());
+    const legacyRaw = JSON.stringify({ formatVersion: SAVE_FORMAT_VERSION, data: profile, savedAt: '2026-01-01T00:00:00.000Z' });
+    storage.entries.set(source, legacyRaw);
+
+    let release!: () => void;
+    let lock = new Promise<void>((resolve) => { release = resolve; });
+    const withLocalWriteLock = <Result>(name: string, write: () => Result): Promise<Result> => {
+      expect(name).toBe(target);
+      const result = lock.then(write);
+      lock = result.then(() => {});
+      return result;
+    };
+    const options = { gameId: BRIGHTWOOD_GAME_ID, storage, cloud: null, catalog, withLocalWriteLock };
+    const first = createPersistence(options);
+    const legacy = createPersistence(options);
+    await first.initialize();
+    expect((await legacy.initialize()).legacyImportAvailable).toBe(true);
+
+    first.checkpointProfile!(changed(profile, 'New adventurer'));
+    const save = first.flush();
+    await Promise.resolve();
+    const importing = legacy.importLegacySave!();
+    const targetBeforeRelease = storage.entries.get(target);
+    release();
+
+    expect(targetBeforeRelease).toBeUndefined();
+    await expect(save).resolves.toBe(true);
+    const loaded = await importing;
+    expect(loaded.data?.player.name).toBe('New adventurer');
+    expect(loaded.legacyImportMessage).toContain('舊版匯入已取消');
+    expect(storage.entries.get(source)).toBe(legacyRaw);
+    expect(storage.setItem).toHaveBeenCalledTimes(1);
+    first.dispose();
+    legacy.dispose();
   });
 });
 
