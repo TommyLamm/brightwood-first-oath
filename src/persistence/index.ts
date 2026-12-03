@@ -37,6 +37,7 @@ export type PersistenceOptions = {
   storage: StorageLike | null;
   cloud: CloudPort | null;
   catalog: ContentCatalog;
+  withLocalWriteLock?: (key: string, write: () => void) => Promise<void>;
   onStatus?: (status: SaveStatus, message?: string, upgradeCompleted?: boolean) => void;
 };
 
@@ -209,6 +210,8 @@ function sameCloudContext(previous: CloudReady | null, current: CloudReady): boo
 export function createPersistence(options: PersistenceOptions): Persistence {
   const development = options.development ?? import.meta.env.DEV;
   const key = localSaveKeyForGame(options.gameId, development);
+  const locks = typeof window === 'undefined' ? undefined : window.navigator.locks;
+  const withLocalWriteLock = options.withLocalWriteLock ?? locks?.request.bind(locks);
   const legacyKey = options.gameId === BRIGHTWOOD_GAME_ID
     ? localSaveKeyForGame(LEGACY_GAME_ID, development)
     : null;
@@ -657,7 +660,7 @@ export function createPersistence(options: PersistenceOptions): Persistence {
       }
       previousData = previousEnvelope.data;
     }
-    // localStorage has no cross-tab compare-and-swap: this narrows the stale-tab window, not closes it.
+    // The check also catches older clients that do not share the checkpoint lock.
     if (previousRaw !== runtime.knownRaw) {
       runtime.mode = 'memory';
       runtime.initialized = false;
@@ -690,6 +693,30 @@ export function createPersistence(options: PersistenceOptions): Persistence {
         : errorMessage(error, '寫入本機存檔失敗；可重試。');
       setStatus('saveError', message);
     }
+  };
+
+  const startLocalWrite = (snapshot: GameProfile, generation: number): void => {
+    runtime.busy = true;
+    setStatus('saving');
+    queueMicrotask(async () => {
+      if (generation !== runtime.generation) return;
+      const write = () => {
+        if (generation === runtime.generation) writeLocal(snapshot, generation);
+      };
+      try {
+        if (withLocalWriteLock) await withLocalWriteLock(key, write);
+        else write();
+      } catch {
+        if (generation !== runtime.generation) return;
+        runtime.retryLocal = snapshot;
+        setStatus('saveError', '本機存檔暫時無法取得分頁間的儲存鎖定；請重試保存。');
+      } finally {
+        if (generation === runtime.generation) {
+          runtime.busy = false;
+          pump();
+        }
+      }
+    });
   };
 
   const upgradeLocal = (): void => {
@@ -810,14 +837,7 @@ export function createPersistence(options: PersistenceOptions): Persistence {
       runtime.retryRequested = false;
       const retrySnapshot = runtime.retryLocal;
       runtime.retryLocal = null;
-      runtime.busy = true;
-      setStatus('saving');
-      queueMicrotask(() => {
-        if (generation !== runtime.generation) return;
-        writeLocal(retrySnapshot, generation);
-        runtime.busy = false;
-        pump();
-      });
+      startLocalWrite(retrySnapshot, generation);
       return;
     }
     const pending = runtime.pending;
@@ -832,14 +852,7 @@ export function createPersistence(options: PersistenceOptions): Persistence {
         return;
       }
       runtime.lastWriteStartedAt = now;
-      runtime.busy = true;
-      setStatus('saving');
-      queueMicrotask(() => {
-        if (generation !== runtime.generation) return;
-        writeLocal(pending.data, generation);
-        runtime.busy = false;
-        pump();
-      });
+      startLocalWrite(pending.data, generation);
       return;
     }
 

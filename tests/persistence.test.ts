@@ -655,8 +655,8 @@ describe('local saves shared between tabs', () => {
   const GAME = 'maplewood-swordsman';
   const key = localSaveKeyForGame(GAME, import.meta.env.DEV);
 
-  const openTab = (storage: StorageLike, statuses: SaveStatus[] = []) => createPersistence({
-    gameId: GAME, storage, cloud: null, catalog, onStatus: (status) => statuses.push(status),
+  const openTab = (storage: StorageLike, statuses: SaveStatus[] = [], withLocalWriteLock?: (key: string, write: () => void) => Promise<void>) => createPersistence({
+    gameId: GAME, storage, cloud: null, catalog, withLocalWriteLock, onStatus: (status) => statuses.push(status),
   });
 
   const seedStorage = (storage: MemoryStorage): GameProfile => {
@@ -695,6 +695,58 @@ describe('local saves shared between tabs', () => {
 
   const storedProfile = (storage: MemoryStorage): GameProfile =>
     (JSON.parse(storage.entries.get(key)!) as { data: GameProfile }).data;
+
+  it('checks shared progress inside the lock before a second tab can write', async () => {
+    const storage = new MemoryStorage();
+    const profile = seedStorage(storage);
+    const queued: Array<() => void> = [];
+    const withLocalWriteLock = vi.fn((_key: string, write: () => void) => new Promise<void>((resolve) => {
+      queued.push(() => { write(); resolve(); });
+    }));
+    const statuses: SaveStatus[] = [];
+    const first = openTab(storage, [], withLocalWriteLock);
+    const second = openTab(storage, statuses, withLocalWriteLock);
+    await first.initialize();
+    await second.initialize();
+
+    first.checkpointProfile!(changed(profile, 'First tab'));
+    second.checkpointProfile!(changed(profile, 'Second tab'));
+    const firstSaved = first.flush();
+    const secondSaved = second.flush();
+    await Promise.resolve();
+
+    expect(withLocalWriteLock.mock.calls.map(([name]) => name)).toEqual([key, key]);
+    expect(storage.setItem).not.toHaveBeenCalled();
+    queued.shift()!();
+    queued.shift()!();
+    await expect(firstSaved).resolves.toBe(true);
+    await expect(secondSaved).resolves.toBe(false);
+    expect(statuses.at(-1)).toBe('localConflict');
+    expect(storage.setItem).toHaveBeenCalledTimes(1);
+    expect(storedProfile(storage).characters[profile.activeCharacterId!]?.player.name).toBe('First tab');
+    first.dispose();
+    second.dispose();
+  });
+
+  it('preserves the checkpoint for retry when the browser declines the lock request', async () => {
+    const storage = new MemoryStorage();
+    const profile = seedStorage(storage);
+    const statuses: SaveStatus[] = [];
+    const withLocalWriteLock = vi.fn(async (_key: string, write: () => void) => write())
+      .mockRejectedValueOnce(new Error('Lock unavailable'));
+    const tab = openTab(storage, statuses, withLocalWriteLock);
+    await tab.initialize();
+
+    tab.checkpointProfile!(changed(profile, 'Retry'));
+    await expect(tab.flush()).resolves.toBe(false);
+    expect(statuses.at(-1)).toBe('saveError');
+    expect(storage.setItem).not.toHaveBeenCalled();
+
+    await tab.retry();
+    await expect(tab.flush()).resolves.toBe(true);
+    expect(storedProfile(storage).characters[profile.activeCharacterId!]?.player.name).toBe('Retry');
+    tab.dispose();
+  });
 
   it('rejects the stale tab, keeps the newer character and warehouse, and resumes after reloading', async () => {
     const storage = new MemoryStorage();
