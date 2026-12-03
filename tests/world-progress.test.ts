@@ -77,6 +77,11 @@ describe('four-region journal progress', () => {
     expect(guide).toContain(nextAction);
   });
 
+  it('guides a repeat Guardian victory back toward a first visit to Frost Shore', () => {
+    expect(guardianVictoryGuide('claimed', false, true)).toContain('從東側航路前往雪痕海岸找雪芽');
+    expect(guardianVictoryGuide('claimed', false, false)).toBe('第一章已完成。祭壇仍可再次挑戰。');
+  });
+
   it.each([
     ['swordsman', '日井誓刃'],
     ['archer', '日井誓弓'],

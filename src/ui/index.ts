@@ -2029,13 +2029,14 @@ export function createUi(
             : '古礦守衛已被擊敗！';
         const guardianQuestStatus = view.questViews.find(({ questId }) => questId === 'q08')?.status;
         const hasGuardianCore = view.saveData?.player.bag.some(({ itemId }) => itemId === 'guardian-core');
+        const firstTripToFrost = view.saveData?.visitedMaps.includes('frost-shore') === false;
         const body = bellResult
           ? bellKeeperVictoryGuide(view.questViews.find(({ questId }) => questId === 'q18')?.status)
           : frostResult
           ? frostVictoryGuide(view.questViews.find(({ questId }) => questId === 'q11')?.status, view)
           : sunwellResult
             ? sunwellVictoryGuide(view.questViews.find(({ questId }) => questId === 'q14'), view.catalog.rules.items)
-            : guardianVictoryGuide(guardianQuestStatus, Boolean(hasGuardianCore));
+            : guardianVictoryGuide(guardianQuestStatus, Boolean(hasGuardianCore), firstTripToFrost);
         const returnLabel = view.returnMapName ? '返回' + view.returnMapName : '返回城鎮';
         const retryLabel = bellResult ? '再次挑戰司鐘者' : frostResult ? '再次挑戰守望獸' : sunwellResult ? '再次挑戰日井守衛' : '再次挑戰守衛';
         const card = makeScreenCard(document, title, body);

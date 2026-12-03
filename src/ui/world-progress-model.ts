@@ -36,8 +36,12 @@ const exitLabels: Readonly<Record<string, string>> = {
   east: '東側出口', west: '西側出口', north: '北側出口', south: '南方航路',
 };
 
-export function guardianVictoryGuide(status: QuestView['status'] | undefined, hasCore: boolean): string {
-  if (status === 'claimed') return '第一章已完成。祭壇仍可再次挑戰。';
+export function guardianVictoryGuide(status: QuestView['status'] | undefined, hasCore: boolean, firstTripToFrost = false): string {
+  if (status === 'claimed') {
+    return firstTripToFrost
+      ? '返城後沿東路回祭壇。守衛會重生，可避開交戰，從東側航路前往雪痕海岸找雪芽。'
+      : '第一章已完成。祭壇仍可再次挑戰。';
+  }
   const loot = hasCore ? '守衛核心已收入背包。' : '守衛核心仍待取得。';
   const route = '先返回木葉鎮，再沿東路前往赤岩山徑';
   if (status === 'active' || status === 'ready') {
