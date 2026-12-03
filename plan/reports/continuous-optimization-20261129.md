@@ -522,3 +522,9 @@
 - `0f6f4d0` 錯開被移到追蹤欄下方的訓練靶名稱。`b5ac152` 讓出口名稱和鎖定或任務圖示一起避開右上追蹤欄。
 - Node 24.22.1 完整測試 109 檔、942 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 以 640×360 大字級在木葉鎮檢視近身靶、連刺靶、高低箭靶及撤離訓練標名稱。潮痕營站與嫩芽林道出口名稱重新可見，林道仍提示須完成訓練任務。其他尺寸和地圖未逐一複驗，實體音訊、全螢幕、其他瀏覽器、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta335-release/validation.log) · [訓練靶畫面](../../output/playwright/continuous-20261129/beta335-release/beta335-release-spawn.png) · [出口與鎖定提示](../../output/playwright/continuous-20261129/beta335-release/beta335-release-exit-spawn.png)
 - 版本提交 `0e123af`，Actions `47061301321` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,040,061 bytes。下一項核對備份損毀存檔期間跨分頁更換原檔的行為。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.335) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/47061301321)
+
+## v1.0.0-beta.336・本機存檔跨分頁備份與升級
+
+- `0adc6f0` 讓損毀備份等候本機寫入鎖並在移除原檔前比對，等候期間若新角色已寫入，玩家可重讀。`ed445ff` 讓兩頁確認升級共用本機寫入鎖，另一頁可按 Enter 重載已寫入的進度。
+- Node 24.22.1 完整測試 109 檔、945 項，型別、內容、建置與 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 以隔離 Chrome 驗證新角色逐字保留、一般備份原件逐字相同、同時確認升級只保留第一頁寫入的格式 9，第二頁按 Enter 重讀。未用其他瀏覽器驗證跨分頁存檔。實體音訊、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta336-release/validation.log) · [備份競爭](../../output/playwright/continuous-20261129/beta336-release/verify-backup-race.js.log) · [升級競爭](../../output/playwright/continuous-20261129/beta336-release/verify-upgrade-race.js.log)
+- 版本提交 `683cde8`，Actions `47064822038` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,040,193 bytes。下一項稽核低血量角色前往雪痕海岸的提示。固定步進以初始裝備、未分配 AP 測四職業，滿生命均能通過，四成生命起步的法師、盜賊和神射倒在祭壇，三者最後一擊皆來自古礦守衛重擊。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.336) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/47064822038) · [八組受擊紀錄](../../output/playwright/continuous-20261129/guardian-weak-passage/check-summary.jsonl)
