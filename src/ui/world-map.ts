@@ -511,7 +511,13 @@ function buildDetails(
   decorateControl(returnTown, returnLabel, 'return-town');
   returnTown.dataset.focus = 'atlas-return-town';
   returnTown.disabled = !view.canReturnTown;
-  returnTown.title = view.canReturnTown ? returnLabel : view.returnBlockMessage ?? '';
+  returnTown.title = view.canReturnTown ? view.returnCaution ?? returnLabel : view.returnBlockMessage ?? '';
+  if (view.canReturnTown && view.returnCaution) {
+    const caution = element(document, 'p', 'ms-atlas-return-note', view.returnCaution);
+    caution.id = 'ms-atlas-return-caution';
+    returnTown.setAttribute('aria-describedby', caution.id);
+    details.append(caution);
+  }
   details.append(returnTown);
   if (returnTown.disabled && view.returnBlockMessage) details.append(element(document, 'p', 'ms-atlas-return-note', view.returnBlockMessage));
   if (view.pendingBossLoot) {

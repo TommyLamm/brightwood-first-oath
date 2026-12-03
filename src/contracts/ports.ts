@@ -290,6 +290,7 @@ export type UiSnapshot = {
   canReturnTown: boolean;
   returnMapName?: string;
   returnBlockMessage?: string;
+  returnCaution?: string;
   respawnMapName?: string;
   defeatedBossName?: string;
   pendingBossLoot?: Pick<ItemDef, 'name' | 'iconKey'>;

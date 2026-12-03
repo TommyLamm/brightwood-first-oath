@@ -135,6 +135,9 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
   const playerId = gameplay?.playerEntityId;
   const mapId = saveData?.location.mapId;
   const map = mapId ? catalog.world.maps[mapId] : undefined;
+  const outpostReturn = mapId === 'ruins-tide-camp'
+    ? catalog.world.maps.town?.portals.find(({ targetMapId }) => targetMapId === mapId) : undefined;
+  const outpostReturnQuestId = saveData && outpostReturn ? unclaimedPortalQuest(saveData, outpostReturn) : null;
   const boss = map?.boss && (state.screen === 'playing' || state.screen === 'paused')
     ? gameplay?.monsters.find(({ hp, monsterId }) => hp > 0 && isBossMonster(monsterId)) : undefined;
   const bossDefinition = boss ? catalog.rules.monsters[boss.monsterId] : undefined;
@@ -225,10 +228,8 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
       const destination = catalog.world.maps[target.portal.targetMapId];
       const lowHealthBeforeAltar = target.portal.id === 'mine-gate:east' && saveData.quests.q08?.status === 'claimed'
         && stats && isLowHealth(saveData.player.hp, stats.maxHp);
-      const outpostReturn = target.portal.id === 'ruins-tide-camp:town'
-        ? destination?.portals.find(({ targetMapId }) => targetMapId === saveData.location.mapId) : undefined;
       const caution = lowHealthBeforeAltar ? '先補血'
-        : outpostReturn && unclaimedPortalQuest(saveData, outpostReturn) ? '回營站須領獎' : null;
+        : target.portal.id === 'ruins-tide-camp:town' && outpostReturnQuestId ? '回營站須領獎' : null;
       interactionHint = {
         targetKey: 'portal:' + target.portal.id,
         kind: 'portal',
@@ -263,6 +264,9 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
     && (mapId === 'ruins-bell-sanctum' && gameplay.bossResult && state.screen === 'result'
       || saveData?.visitedMaps.includes('town') === true);
   const returnMapName = mapId ? catalog.world.maps[returnDestination(mapId).mapId]?.name : undefined;
+  const outpostReturnQuest = outpostReturnQuestId ? catalog.world.quests[outpostReturnQuestId] : undefined;
+  const returnCaution = canReturnTown && outpostReturnQuest
+    ? '回潮痕營站前，須先領取「' + outpostReturnQuest.name + '」的獎勵。' : undefined;
   let returnBlockMessage = canReturnTown ? undefined
     : mapId === 'town' ? '目前已在木葉鎮。'
       : '目前狀態不允許直接返回。';
@@ -296,6 +300,7 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
     panelDanger,
     returnMapName,
     returnBlockMessage,
+    returnCaution,
     respawnMapName,
     defeatedBossName: defeatedBossId ? catalog.rules.monsters[defeatedBossId]?.name : undefined,
     pendingBossLoot,

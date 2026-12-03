@@ -47,14 +47,19 @@ describe('base experience UI snapshot', () => {
     const gameplay = newGameplay();
     gameplay.saveData.location = { mapId: 'ruins-tide-camp', spawnId: 'shore-entry' };
     gameplay.saveData.quests = { q15: { status: 'active', counters: {} } };
+    gameplay.saveData.visitedMaps = ['camp', 'town', 'ruins-tide-camp'];
     gameplay.movement.position = { x: 280, y: 600 };
 
     const beforeClaim = snapshotFor(gameplay)!;
     expect(beforeClaim.interactionHint?.blockedMessage).toBeNull();
     expect(contextHint(beforeClaim, () => 'F')?.text).toContain('F 前往：木葉鎮｜回營站須領獎');
+    expect(beforeClaim.canReturnTown).toBe(true);
+    expect(beforeClaim.returnCaution).toContain('南方的錯拍');
 
     gameplay.saveData.quests.q15 = { status: 'claimed', counters: {} };
-    expect(contextHint(snapshotFor(gameplay)!, () => 'F')?.text).toBe('F 前往：木葉鎮');
+    const afterClaim = snapshotFor(gameplay)!;
+    expect(contextHint(afterClaim, () => 'F')?.text).toBe('F 前往：木葉鎮');
+    expect(afterClaim.returnCaution).toBeUndefined();
   });
 
   it('warns a low-HP traveler before the altar crossing without blocking the portal', () => {

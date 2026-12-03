@@ -1564,7 +1564,7 @@ export function createUi(
     const pendingLoot = playing ? view.pendingBossLoot : undefined;
     const pickupKey = pendingLoot ? effectiveKeyText(bindings, 'pickup') : '';
     const actionControls = [playing, focusBlocked, Boolean(player), mapId, townVisited, view.canReturnTown,
-      view.returnMapName, view.returnBlockMessage, pendingLoot, view.defeatedBossName, pickupKey, showDialogue, view.canTrade];
+      view.returnMapName, view.returnBlockMessage, view.returnCaution, pendingLoot, view.defeatedBossName, pickupKey, showDialogue, view.canTrade];
     if (sameRenderInputs(actionControls, lastActionControls)) {
       updateInteractionHint(view);
       return;
@@ -1575,9 +1575,10 @@ export function createUi(
     returnTownButton.hidden = !player || mapId === 'town' || !playing || !townVisited;
     returnTownButton.disabled = !view.canReturnTown || focusBlocked;
     const returnLabel = view.returnMapName ? '返回' + view.returnMapName : '返回城鎮';
-    if (returnTownText.textContent !== returnLabel) returnTownText.textContent = returnLabel;
+    const returnActionLabel = returnLabel + (view.returnCaution ? '・單向' : '');
+    if (returnTownText.textContent !== returnActionLabel) returnTownText.textContent = returnActionLabel;
     returnTownButton.title = view.canReturnTown
-      ? returnLabel + (view.pendingBossLoot ? ' · 場上還有戰利品' : '')
+      ? view.returnCaution ?? (returnLabel + (view.pendingBossLoot ? ' · 場上還有戰利品' : ''))
       : view.returnBlockMessage ?? '';
     if (lastBossLoot !== pendingLoot || lastDefeatedBossName !== view.defeatedBossName || lastBossLootPickupKey !== pickupKey) {
       lastBossLoot = pendingLoot;
@@ -2321,7 +2322,7 @@ export function createUi(
       panel, view.catalog, view.interfaceManifest, view.actorManifest,
       inventoryQuest?.questId, inventoryQuest?.status, (inventory || shop) && view.canTrade,
       (panel === 'skills' || panel === 'dialogue') && view.nearSpecializationMentor === true, view.canReturnTown,
-      view.returnMapName, view.returnBlockMessage, view.pendingBossLoot,
+      view.returnMapName, view.returnBlockMessage, view.returnCaution, view.pendingBossLoot,
       selectedBagIndex, selectedMapId, selectedMapFocus, selectedQuestId, trackedQuestId, inventoryFilter,
       readingPreference.size, view.holdBasicAttack ?? false, view.backgroundMotion ?? true,
       panel === 'stats' ? view.activeGuard?.defenseBonus ?? 0 : 0,
