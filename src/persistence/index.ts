@@ -395,7 +395,8 @@ export function createPersistence(options: PersistenceOptions): Persistence {
     runtime.mode = 'memory';
     runtime.initialized = false;
     const status = errorStatus(error) ?? 'loadError';
-    const message = status === 'loadError' ? fallback : errorMessage(error, fallback);
+    const message = status === 'authLost' ? undefined
+      : status === 'loadError' ? fallback : errorMessage(error, fallback);
     setStatus(status, message);
     return { mode: 'memory', status, data: null, message };
   };

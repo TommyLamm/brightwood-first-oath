@@ -97,6 +97,16 @@ describe('persistence', () => {
     persistence.dispose();
   });
 
+  it('reports expired cloud authentication without copying the SDK error into the startup message', async () => {
+    const cloud = cloudPort({ loadProgress: vi.fn().mockRejectedValue(Object.assign(new Error('SDK_AUTH_LOST'), { code: 401 })) });
+    const persistence = createPersistence({ gameId: BRIGHTWOOD_GAME_ID, storage: new MemoryStorage(), cloud, catalog });
+    const outcome = await persistence.initialize();
+    expect(outcome).toMatchObject({ mode: 'memory', status: 'authLost', data: null });
+    expect(outcome.message).toBeUndefined();
+    expect(cloud.saveProgress).not.toHaveBeenCalled();
+    persistence.dispose();
+  });
+
   it('preserves corrupt local bytes and never clears the original record', async () => {
     const storage = new MemoryStorage();
     const key = localSaveKeyForGame('maplewood-swordsman', import.meta.env.DEV);

@@ -1821,7 +1821,7 @@ export function createUi(
         screenLayer.append(card);
         return;
       }
-        const saveReadIssue = view.saveStatus === 'loadError' || view.saveStatus === 'incompatible';
+        const saveReadIssue = view.saveStatus === 'loadError' || view.saveStatus === 'incompatible' || view.saveStatus === 'authLost';
         const card = makeScreenCard(document, 'Brightwood: First Oath', saveReadIssue ? ''
           : '森林的怪物躁動不安，古礦深處似乎有東西正在甦醒。\n從晨光營地出發，立下你的第一個誓約。');
         const status = makeElement(document, 'p', 'ms-screen-card__status', '存檔狀態：' + statusLabel(view.saveStatus));
@@ -1846,6 +1846,13 @@ export function createUi(
               className: 'ms-button ms-button--secondary', data: { focus: 'discard-save' },
             }));
           }
+        } else if (view.saveStatus === 'authLost') {
+          const recoveryActions = makeElement(document, 'div', 'ms-screen-card__actions');
+          recoveryActions.append(
+            makeButton(document, '重新載入遊戲', 'reload-page', { className: 'ms-button ms-button--primary' }),
+            makeButton(document, '暫時遊玩', 'play-temporary', { className: 'ms-button ms-button--secondary' }),
+          );
+          card.append(makeElement(document, 'p', 'ms-warning', '請在 Playroom 重新登入後再載入遊戲，或選擇只保留在這個分頁的暫時遊玩。'), recoveryActions);
         } else if (view.saveStatus === 'incompatible') {
           card.append(
             makeElement(document, 'p', 'ms-warning', view.saveMessage ?? '此版本不能讀取目前存檔。原始資料已保留。'),
