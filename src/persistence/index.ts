@@ -391,6 +391,15 @@ export function createPersistence(options: PersistenceOptions): Persistence {
     };
   };
 
+  const cloudLoadFailure = (error: unknown, fallback: string): LoadOutcome => {
+    runtime.mode = 'memory';
+    runtime.initialized = false;
+    const status = errorStatus(error) ?? 'loadError';
+    const message = status === 'loadError' ? fallback : errorMessage(error, fallback);
+    setStatus(status, message);
+    return { mode: 'memory', status, data: null, message };
+  };
+
   const initialize = (): Promise<LoadOutcome> => {
     if (runtime.disposed) {
       return Promise.resolve({ mode: 'memory', status: 'unavailable', data: null });
@@ -418,9 +427,7 @@ export function createPersistence(options: PersistenceOptions): Persistence {
         if (options.cloud) cloudReady = await options.cloud.ready();
       } catch (error) {
         if (generation !== runtime.generation) return { mode: 'memory', status: runtime.status, data: null };
-        runtime.mode = 'memory';
-        setStatus(errorStatus(error) ?? 'loadError', errorMessage(error, '雲端連線初始化失敗。'));
-        return { mode: 'memory', status: runtime.status, data: null };
+        return cloudLoadFailure(error, '暫時無法連線至 Playroom。');
       }
       if (generation !== runtime.generation) return { mode: 'memory', status: runtime.status, data: null };
       runtime.cloudReady = cloudReady
@@ -462,10 +469,7 @@ export function createPersistence(options: PersistenceOptions): Persistence {
         return { mode: preview ? 'preview' : 'cloud', status, data: activeSaveData(loaded.data), profile: cloneProfile(loaded.data), saveUpgrade };
       } catch (error) {
         if (generation !== runtime.generation) return { mode: 'memory', status: runtime.status, data: null };
-        runtime.mode = 'memory';
-        runtime.initialized = false;
-        setStatus(errorStatus(error) ?? 'loadError', errorMessage(error, '讀取雲端存檔失敗；未建立初始雲端存檔。'));
-        return { mode: 'memory', status: runtime.status, data: null };
+        return cloudLoadFailure(error, '暫時無法讀取雲端存檔。');
       }
     };
     runtime.initializing = run().finally(() => {

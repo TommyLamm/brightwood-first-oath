@@ -229,6 +229,7 @@ describe('T14-c persistence wiring', () => {
     expect(app.state.saveStatus).toBe('loadError');
     expect(app.state.gameplay).toBeNull();
     expect(app.uiSnapshot?.canBackupUnreadableSave).toBe(false);
+    expect(app.uiSnapshot?.saveMessage).toBe('暫時無法讀取雲端存檔。');
 
     app.dispatch({ type: 'newGame', payload: { name: '不應覆蓋' } });
     app.update(0);
