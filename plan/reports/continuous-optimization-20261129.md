@@ -486,3 +486,9 @@
 - `0d6e696` 讓失敗畫面指出未載入的地名。`e27288a` 把焦點移到重試地圖載入。
 - Node 24.22.1 完整測試 109 檔、932 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 較大字級阻擋回聲長廊素材，失敗畫面有地名，技術細節預設收合。隔離格式 9 存檔只更新時間戳，角色、設定及進度欄位相同。恢復素材後按 Enter 進入回聲長廊。實體音訊、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta329-release/validation.log) · [載入重試](../../output/playwright/continuous-20261129/beta329-release/resume-map-failure-640-large.jpg) · [鍵盤驗收](../../output/playwright/continuous-20261129/beta329-release/verify-resume.js.log)
 - 版本提交 `ccbcba5`，Actions `47011055459` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,039,300 bytes。下一項查驗只更新時間戳時是否會造成分頁衝突。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.329) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/47011055459)
+
+## v1.0.0-beta.330・跨分頁保存與重載
+
+- `a300c18` 在進度相同時避免重寫格式 9 存檔。`cffe8a8` 在真的發生分頁衝突時聚焦重載按鈕。
+- Node 24.22.1 完整測試 109 檔、933 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 較大字級驗過同一隔離存檔的兩頁。第二頁只繼續冒險時原檔逐字一致，第一頁保存至音量 75%。第二頁真的靜音後，舊分頁寫入被擋，按 Enter 重載保留靜音和 80% 音量。這兩組驗收依序發出寫入，接近同時的樣本尚待釐清。實體音訊、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta330-release/validation.log) · [無變動續玩](../../output/playwright/continuous-20261129/beta330-release/verify-unchanged-resume.js.log) · [真實衝突](../../output/playwright/continuous-20261129/beta330-release/verify-tabs.js.log)
+- 版本提交 `6c7d952`，Actions `47012850784` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,039,358 bytes。下一項在隔離環境核對接近同時發生的兩次保存。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.330) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/47012850784)
