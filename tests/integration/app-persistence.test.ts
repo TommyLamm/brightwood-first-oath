@@ -42,6 +42,17 @@ function flushMicrotasks(): Promise<void> {
 }
 
 describe('T14-c persistence wiring', () => {
+  it('explains when local storage is unavailable and can start a temporary adventure', async () => {
+    const app = new GameApp({ baseUrl: './', fetcher: fetchManifests, storage: null });
+    await app.initialize();
+    expect(app.uiSnapshot).toMatchObject({ saveStatus: 'unavailable', saveMessage: '本機儲存目前無法使用。' });
+
+    app.dispatch({ type: 'playTemporary', payload: {} });
+    app.update(0);
+    expect(app.uiSnapshot).toMatchObject({ screen: 'playing', temporaryPlay: true });
+    app.dispose();
+  });
+
   it('requires an explicit choice for a loaded format-4 character and keeps deferred play memory-only', async () => {
     const storage = new MemoryStorage();
     const oldData = createSave('待升級旅人');

@@ -286,8 +286,9 @@ export function createPersistence(options: PersistenceOptions): Persistence {
     if (!options.storage) {
       runtime.mode = 'memory';
       runtime.initialized = false;
-      setStatus('unavailable', '尚未提供本機儲存介面。');
-      return { mode: 'memory', status: 'unavailable', data: null };
+      const message = '本機儲存目前無法使用。';
+      setStatus('unavailable', message);
+      return { mode: 'memory', status: 'unavailable', data: null, message };
     }
     let rawText: string | null;
     try {
