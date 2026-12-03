@@ -16,6 +16,7 @@ if (!gameRoot || !uiRoot) {
 }
 
 const statusView = createRootStatusView(uiRoot);
+let initialLoading = document.getElementById('initial-loading');
 let app: GameApp;
 let hudUpdatePending = false;
 const appStorage = browserStorage();
@@ -40,6 +41,10 @@ app = new GameApp({
       statusView.update(app.state);
       const snapshot = app.uiSnapshot;
       if (snapshot) ui.render(snapshot);
+      if (initialLoading && (snapshot || app.state.startupStatus === 'incomplete')) {
+        initialLoading.remove();
+        initialLoading = null;
+      }
     });
   },
 });

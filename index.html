@@ -46,12 +46,24 @@
       #ui-root {
         pointer-events: none;
       }
+
+      #initial-loading {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        margin: 0;
+        color: #f4eddd;
+        font-size: clamp(16px, 2vw, 22px);
+        pointer-events: none;
+      }
     </style>
   </head>
   <body>
     <main id="game-shell" aria-label="Brightwood: First Oath 遊戲畫面">
       <div id="game-root"></div>
       <div id="ui-root" aria-live="polite"></div>
+      <p id="initial-loading" role="status">正在載入遊戲…</p>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
