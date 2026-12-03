@@ -87,11 +87,14 @@ export function buildWorldMap(
   const scopeLabel = atlas.scope === 'frost' ? 'FROST ISLES · 霜雪群島'
     : atlas.scope === 'sand' ? 'GOLDEN SANDS · 黃金沙海'
       : atlas.scope === 'ruins' ? 'ANCIENT RUINS · 遠古遺跡' : 'BRIGHTWOOD · FIRST OATH';
+  const artworkStatus = element(document, 'p', 'ms-panel-note ms-atlas-hint ms-atlas-art-status', '正在載入底圖。可先選取地標。');
+  artworkStatus.setAttribute('role', 'status');
   progress.append(
     element(document, 'span', 'ms-atlas-eyebrow', scopeLabel),
     element(document, 'strong', '', localOverview
       ? '已探索 ' + localOverview.exploredCount + ' / ' + localOverview.totalCount + ' 個地區'
       : '已探索 ' + atlas.allExploredCount + ' / ' + atlas.allMapCount + ' 個可玩地區'),
+    artworkStatus,
   );
   const locate = mapButton(document, data.location.mapId, '⌖ 目前位置', 'ms-button ms-atlas-locate');
   toolbar.append(progress, locate);
@@ -121,8 +124,10 @@ export function buildWorldMap(
         ? '遠古遺跡手繪區域圖，標出潮痕營站與盤根石道。'
         : '木葉世界群島總覽；霜雪群島、黃金沙海與遠古遺跡可另行查看區域圖。';
   artwork.draggable = false;
+  artwork.addEventListener('load', () => { artworkStatus.hidden = true; }, { once: true });
   artwork.addEventListener('error', () => {
     artwork.hidden = true;
+    artworkStatus.textContent = '底圖載入失敗。可從地標查看路線。';
     chart.classList.add('is-art-unavailable');
   }, { once: true });
   const banner = element(document, 'div', 'ms-atlas-banner' + (atlas.scope === 'world' ? '' : ' ms-atlas-banner--' + atlas.scope));
