@@ -2754,7 +2754,8 @@ export function createUi(
       case 'use-item': {
         const itemId = button.dataset.itemId;
         if (itemId) {
-          if (button.dataset.inventoryUse === 'true') {
+          const reportRecovery = button.dataset.inventoryUse === 'true';
+          if (reportRecovery) {
             const player = view.saveData?.player;
             if (!player) return;
             const preview = resolveItemUse({
@@ -2766,7 +2767,7 @@ export function createUi(
             });
             if (!preview.ok) return;
           }
-          dispatchDraft({ type: 'useItem', payload: { itemId } });
+          dispatchDraft({ type: 'useItem', payload: { itemId, reportRecovery } });
         }
         if (view.panels.length === 0) focusGameCanvas(button);
         return;

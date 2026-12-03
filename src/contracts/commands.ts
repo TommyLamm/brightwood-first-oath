@@ -28,7 +28,7 @@ export type CommandDraft =
   | { type: 'sell'; payload: { bagIndex: number; quantity: number } }
   | { type: 'equip'; payload: { bagIndex: number } }
   | { type: 'unequip'; payload: { slot: EquipmentSlot } }
-  | { type: 'useItem'; payload: { itemId: Id } }
+  | { type: 'useItem'; payload: { itemId: Id; reportRecovery?: boolean } }
   | { type: 'allocateAp'; payload: { stat: 'str' | 'dex' | 'int' | 'luk'; amount: number } }
   | { type: 'learnSkill'; payload: { skillId: Id } }
   | { type: 'returnTown'; payload: Record<string, never> }

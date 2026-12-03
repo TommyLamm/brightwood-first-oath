@@ -951,7 +951,17 @@ function processCommand(
       });
       if (!result.ok) return withToast(gameplay, result.message);
       gameplay.potionReadyAtMs = context.nowMs + POTION_COOLDOWN_MS;
-      return { gameplay: withPlayer(gameplay, result.value.player, null) };
+      const restoredPlayer = result.value.player;
+      if (!command.payload.reportRecovery) return { gameplay: withPlayer(gameplay, restoredPlayer, null) };
+
+      const hpRecovered = restoredPlayer.hp - player.hp;
+      const mpRecovered = restoredPlayer.mp - player.mp;
+      const recovery = [
+        ...(hpRecovered > 0 ? ['HP +' + hpRecovered] : []),
+        ...(mpRecovered > 0 ? ['MP +' + mpRecovered] : []),
+      ].join('、');
+      const name = catalog.rules.items[result.value.itemId]!.name;
+      return { gameplay: withPlayer(gameplay, restoredPlayer, '已使用' + name + '，' + recovery) };
     }
     case 'setSettings':
       return {
