@@ -67,7 +67,7 @@ export const dialogues: Record<Id, DialogueLine[]> = {
   'ruins-medic-intro': [
     {
       speaker: '青禾',
-      text: '我是青禾，負責照看潮痕營站的旅人。歇好了再走，鐘聲可以等，你的傷不能。',
+      text: '我是青禾，負責照看潮痕營站的旅人。和我交談就能免費補滿 HP／MP。歇好了再走，鐘聲可以等。',
     },
   ],
   'ruins-pathfinder-intro': [
