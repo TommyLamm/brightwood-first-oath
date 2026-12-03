@@ -138,6 +138,13 @@ describe('shared interaction target', () => {
       .toBe('前往潮痕營站需完成「南方的錯拍」，請先完成「日井守衛的誓約」並領獎。');
   });
 
+  it('redirects the first forest quest past the locked Tide Outpost ferry', () => {
+    const portal = catalog.world.maps.town!.portals.find(({ id }) => id === 'town:ruins')!;
+    const save = startGameplay().saveData;
+    save.quests.q03 = { status: 'active', counters: {} };
+    expect(portalBlockMessage(save, portal, catalog)).toContain('前往嫩芽林道請繼續往右');
+  });
+
   it('reports the required quest level when the portal itself has a lower level gate', () => {
     const portal = portalAt('quest-level-route', 0, 0, { requiredQuestId: 'q02' });
     const save = saveForQuestStatus('claimed');

@@ -101,6 +101,9 @@ export function portalBlockMessage(
   if (save.player.level < portal.minLevel) return `需要等級 ${portal.minLevel} 才能通過。`;
   const questId = unclaimedPortalQuest(save, portal);
   if (!questId) return null;
+  if (portal.id === 'town:ruins' && save.quests.q03?.status === 'active' && !save.visitedMaps.includes('forest-edge')) {
+    return '潮痕營站航路將隨主線開放。前往嫩芽林道請繼續往右。';
+  }
 
   const quest = catalog.world.quests[questId];
   const place = catalog.world.maps[portal.targetMapId]?.name ?? '前方';
