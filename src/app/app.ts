@@ -626,8 +626,9 @@ export class GameApp {
           this.setState({ ...this.stateValue, screen: 'title', panels: [], focusResumeRequired: false, saveMessage: '存檔衝突尚未解決；請選擇載入雲端版本。' });
         } else if (this.stateValue.saveStatus === 'localConflict') {
           this.setState({ ...this.stateValue, screen: 'title', panels: [], focusResumeRequired: false, saveMessage: '本機進度已在其他分頁更新；請先重新載入。' });
-        } else if (this.stateValue.saveStatus === 'authLost') {
-          this.setToast(this.stateValue.saveMessage ?? 'Playroom 登入已失效。');
+        } else if (this.stateValue.saveStatus === 'authLost'
+          || (this.stateValue.saveStatus === 'unavailable' && this.persistenceMode === 'cloud' && !this.temporaryPlay)) {
+          this.setToast(this.stateValue.saveMessage ?? '雲端保存已暫停。');
         } else if (!this.temporaryPlay && this.stateValue.saveStatus === 'saveError') {
           this.setToast('請先重試保存，再返回標題。');
         } else if (this.temporaryPlay) {

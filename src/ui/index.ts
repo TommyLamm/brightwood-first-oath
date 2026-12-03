@@ -409,6 +409,11 @@ function statusLabel(status: UiSnapshot['saveStatus']): string {
   }[status];
 }
 
+function cloudSavingPaused(view: UiSnapshot): boolean {
+  return view.saveStatus === 'authLost'
+    || (view.saveStatus === 'unavailable' && view.temporaryPlay !== true && Boolean(view.profile));
+}
+
 function slotLabel(slot: 'weapon' | 'body' | 'hat'): string {
   return { weapon: '武器', body: '護甲', hat: '帽子' }[slot];
 }
@@ -1166,7 +1171,7 @@ export function createUi(
     const name = mapId ? view.catalog.world.maps[mapId]?.name ?? mapId : '尚未開始';
     if (mapNameLabel.textContent !== name) mapNameLabel.textContent = name;
     const notice = view.temporaryPlay === true ? ' · 不存檔'
-      : view.saveStatus === 'authLost' ? ' · 雲端暫停保存' : '';
+      : cloudSavingPaused(view) ? ' · 雲端暫停保存' : '';
     if (saveModeNotice.textContent !== notice) saveModeNotice.textContent = notice;
     if (saveModeNotice.hidden !== !notice) saveModeNotice.hidden = !notice;
     const coins = view.saveData?.player.coins ?? null;
@@ -2082,11 +2087,12 @@ export function createUi(
         if (focusMapRetry && document.hasFocus()) retry.focus();
       }
     }
-    if (view.saveStatus === 'saveError' || view.saveStatus === 'authLost') {
+    const cloudPaused = cloudSavingPaused(view);
+    if (view.saveStatus === 'saveError' || cloudPaused) {
       const returnButton = screenLayer.querySelector<HTMLButtonElement>('[data-ui-action="return-title"]');
       if (returnButton) {
         returnButton.before(makeElement(document, 'p', 'ms-warning', view.saveMessage || '角色進度尚未保存。'));
-        if (view.saveStatus === 'authLost') returnButton.disabled = true;
+        if (cloudPaused) returnButton.disabled = true;
         else returnButton.before(makeButton(document, '重試保存', 'retry-save', { className: 'ms-button ms-button--primary' }));
       }
     }
@@ -2116,11 +2122,12 @@ export function createUi(
     const restoreWorldFocus = footer.classList.contains('ms-footer--save-retry') && footer.contains(document.activeElement);
     const retryInDialog = view.saveStatus === 'saveError' && !screenLayer.hidden
       && screenLayer.querySelector('[data-ui-action="retry-save"]') !== null;
-    const authNoticeInDialog = view.saveStatus === 'authLost' && !screenLayer.hidden
+    const cloudPaused = cloudSavingPaused(view);
+    const cloudNoticeInDialog = cloudPaused && !screenLayer.hidden
       && screenLayer.querySelector('[data-ui-action="return-title"]:disabled') !== null;
     const panelOpen = screenLayer.hidden && view.panels.length > 0;
     const retryInPanel = view.saveStatus === 'saveError' && panelOpen;
-    const saveNoticeInPanel = retryInPanel || (view.saveStatus === 'authLost' && panelOpen);
+    const saveNoticeInPanel = retryInPanel || (cloudPaused && panelOpen);
     const retryInWorld = view.saveStatus === 'saveError' && screenLayer.hidden && !retryInPanel && view.screen === 'playing';
     const saveNotice = view.saveMessage || '進度尚未保存，請重試。';
     const error = retryInWorld ? saveNotice : view.error ?? '';
@@ -2146,7 +2153,7 @@ export function createUi(
     const repeatsBossLootNotice = view.screen === 'playing' && view.pendingBossLoot !== undefined
       && view.defeatedBossName !== undefined && toastText === view.defeatedBossName + '已倒下。';
     const hideToast = retryInDialog || !toastText || repeatsBossLootNotice
-      || ((authNoticeInDialog || saveNoticeInPanel || retryInWorld) && toastText === saveNotice)
+      || ((cloudNoticeInDialog || saveNoticeInPanel || retryInWorld) && toastText === saveNotice)
       || (toastText === view.saveMessage && screenLayer.querySelector('.ms-roster-item .ms-roster-status') !== null);
     const starterControls = view.starterControls ? view.saveData?.settings.bindings ?? DEFAULT_KEY_BINDINGS : null;
     if (starterControls && starterControls !== lastStarterControls) {

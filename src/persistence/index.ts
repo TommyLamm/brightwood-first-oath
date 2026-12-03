@@ -980,7 +980,7 @@ export function createPersistence(options: PersistenceOptions): Persistence {
         runtime.retryAttempt = null;
         runtime.pending = null;
         runtime.initialized = false;
-        setStatus('unavailable', '雲端保存不可用，未改存本機。');
+        setStatus('unavailable', '雲端保存未獲確認。請保留這個分頁中的進度。');
         return;
       }
       if (saved.saved !== true || !isValidRevision(saved.revision)) {

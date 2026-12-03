@@ -287,25 +287,34 @@ describe('T14-c persistence wiring', () => {
     app.dispose();
   });
 
-  it('keeps the adventure open with the cloud sign-in guidance when returning to the title cannot save', async () => {
+  it.each([
+    {
+      status: 'authLost', message: 'Playroom 登入已失效。最新進度暫時只保留在這個分頁。',
+      saveProgress: async () => { throw Object.assign(new Error('SDK_AUTH_LOST'), { code: 401 }); },
+    },
+    {
+      status: 'unavailable', message: '雲端保存未獲確認。請保留這個分頁中的進度。',
+      saveProgress: async () => null,
+    },
+  ])('keeps the adventure open with the $status guidance when returning to the title cannot save', async ({ status, message, saveProgress }) => {
     const data = profileFromLegacySave(createSave('留在分頁的旅人'));
     const cloud: CloudPort = {
       ready: async () => ({ mode: 'authenticated', progressAvailable: true, capabilities: ['progress'] }),
       loadProgress: async () => ({ data, revision: 2, formatVersion: SAVE_FORMAT_VERSION, gameVersion: 'test', updatedAt: '2026-12-03' }),
-      saveProgress: async () => { throw Object.assign(new Error('SDK_AUTH_LOST'), { code: 401 }); },
+      saveProgress,
     };
     const app = new GameApp({ baseUrl: './', fetcher: fetchManifests, cloud });
     await app.initialize();
     app.dispatch({ type: 'selectCharacter', payload: { characterId: data.activeCharacterId! } });
     app.update(0);
     await flushMicrotasks();
-    expect(app.state.saveStatus).toBe('authLost');
+    expect(app.state.saveStatus).toBe(status);
 
     app.dispatch({ type: 'returnTitle', payload: {} });
     app.update(0);
     await flushMicrotasks();
     expect(app.state.screen).toBe('playing');
-    expect(app.uiSnapshot?.toast).toBe('Playroom 登入已失效。最新進度暫時只保留在這個分頁。');
+    expect(app.uiSnapshot?.toast).toBe(message);
     app.dispose();
   });
 
