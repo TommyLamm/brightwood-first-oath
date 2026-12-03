@@ -113,7 +113,6 @@ export function buildWorldMap(
     : atlas.scope === 'sand' ? 'assets/interface/region-golden-sands-map-v1.png'
       : atlas.scope === 'ruins' ? 'assets/interface/region-ancient-ruins-map-v1.png'
         : 'assets/interface/world-map-background-v2.png';
-  artwork.src = new URL(chartUrl, document.baseURI).href;
   artwork.alt = atlas.scope === 'frost'
     ? '霜雪群島手繪區域圖，雪痕海岸、霜松隘道與冰潮洞窟地形。'
     : atlas.scope === 'sand'
@@ -134,12 +133,17 @@ export function buildWorldMap(
   chart.append(artwork, banner);
   if (atlas.scope === 'world') {
     const compass = element(document, 'img', 'ms-atlas-compass');
-    compass.src = new URL('assets/interface/map-compass-rose-v1.png', document.baseURI).href;
     compass.alt = '';
     compass.draggable = false;
     compass.addEventListener('error', () => { compass.hidden = true; }, { once: true });
+    const loadCompass = (): void => {
+      if (chart.isConnected) compass.src = new URL('assets/interface/map-compass-rose-v1.png', document.baseURI).href;
+    };
+    artwork.addEventListener('load', loadCompass, { once: true });
+    artwork.addEventListener('error', loadCompass, { once: true });
     chart.append(compass);
   }
+  artwork.src = new URL(chartUrl, document.baseURI).href;
 
   const quest = focus?.kind === 'quest' ? view.questViews.find(({ questId }) => questId === focus.id)
     : selectTrackerQuest(view.questViews, trackedQuestId);
