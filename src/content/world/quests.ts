@@ -128,7 +128,7 @@ export const quests: Record<Id, QuestDef> = {
     summary: '擊敗冰潮守望獸，為霜雪群島的航道立下新的守望誓約。',
     acceptText: '請從霜松隘道東側進入冰潮洞窟，擊敗冰潮守望獸，讓潮汐航道恢復平靜。完成後回雪痕海岸找雪芽報告並領獎。',
     progressText: '冰潮洞窟深處的守望獸仍在守著航道。擊敗牠後回雪痕海岸找雪芽回報；她會為群島的旅人準備一份實用謝禮。',
-    completeText: '冰潮守望獸已被擊敗，群島航道也恢復平靜。向雪痕海岸的雪芽回報並領取冰潮長鋒與金幣後，達到 Lv.30 便可從海岸東側出口前往琥珀砂岸。',
+    completeText: '冰潮守望獸已被擊敗。回雪痕海岸找雪芽領取冰潮長鋒與金幣。領獎並達到 Lv.30 後，可從海岸右側前往琥珀砂岸，出口在霜松隘道入口的左邊。',
   },
   q12: {
     id: 'q12', name: '琥珀甲片的路標', giverNpcId: 'sands-guide', turnInNpcId: 'sands-guide', prerequisiteIds: ['q11'], minLevel: 1,

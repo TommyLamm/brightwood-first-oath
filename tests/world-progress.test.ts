@@ -122,6 +122,7 @@ describe('four-region journal progress', () => {
     const guide = frostVictoryGuide('claimed', { catalog, saveData: data });
     expect(guide).toContain('東側出口');
     expect(guide).toContain('琥珀砂岸');
+    expect(guide).toContain('霜松隘道入口的左邊');
     expect(guide.includes('需要等級 30 才能通過')).toBe(level === 29);
   });
 
