@@ -5,6 +5,7 @@ import {
   atlasScopeForMapId, isAncientRuinsMapId, isFrostMapId, isGoldSandMapId, type AtlasScope,
 } from '../content/world/maps.js';
 import { getQuestView } from '../domain/quests/index.js';
+import { isPortalLocked } from '../app/interaction-target.js';
 
 export { atlasScopeForMapId, isAncientRuinsMapId, isFrostMapId, isGoldSandMapId, type AtlasScope };
 
@@ -156,6 +157,12 @@ export function portalRequirements(portal: Portal, data: SaveData, catalog: Cont
   }
   if (data.player.level < portal.minLevel) unmet.push('需要 Lv.' + portal.minLevel);
   return { open: unmet.length === 0, text: unmet.join('・') || '通道已開放' };
+}
+
+export function atlasRouteAccess(from: MapDef, to: MapDef, data: SaveData): { open: boolean; oneWayFromMapId: string | null } {
+  const outbound = from.portals.some((portal) => portal.targetMapId === to.id && !isPortalLocked(data, portal));
+  const inbound = to.portals.some((portal) => portal.targetMapId === from.id && !isPortalLocked(data, portal));
+  return { open: outbound || inbound, oneWayFromMapId: outbound === inbound ? null : outbound ? from.id : to.id };
 }
 
 /** Planned areas are atlas information only; they are never added to the playable catalog or save data. */

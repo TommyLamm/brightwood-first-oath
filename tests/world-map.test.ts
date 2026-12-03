@@ -10,6 +10,7 @@ import {
   ANCIENT_RUINS_WORLD_LANDMARK,
   PLANNED_REGIONS,
   ancientRuinsOverview,
+  atlasRouteAccess,
   atlasScopeForMapId,
   atlasViewModel,
   frostIslesOverview,
@@ -29,6 +30,18 @@ function save() {
 }
 
 describe('world atlas information', () => {
+  it('distinguishes the earlier one-way return from Tidemark Outpost from the later two-way shortcut', () => {
+    const data = save();
+    const town = worldCatalog.maps.town!;
+    const outpost = worldCatalog.maps['ruins-tide-camp']!;
+    const returnRoute = { open: true, oneWayFromMapId: outpost.id };
+
+    expect(atlasRouteAccess(town, outpost, data)).toEqual(returnRoute);
+    expect(atlasRouteAccess(outpost, town, data)).toEqual(returnRoute);
+    data.quests.q15 = { status: 'claimed', counters: {} };
+    expect(atlasRouteAccess(town, outpost, data)).toEqual({ open: true, oneWayFromMapId: null });
+  });
+
   it('shows the repaired Guardian resume map and preserves every other saved map label', () => {
     expect(savedProgressDisplayMapId('guardian-arena')).toBe('mine-gate');
     for (const bossMapId of ['frost-tide-cavern', 'sand-sunwell-altar', 'ruins-bell-sanctum']) {

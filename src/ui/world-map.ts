@@ -15,6 +15,7 @@ import {
   ANCIENT_RUINS_LANDMARKS,
   ANCIENT_RUINS_WORLD_LANDMARK,
   PLANNED_REGIONS,
+  atlasRouteAccess,
   atlasScopeForMapId,
   atlasViewModel,
   ancientRuinsOverview,
@@ -231,6 +232,9 @@ export function buildWorldMap(
   if (routes.querySelector('.is-quest-route')) {
     legend.append(element(document, 'span', 'ms-atlas-legend-route', '➜ 任務路線'));
   }
+  if (routes.querySelector('.is-one-way')) {
+    legend.append(element(document, 'span', 'ms-atlas-legend-one-way', '➜ 單向通行'));
+  }
   if (atlas.scope === 'world' && PLANNED_REGIONS.some(({ id }) => id === 'planned-golden-sands' && sandOverview.totalCount === 0
     || id === 'planned-ancient-ruins' && ruinsOverview.totalCount === 0)) {
     legend.append(element(document, 'span', '', '▧ 待開發'));
@@ -262,10 +266,13 @@ function buildRoutes(
   routes.setAttribute('aria-hidden', 'true');
   const pairs = new Set<string>();
   const questRoutes: SVGPathElement[] = [];
-  if (questOrigins.size > 0) {
-    const defs = document.createElementNS(svg, 'defs');
+  const defs = document.createElementNS(svg, 'defs');
+  for (const [id, arrowClass] of [
+    ['ms-atlas-route-arrow', 'ms-atlas-route-arrow'],
+    ['ms-atlas-one-way-arrow', 'ms-atlas-route-arrow ms-atlas-route-arrow--one-way'],
+  ] as const) {
     const marker = document.createElementNS(svg, 'marker');
-    marker.id = 'ms-atlas-route-arrow';
+    marker.id = id;
     marker.setAttribute('viewBox', '0 0 12 12');
     marker.setAttribute('markerUnits', 'userSpaceOnUse');
     marker.setAttribute('markerWidth', '3.5');
@@ -275,11 +282,11 @@ function buildRoutes(
     marker.setAttribute('orient', 'auto');
     const arrow = document.createElementNS(svg, 'polygon');
     arrow.setAttribute('points', '1,1 11,6 1,11 3,6');
-    arrow.setAttribute('class', 'ms-atlas-route-arrow');
+    arrow.setAttribute('class', arrowClass);
     marker.append(arrow);
     defs.append(marker);
-    routes.append(defs);
   }
+  routes.append(defs);
   const routeMaps = scope === 'world' ? Object.values(view.catalog.world.maps) : maps;
   const coordinate = (mapId: string): { x: number; y: number } | undefined => {
     const mapScope = atlasScopeForMapId(mapId);
@@ -305,22 +312,24 @@ function buildRoutes(
       const pair = routePair(map.id, targetMap.id);
       if (pairs.has(pair)) continue;
       pairs.add(pair);
-      const open = portalRequirements(portal, view.saveData!, view.catalog).open;
+      const access = atlasRouteAccess(map, targetMap, view.saveData!);
       const path = document.createElementNS(svg, 'path');
       const midpointX = (from.x + to.x) / 2;
       const controlY = Math.min(from.y, to.y) - 2;
       const questOrigin = questOrigins.get(pair);
-      if (questOrigin) {
-        const [start, end] = questOrigin === map.id ? [from, to] : [to, from];
+      const arrowFrom = questOrigin ?? access.oneWayFromMapId;
+      if (arrowFrom) {
+        const [start, end] = arrowFrom === map.id ? [from, to] : [to, from];
         // Split the same curve at its midpoint so the marker has a tangent and room away from pins.
         const midpointY = (start.y + 2 * controlY + end.y) / 4;
         path.setAttribute('d', `M ${start.x} ${start.y} Q ${(start.x + midpointX) / 2} ${(start.y + controlY) / 2} ${midpointX} ${midpointY} Q ${(midpointX + end.x) / 2} ${(controlY + end.y) / 2} ${end.x} ${end.y}`);
-        path.setAttribute('class', 'is-quest-route');
-        path.setAttribute('marker-mid', 'url(#ms-atlas-route-arrow)');
-        questRoutes.push(path);
+        path.setAttribute('class', questOrigin ? 'is-quest-route' : 'is-open is-one-way');
+        path.setAttribute('marker-mid', questOrigin ? 'url(#ms-atlas-route-arrow)' : 'url(#ms-atlas-one-way-arrow)');
+        if (questOrigin) questRoutes.push(path);
+        else routes.append(path);
       } else {
         path.setAttribute('d', `M ${from.x} ${from.y} Q ${midpointX} ${controlY} ${to.x} ${to.y}`);
-        path.setAttribute('class', open ? 'is-open' : 'is-locked');
+        path.setAttribute('class', access.open ? 'is-open' : 'is-locked');
         routes.append(path);
       }
     }
