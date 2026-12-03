@@ -123,7 +123,7 @@ type PanelFocusSnapshot = {
 };
 
 function bagFocusIndex(focusKey: string | undefined): number | null {
-  const match = /^(?:bag-slot|sell-quantity|shop-sell(?:-quantity)?)-(\d+)$/.exec(focusKey ?? '');
+  const match = /^(?:bag-(?:slot|use)|sell-quantity|shop-sell(?:-quantity)?)-(\d+)$/.exec(focusKey ?? '');
   return match ? Number(match[1]) : null;
 }
 
@@ -2340,13 +2340,11 @@ export function createUi(
     lastPanelInputs = inputs;
     const samePanel = panelHost.querySelector<HTMLElement>('.ms-panel')?.dataset.panel === panel;
     const previousFocus = document.activeElement;
-    const previouslyFocusedDialogueControl = panel === 'dialogue' && samePanel
-      && previousFocus instanceof HTMLButtonElement && panelHost.contains(previousFocus)
-      ? previousFocus.dataset.focus
-      : undefined;
-    const hadTradeFocus = shop && samePanel && previousFocus instanceof HTMLButtonElement
-      && previousFocus.matches('[data-ui-action="buy"], [data-ui-action="sell-bag"]')
-      && panelHost.contains(previousFocus) && document.hasFocus();
+    const previousPanelButton = samePanel && previousFocus instanceof HTMLButtonElement && panelHost.contains(previousFocus)
+      ? previousFocus : undefined;
+    const previouslyFocusedDialogueControl = panel === 'dialogue' ? previousPanelButton?.dataset.focus : undefined;
+    const hadTradeFocus = shop && previousPanelButton?.matches('[data-ui-action="buy"], [data-ui-action="sell-bag"]');
+    const hadInventoryUseFocus = inventory && previousPanelButton?.dataset.inventoryUse === 'true';
     const scrollTop = samePanel ? panelHost.querySelector<HTMLElement>('.ms-panel__body')?.scrollTop ?? 0 : 0;
     const openDetails = new Set(samePanel
       ? Array.from(panelHost.querySelectorAll<HTMLDetailsElement>('details[open][data-detail-id]')).map((detail) => detail.dataset.detailId)
@@ -2418,12 +2416,17 @@ export function createUi(
       if (focusStableBagHeading) panelHost.querySelector<HTMLElement>('[data-focus="panel-heading"]')?.focus();
     } else {
       preserveFocus(panelHost, buildPanel, panel === 'dialogue');
-      if (hadTradeFocus && !panelHost.contains(document.activeElement)) {
+      if (hadTradeFocus && document.hasFocus() && !panelHost.contains(document.activeElement)) {
         panelHost.querySelector<HTMLElement>('[data-focus="panel-heading"]')?.focus({ preventScroll: true });
       }
     }
     const renderedBody = panelHost.querySelector<HTMLElement>('.ms-panel__body');
     if (renderedBody && samePanel) renderedBody.scrollTop = scrollTop;
+    if (hadInventoryUseFocus && document.hasFocus() && !panelHost.contains(document.activeElement)) {
+      const slot = panelHost.querySelector<HTMLButtonElement>('.ms-bag-slot[aria-pressed="true"]');
+      slot?.focus({ preventScroll: true });
+      slot?.scrollIntoView({ block: 'nearest' });
+    }
     if (panel === 'dialogue') {
       const dialogueButtons = Array.from(panelHost.querySelectorAll<HTMLButtonElement>(
         '.ms-panel[data-panel="dialogue"] button[data-ui-action]:not(:disabled)',
@@ -3969,6 +3972,7 @@ function buildInventoryPanel(document: Document, view: UiSnapshot, state: PanelB
         title: usePreview.ok ? '使用一個：' + item.name : usePreview.message,
         data: { itemId: stack.itemId, inventoryUse: 'true' },
       });
+      useButton.dataset.focus = 'bag-use-' + bagIndex;
       useButton.setAttribute('aria-label', '使用一個：' + item.name);
       if (usePreview.ok) {
         const usePreviewNote = makePotionRecoveryPreview(document, view.stats, player, usePreview.value.player);
