@@ -2427,6 +2427,10 @@ export function createUi(
       slot?.focus({ preventScroll: true });
       slot?.scrollIntoView({ block: 'nearest' });
     }
+    const activeAfterRender = document.activeElement;
+    if (previousPanelButton?.dataset.uiAction === 'unequip' && activeAfterRender instanceof HTMLHeadingElement) {
+      activeAfterRender.scrollIntoView({ block: 'nearest' });
+    }
     if (panel === 'dialogue') {
       const dialogueButtons = Array.from(panelHost.querySelectorAll<HTMLButtonElement>(
         '.ms-panel[data-panel="dialogue"] button[data-ui-action]:not(:disabled)',
@@ -4067,11 +4071,18 @@ function buildEquipmentPanel(document: Document, view: UiSnapshot, parent: HTMLE
     const itemId = player.equipment[slot];
     const item = itemId ? view.catalog.rules.items[itemId] : null;
     const card = makeElement(document, 'section', 'ms-equipment-slot');
+    const heading = makeElement(document, 'h3', '', item?.name ?? '尚未裝備');
+    const focusKey = 'equipment-slot-' + slot;
+    if (!itemId) {
+      heading.tabIndex = -1;
+      heading.dataset.focus = focusKey;
+      heading.setAttribute('aria-label', slotLabel(slot) + '尚未裝備');
+    }
     card.append(
       makeElement(document, 'span', 'ms-eyebrow', slotLabel(slot)),
       makeInterfaceIcon(document, view, item?.iconKey ?? 'slot:normal', item?.name ?? slotLabel(slot) + '空槽', 'ms-equipment-slot__icon'),
       makeBadge(document, item ? '已裝備' : '空槽', item ? 'success' : 'neutral'),
-      makeElement(document, 'h3', '', item?.name ?? '尚未裝備'),
+      heading,
       makeElement(document, 'pre', 'ms-detail-copy', item ? itemDetails(item) : '此裝備槽目前為空。'),
     );
     if (itemId) {
@@ -4087,6 +4098,7 @@ function buildEquipmentPanel(document: Document, view: UiSnapshot, parent: HTMLE
         title: preview.ok ? '卸下' + slotLabel(slot) + '；' + summary : preview.message,
         data: { slot },
       });
+      unequipButton.dataset.focus = focusKey;
       unequipButton.setAttribute('aria-label', '卸下' + slotLabel(slot) + '：' + (item?.name ?? itemId));
       if (preview.ok) {
         const unequipPreviewNote = makeElement(document, 'p', 'ms-panel-note', '卸下後預覽：' + summary);
