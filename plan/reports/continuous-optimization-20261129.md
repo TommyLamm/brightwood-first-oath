@@ -480,3 +480,9 @@
 - `86730a6` 在倒下及首領結果畫面內顯示載入失敗的目的地與重試說明。`1664845` 將焦點移到相應的重試動作。
 - Node 24.22.1 完整測試 109 檔、932 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 較大字級阻擋木葉鎮素材，舊檔逐字相同，提示完整可讀。恢復素材後只按 Enter 即抵達木葉鎮，保存格式 9 和 700 HP。首領結果畫面保留由自動測試驗證，未在瀏覽器強制清除同一首領房的快取。實體音訊、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta328-release/validation.log) · [復活重試](../../output/playwright/continuous-20261129/beta328-release/respawn-failure-640-large.jpg) · [鍵盤驗收](../../output/playwright/continuous-20261129/beta328-release/verify-respawn.js.log)
 - 版本提交 `312e483`，Actions `46968022463` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,039,282 bytes。下一項核對繼續冒險後第一張地圖載入失敗時的存檔狀態、地名和重試焦點。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.328) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/46968022463)
+
+## v1.0.0-beta.329・繼續冒險的地圖載入重試
+
+- `0d6e696` 讓失敗畫面指出未載入的地名。`e27288a` 把焦點移到重試地圖載入。
+- Node 24.22.1 完整測試 109 檔、932 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 較大字級阻擋回聲長廊素材，失敗畫面有地名，技術細節預設收合。隔離格式 9 存檔只更新時間戳，角色、設定及進度欄位相同。恢復素材後按 Enter 進入回聲長廊。實體音訊、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta329-release/validation.log) · [載入重試](../../output/playwright/continuous-20261129/beta329-release/resume-map-failure-640-large.jpg) · [鍵盤驗收](../../output/playwright/continuous-20261129/beta329-release/verify-resume.js.log)
+- 版本提交 `ccbcba5`，Actions `47011055459` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,039,300 bytes。下一項查驗只更新時間戳時是否會造成分頁衝突。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.329) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/47011055459)
