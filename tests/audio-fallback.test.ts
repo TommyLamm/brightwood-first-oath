@@ -83,6 +83,28 @@ describe('music fallback encoding', () => {
 });
 
 describe('music loading', () => {
+  it('defers muted downloads and loads the current music and effects when unmuted', async () => {
+    const started: unknown[] = [];
+    const fetched = installFakeAudio(started, [], async () => ({ kind: 'audio' }));
+    const audio = createAudio(manifest, { ...settings, muted: true });
+
+    await audio.setMusic('theme-town');
+    await audio.unlock();
+    await audio.setMusic('theme-wood');
+    expect(audio.readyForInput).toBe(true);
+    expect(fetched).toEqual([]);
+
+    audio.setSettings(settings);
+    await vi.waitFor(() => expect(audio.readyForInput).toBe(true));
+    expect(fetched).toEqual([
+      'assets/audio/ui-click.wav',
+      'assets/audio/theme-wood.ogg',
+      'assets/audio/theme-wood-combat.ogg',
+    ]);
+    expect(started).toHaveLength(2);
+    audio.dispose();
+  });
+
   it('skips a warm unlock and resumes again after the context is suspended', async () => {
     const fetched = installFakeAudio([]);
     const resume = vi.spyOn(AudioContext.prototype, 'resume');
