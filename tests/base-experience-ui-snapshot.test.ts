@@ -43,6 +43,20 @@ function snapshotFor(
 }
 
 describe('base experience UI snapshot', () => {
+  it('warns that the flight back to the outpost requires claiming the quest while leaving for town stays open', () => {
+    const gameplay = newGameplay();
+    gameplay.saveData.location = { mapId: 'ruins-tide-camp', spawnId: 'shore-entry' };
+    gameplay.saveData.quests = { q15: { status: 'active', counters: {} } };
+    gameplay.movement.position = { x: 280, y: 600 };
+
+    const beforeClaim = snapshotFor(gameplay)!;
+    expect(beforeClaim.interactionHint?.blockedMessage).toBeNull();
+    expect(contextHint(beforeClaim, () => 'F')?.text).toContain('F 前往：木葉鎮｜回營站須領獎');
+
+    gameplay.saveData.quests.q15 = { status: 'claimed', counters: {} };
+    expect(contextHint(snapshotFor(gameplay)!, () => 'F')?.text).toBe('F 前往：木葉鎮');
+  });
+
   it('warns a low-HP traveler before the altar crossing without blocking the portal', () => {
     const gameplay = newGameplay('mage');
     gameplay.saveData.location = { mapId: 'mine-gate', spawnId: 'right' };

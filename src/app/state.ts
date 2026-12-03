@@ -222,15 +222,20 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
     } else if (target?.kind === 'portal') {
       const questId = unclaimedPortalQuest(saveData, target.portal);
       const quest = questId ? questViews.find((view) => view.questId === questId) : undefined;
+      const destination = catalog.world.maps[target.portal.targetMapId];
       const lowHealthBeforeAltar = target.portal.id === 'mine-gate:east' && saveData.quests.q08?.status === 'claimed'
         && stats && isLowHealth(saveData.player.hp, stats.maxHp);
+      const outpostReturn = target.portal.id === 'ruins-tide-camp:town'
+        ? destination?.portals.find(({ targetMapId }) => targetMapId === saveData.location.mapId) : undefined;
+      const caution = lowHealthBeforeAltar ? '先補血'
+        : outpostReturn && unclaimedPortalQuest(saveData, outpostReturn) ? '回營站須領獎' : null;
       interactionHint = {
         targetKey: 'portal:' + target.portal.id,
         kind: 'portal',
-        label: catalog.world.maps[target.portal.targetMapId]?.name ?? target.portal.targetMapId,
+        label: destination?.name ?? target.portal.targetMapId,
         blockedMessage: portalBlockMessage(saveData, target.portal, catalog, quest),
         ...(questId && catalog.world.quests[questId] ? { blockedQuestId: questId } : {}),
-        ...(lowHealthBeforeAltar ? { caution: '先補血' } : {}),
+        ...(caution ? { caution } : {}),
       };
     }
   }
