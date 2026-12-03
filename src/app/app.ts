@@ -612,10 +612,8 @@ export class GameApp {
       case 'discardUnreadableSave':
         if (this.stateValue.screen !== 'title' || this.stateValue.saveStatus !== 'loadError' || !this.stateValue.canBackupUnreadableSave) {
           this.setToast('目前沒有需要清除的損毀存檔。');
-        } else if (!this.persistence?.discardUnreadableLocalSave?.()) {
-          this.setToast('無法清除這份存檔；請重試讀取，或改用暫時遊玩。');
         } else {
-          void this.reloadPersistence('已將無法讀取的存檔另存為備份，現在可以建立新角色。');
+          void this.backupUnreadableProgress();
         }
         return true;
       case 'useCloudVersion':
@@ -898,6 +896,19 @@ export class GameApp {
       return;
     }
     this.setToast('目前沒有需要重試的存檔作業。');
+  }
+
+  private async backupUnreadableProgress(): Promise<void> {
+    const persistence = this.persistence;
+    const generation = ++this.operationGeneration;
+    this.setState({ ...this.stateValue, screen: 'loading', saveStatus: 'loading', canBackupUnreadableSave: false });
+    const backedUp = await persistence?.discardUnreadableLocalSave?.();
+    if (generation !== this.operationGeneration || this.persistence !== persistence) return;
+    if (backedUp) {
+      await this.reloadPersistence('已將無法讀取的存檔另存為備份，現在可以建立新角色。');
+    } else {
+      this.setState({ ...this.stateValue, screen: 'title', saveStatus: 'loadError', saveMessage: '無法完成這份存檔的備份。' });
+    }
   }
 
   private async reloadPersistence(successMessage: string, clearFocusResume = false): Promise<void> {

@@ -70,12 +70,12 @@ describe('persistence', () => {
     const persistence = createPersistence({ gameId: 'maplewood-swordsman', storage, cloud: null, catalog });
     expect((await persistence.initialize()).status).toBe('loadError');
     expect(storage.entries.get(key)).toBe('{not json');
-    expect(persistence.discardUnreadableLocalSave?.()).toBe(true);
+    expect(await persistence.discardUnreadableLocalSave?.()).toBe(true);
     expect(storage.entries.has(key)).toBe(false);
     expect(storage.entries.get(`${key}:unreadable-backup`)).toBe('{not json');
     persistence.invalidate();
     expect((await persistence.initialize()).status).toBe('ready');
-    expect(persistence.discardUnreadableLocalSave?.()).toBe(false);
+    expect(await persistence.discardUnreadableLocalSave?.()).toBe(false);
     persistence.dispose();
   });
 
@@ -83,7 +83,7 @@ describe('persistence', () => {
     const cloud = cloudPort({ loadProgress: vi.fn(async () => { throw new Error('network down'); }) });
     const persistence = createPersistence({ gameId: 'maplewood-swordsman', storage: new MemoryStorage(), cloud, catalog });
     expect((await persistence.initialize()).status).toBe('loadError');
-    expect(persistence.discardUnreadableLocalSave?.()).toBe(false);
+    expect(await persistence.discardUnreadableLocalSave?.()).toBe(false);
     persistence.dispose();
   });
 
@@ -980,14 +980,14 @@ describe('discarding an unreadable local save', () => {
     const stale = await openOnCorruptSave(storage);
     const other = await openOnCorruptSave(storage);
 
-    expect(other.discardUnreadableLocalSave?.()).toBe(true);
+    expect(await other.discardUnreadableLocalSave?.()).toBe(true);
     other.invalidate();
     await other.initialize();
     other.checkpointProfile!(namedProfile('NewHero'));
     await expect(other.flush()).resolves.toBe(true);
     const created = storage.entries.get(key);
 
-    expect(stale.discardUnreadableLocalSave?.()).toBe(false);
+    expect(await stale.discardUnreadableLocalSave?.()).toBe(false);
     expect(storage.entries.get(key)).toBe(created);
     expect(storage.entries.get(backupKey)).toBe(corrupt);
     stale.dispose();
@@ -999,14 +999,55 @@ describe('discarding an unreadable local save', () => {
     const tab = await openOnCorruptSave(storage);
 
     storage.entries.set(key, 'repaired elsewhere');
-    expect(tab.discardUnreadableLocalSave?.()).toBe(false);
+    expect(await tab.discardUnreadableLocalSave?.()).toBe(false);
     expect(storage.entries.get(key)).toBe('repaired elsewhere');
 
     storage.entries.delete(key);
-    expect(tab.discardUnreadableLocalSave?.()).toBe(false);
+    expect(await tab.discardUnreadableLocalSave?.()).toBe(false);
 
     expect(storage.entries.has(backupKey)).toBe(false);
     expect(storage.setItem).not.toHaveBeenCalled();
+    expect(storage.removeItem).not.toHaveBeenCalled();
+    tab.dispose();
+  });
+
+  it('keeps a replacement written while the corrupt bytes are being backed up', async () => {
+    const storage = new MemoryStorage();
+    const tab = await openOnCorruptSave(storage);
+    const replacement = JSON.stringify({ formatVersion: SAVE_FORMAT_VERSION, data: namedProfile('NewHero'), savedAt: '2026-12-03' });
+    storage.setItem.mockImplementationOnce((name, value) => {
+      storage.entries.set(name, value);
+      return storage.entries.set(key, replacement);
+    });
+
+    expect(await tab.discardUnreadableLocalSave?.()).toBe(false);
+    expect(storage.entries.get(key)).toBe(replacement);
+    expect(storage.entries.get(backupKey)).toBe(corrupt);
+    expect(storage.removeItem).not.toHaveBeenCalled();
+    tab.dispose();
+  });
+
+  it('waits for the same local write lock before deciding which bytes to back up', async () => {
+    const storage = new MemoryStorage();
+    storage.entries.set(key, corrupt);
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const withLocalWriteLock = async <Result>(name: string, write: () => Result): Promise<Result> => {
+      expect(name).toBe(key);
+      await gate;
+      return write();
+    };
+    const tab = createPersistence({ gameId: GAME, storage, cloud: null, catalog, withLocalWriteLock });
+    expect((await tab.initialize()).status).toBe('loadError');
+    const backingUp = tab.discardUnreadableLocalSave?.();
+    const beforeRelease = storage.entries.get(key);
+    const replacement = JSON.stringify({ formatVersion: SAVE_FORMAT_VERSION, data: namedProfile('NewHero'), savedAt: '2026-12-03' });
+    storage.entries.set(key, replacement);
+    release();
+
+    expect(beforeRelease).toBe(corrupt);
+    expect(await backingUp).toBe(false);
+    expect(storage.entries.get(key)).toBe(replacement);
     expect(storage.removeItem).not.toHaveBeenCalled();
     tab.dispose();
   });
@@ -1017,7 +1058,7 @@ describe('discarding an unreadable local save', () => {
     storage.entries.set(`${backupKey}:2`, 'another corrupt save');
     const tab = await openOnCorruptSave(storage);
 
-    expect(tab.discardUnreadableLocalSave?.()).toBe(true);
+    expect(await tab.discardUnreadableLocalSave?.()).toBe(true);
 
     expect(storage.entries.has(key)).toBe(false);
     expect(storage.entries.get(backupKey)).toBe('older corrupt bytes');
@@ -1032,7 +1073,7 @@ describe('discarding an unreadable local save', () => {
     storage.entries.set(`${backupKey}:2`, corrupt);
     const tab = await openOnCorruptSave(storage);
 
-    expect(tab.discardUnreadableLocalSave?.()).toBe(true);
+    expect(await tab.discardUnreadableLocalSave?.()).toBe(true);
 
     expect(storage.entries.has(key)).toBe(false);
     expect(storage.entries.has(`${backupKey}:3`)).toBe(false);
@@ -1045,11 +1086,11 @@ describe('discarding an unreadable local save', () => {
     const tab = await openOnCorruptSave(storage);
 
     storage.setItem.mockImplementationOnce(() => { throw new Error('quota'); });
-    expect(tab.discardUnreadableLocalSave?.()).toBe(false);
+    expect(await tab.discardUnreadableLocalSave?.()).toBe(false);
     expect(storage.entries.get(key)).toBe(corrupt);
 
     storage.setItem.mockImplementationOnce((name: string) => storage.entries.set(name, 'truncated'));
-    expect(tab.discardUnreadableLocalSave?.()).toBe(false);
+    expect(await tab.discardUnreadableLocalSave?.()).toBe(false);
     expect(storage.entries.get(key)).toBe(corrupt);
     expect(storage.removeItem).not.toHaveBeenCalled();
     tab.dispose();
@@ -1058,8 +1099,8 @@ describe('discarding an unreadable local save', () => {
   it('can save again after discarding, and can discard a later corrupt save', async () => {
     const storage = new MemoryStorage();
     const tab = await openOnCorruptSave(storage);
-    expect(tab.discardUnreadableLocalSave?.()).toBe(true);
-    expect(tab.discardUnreadableLocalSave?.()).toBe(false);
+    expect(await tab.discardUnreadableLocalSave?.()).toBe(true);
+    expect(await tab.discardUnreadableLocalSave?.()).toBe(false);
 
     tab.invalidate();
     expect((await tab.initialize()).status).toBe('ready');
@@ -1069,7 +1110,7 @@ describe('discarding an unreadable local save', () => {
     storage.entries.set(key, '{corrupt again');
     tab.invalidate();
     expect((await tab.initialize()).status).toBe('loadError');
-    expect(tab.discardUnreadableLocalSave?.()).toBe(true);
+    expect(await tab.discardUnreadableLocalSave?.()).toBe(true);
     expect(storage.entries.has(key)).toBe(false);
     expect(storage.entries.get(backupKey)).toBe(corrupt);
     expect(storage.entries.get(`${backupKey}:2`)).toBe('{corrupt again');

@@ -114,7 +114,7 @@ export type Persistence = {
   retry(): Promise<void>;
   invalidate(): void;
   /** Moves an unreadable local save aside (kept under a backup key) so a new character can be created. */
-  discardUnreadableLocalSave?(): boolean;
+  discardUnreadableLocalSave?(): Promise<boolean>;
   dispose(): void;
 };
 

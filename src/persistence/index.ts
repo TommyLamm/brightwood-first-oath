@@ -1136,23 +1136,27 @@ export function createPersistence(options: PersistenceOptions): Persistence {
     }
   };
 
-  const discardUnreadableLocalSave = (): boolean => {
+  const discardUnreadableLocalSave = async (): Promise<boolean> => {
     const storage = options.storage;
     const confirmedRaw = runtime.unreadableRaw;
     if (runtime.disposed || confirmedRaw === null || !storage) return false;
-    try {
-      // Another tab may have replaced what the player confirmed discarding.
+    const generation = runtime.generation;
+    const backup = (): boolean => {
+      if (generation !== runtime.generation || runtime.unreadableRaw !== confirmedRaw) return false;
       if (storage.getItem(key) !== confirmedRaw) return false;
       const backupKey = unreadableBackupKey(storage, confirmedRaw);
       storage.setItem(backupKey, confirmedRaw);
-      if (storage.getItem(backupKey) !== confirmedRaw) return false;
+      if (storage.getItem(backupKey) !== confirmedRaw || storage.getItem(key) !== confirmedRaw) return false;
       storage.removeItem(key);
+      runtime.knownRaw = null;
+      runtime.unreadableRaw = null;
+      return true;
+    };
+    try {
+      return withLocalWriteLock ? await withLocalWriteLock(key, backup) : backup();
     } catch {
       return false;
     }
-    runtime.knownRaw = null;
-    runtime.unreadableRaw = null;
-    return true;
   };
 
   const dispose = (): void => {
