@@ -123,7 +123,7 @@ type PanelFocusSnapshot = {
 };
 
 function bagFocusIndex(focusKey: string | undefined): number | null {
-  const match = /^(?:bag-slot|sell-quantity|shop-sell-quantity)-(\d+)$/.exec(focusKey ?? '');
+  const match = /^(?:bag-slot|sell-quantity|shop-sell(?:-quantity)?)-(\d+)$/.exec(focusKey ?? '');
   return match ? Number(match[1]) : null;
 }
 
@@ -2344,8 +2344,9 @@ export function createUi(
       && previousFocus instanceof HTMLButtonElement && panelHost.contains(previousFocus)
       ? previousFocus.dataset.focus
       : undefined;
-    const hadBuyFocus = shop && samePanel && previousFocus instanceof HTMLButtonElement
-      && previousFocus.dataset.uiAction === 'buy' && panelHost.contains(previousFocus) && document.hasFocus();
+    const hadTradeFocus = shop && samePanel && previousFocus instanceof HTMLButtonElement
+      && previousFocus.matches('[data-ui-action="buy"], [data-ui-action="sell-bag"]')
+      && panelHost.contains(previousFocus) && document.hasFocus();
     const scrollTop = samePanel ? panelHost.querySelector<HTMLElement>('.ms-panel__body')?.scrollTop ?? 0 : 0;
     const openDetails = new Set(samePanel
       ? Array.from(panelHost.querySelectorAll<HTMLDetailsElement>('details[open][data-detail-id]')).map((detail) => detail.dataset.detailId)
@@ -2417,7 +2418,7 @@ export function createUi(
       if (focusStableBagHeading) panelHost.querySelector<HTMLElement>('[data-focus="panel-heading"]')?.focus();
     } else {
       preserveFocus(panelHost, buildPanel, panel === 'dialogue');
-      if (hadBuyFocus && !panelHost.contains(document.activeElement)) {
+      if (hadTradeFocus && !panelHost.contains(document.activeElement)) {
         panelHost.querySelector<HTMLElement>('[data-focus="panel-heading"]')?.focus({ preventScroll: true });
       }
     }
@@ -3309,7 +3310,7 @@ export function createUi(
     const target = event.target;
     if (!(target instanceof Element) || !target.closest(
       '.ms-panel[data-panel="dialogue"] button[data-ui-action], .ms-screen-card button[data-ui-action="discard-save"],'
-      + ' .ms-panel[data-panel="shop"] button[data-ui-action="buy"]',
+      + ' .ms-panel[data-panel="shop"] button:is([data-ui-action="buy"], [data-ui-action="sell-bag"])',
     )) return;
     // Confirmation requires a fresh key press even when the panel restores focus.
     event.preventDefault();
@@ -4422,6 +4423,7 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
       title: preview.reason ?? '出售所選數量，可得 ' + formatNumber(preview.total) + ' 金幣',
       data: { bagIndex: String(bagIndex) },
     });
+    sellButton.dataset.focus = 'shop-sell-' + bagIndex;
     sellButton.setAttribute('aria-label', '出售：' + item.name + '，數量 ' + preview.quantity + '，收入 ' + formatNumber(preview.total) + ' 金幣');
     if (!preview.disabled) sellButton.setAttribute('aria-describedby', price.id);
     row.append(input, sellButton);
