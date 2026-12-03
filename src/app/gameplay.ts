@@ -910,10 +910,16 @@ function processCommand(
         : withToast(gameplay, result.message);
     }
     case 'equip': {
-      const result = applyProgressAction(player, { type: 'equip', bagIndex: command.payload.bagIndex }, catalog.rules);
-      return result.ok
-        ? { gameplay: withPlayer(gameplay, result.value, null) }
-        : withToast(gameplay, result.message);
+      const { bagIndex } = command.payload;
+      const result = applyProgressAction(player, { type: 'equip', bagIndex }, catalog.rules);
+      if (!result.ok) return withToast(gameplay, result.message);
+
+      const item = catalog.rules.items[player.bag[bagIndex]!.itemId]!;
+      const previousItemId = item.slot && player.equipment[item.slot];
+      const toast = previousItemId
+        ? `已裝備${item.name}，${catalog.rules.items[previousItemId]!.name}已放回背包。`
+        : `已裝備${item.name}。`;
+      return { gameplay: withPlayer(gameplay, result.value, toast) };
     }
     case 'unequip': {
       const result = applyProgressAction(player, { type: 'unequip', slot: command.payload.slot }, catalog.rules);
