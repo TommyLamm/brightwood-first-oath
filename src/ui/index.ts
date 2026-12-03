@@ -1842,7 +1842,9 @@ export function createUi(
             : '請重試讀取，或選擇只保留在這個分頁的暫時遊玩。';
           card.append(makeElement(document, 'p', 'ms-warning', [view.saveMessage, recoveryHint].filter(Boolean).join(' ')), recoveryActions);
           if (view.canBackupUnreadableSave) {
-            card.append(makeButton(document, discardConfirmed ? '再按一次確認：備份並重新開始' : '備份損毀存檔並重新開始', 'discard-save', { className: 'ms-button ms-button--secondary' }));
+            card.append(makeButton(document, discardConfirmed ? '再按一次確認：備份並重新開始' : '備份損毀存檔並重新開始', 'discard-save', {
+              className: 'ms-button ms-button--secondary', data: { focus: 'discard-save' },
+            }));
           }
         } else if (view.saveStatus === 'incompatible') {
           card.append(
@@ -3260,16 +3262,13 @@ export function createUi(
     renderPanel(currentView, true);
   };
 
-  const onDialogueActionRepeat = (event: Event): void => {
-    if (!(event instanceof KeyboardEvent) || !event.repeat || (event.code !== 'Enter' && event.code !== 'Space')) return;
+  const onConfirmActionRepeat = (event: Event): void => {
+    if (!(event instanceof KeyboardEvent) || !event.repeat || (event.key !== 'Enter' && event.key !== ' ')) return;
     const target = event.target;
-    if (!(target instanceof Element)) return;
-    const button = target.closest<HTMLButtonElement>(
-      '.ms-panel[data-panel="dialogue"] button[data-ui-action]',
-    );
-    if (!button || !panelHost.contains(button)) return;
-    // The focused task action can disappear after the first Enter, moving focus to another
-    // action while the physical key is still held. Ignore repeats so one hold remains one action.
+    if (!(target instanceof Element) || !target.closest(
+      '.ms-panel[data-panel="dialogue"] button[data-ui-action], .ms-screen-card button[data-ui-action="discard-save"]',
+    )) return;
+    // A held key must not activate the next dialogue action or confirm a save backup.
     event.preventDefault();
     event.stopPropagation();
   };
@@ -3321,7 +3320,7 @@ export function createUi(
   shell.addEventListener('focusout', rememberPanelFocus, true);
   shell.addEventListener('input', onInput);
   shell.addEventListener('change', onChange);
-  shell.addEventListener('keydown', onDialogueActionRepeat, true);
+  shell.addEventListener('keydown', onConfirmActionRepeat, true);
   shell.addEventListener('keydown', onInventoryNavigation);
   shell.addEventListener('keydown', onKeyDown);
   keyWindow?.addEventListener('keydown', onEscapeKeyGuide, true);
@@ -3356,7 +3355,7 @@ export function createUi(
       shell.removeEventListener('focusout', rememberPanelFocus, true);
       shell.removeEventListener('input', onInput);
       shell.removeEventListener('change', onChange);
-      shell.removeEventListener('keydown', onDialogueActionRepeat, true);
+      shell.removeEventListener('keydown', onConfirmActionRepeat, true);
       shell.removeEventListener('keydown', onInventoryNavigation);
       shell.removeEventListener('keydown', onKeyDown);
       keyWindow?.removeEventListener('keydown', onEscapeKeyGuide, true);
