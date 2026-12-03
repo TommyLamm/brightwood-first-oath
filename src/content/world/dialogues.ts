@@ -61,7 +61,7 @@ export const dialogues: Record<Id, DialogueLine[]> = {
   'ruins-archivist-intro': [
     {
       speaker: '芷衡',
-      text: '我是芷衡，負責記錄潮痕營站的舊航標。司鐘者倒下後，請回營站找我手動領取守誓旅冠，再接下回到木葉鎮向教官報告的歸途。',
+      text: '我是芷衡，負責記錄潮痕營站的舊航標。進遺跡前若需要休整，可到營站東側找青禾。',
     },
   ],
   'ruins-medic-intro': [
