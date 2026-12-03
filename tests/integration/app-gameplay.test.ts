@@ -948,7 +948,7 @@ describe('app gameplay vertical slice', () => {
     expect(gameplay.monsters.some(({ monsterId, mode }) => monsterId === 'guardian' && mode !== 'dead')).toBe(true);
   });
 
-  it('names equipped gear and any item replaced in the same slot', () => {
+  it('names equipped gear and items returned to the bag on a swap or removal', () => {
     const nextEntityId = createNextEntityId('equipment-feedback');
     const started = startNewGame('旅人', catalog, nextEntityId);
     if ('error' in started) throw new Error(started.error);
@@ -960,20 +960,25 @@ describe('app gameplay vertical slice', () => {
       equipment: { ...player.equipment, body: null },
       bag: [{ itemId: 'cloth-shirt', quantity: 1 }, { itemId: 'leather-vest', quantity: 1 }],
     };
-    const equip = (gameplay: typeof started.gameplay, seq: number) => stepGameplay(gameplay, {
-      catalog, commands: [{ seq, type: 'equip', payload: { bagIndex: 0 } }],
+    const run = (gameplay: typeof started.gameplay, command: GameCommand) => stepGameplay(gameplay, {
+      catalog, commands: [command],
       input: { moveX: 0, climbY: 0, jumpPressed: false, downHeld: false },
-      dtSeconds: 0, nowMs: seq * 100, random: createSeededRandom(5), nextEntityId,
+      dtSeconds: 0, nowMs: command.seq * 100, random: createSeededRandom(5), nextEntityId,
     }).gameplay!;
 
-    const clothed = equip(gameplay, 1);
+    const clothed = run(gameplay, { seq: 1, type: 'equip', payload: { bagIndex: 0 } });
     expect(clothed.saveData.player.equipment.body).toBe('cloth-shirt');
     expect(clothed.toast).toBe('已裝備旅行布衣。');
 
-    const upgraded = equip(clothed, 2);
+    const upgraded = run(clothed, { seq: 2, type: 'equip', payload: { bagIndex: 0 } });
     expect(upgraded.saveData.player.equipment.body).toBe('leather-vest');
     expect(upgraded.saveData.player.bag).toContainEqual({ itemId: 'cloth-shirt', quantity: 1 });
     expect(upgraded.toast).toBe('已裝備輕革甲，旅行布衣已放回背包。');
+
+    const unequipped = run(upgraded, { seq: 3, type: 'unequip', payload: { slot: 'body' } });
+    expect(unequipped.saveData.player.equipment.body).toBeNull();
+    expect(unequipped.saveData.player.bag).toContainEqual({ itemId: 'leather-vest', quantity: 1 });
+    expect(unequipped.toast).toBe('已卸下輕革甲並放回背包。');
   });
 
   it('dismisses a toast six seconds after it appears', () => {

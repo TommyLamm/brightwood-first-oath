@@ -922,10 +922,12 @@ function processCommand(
       return { gameplay: withPlayer(gameplay, result.value, toast) };
     }
     case 'unequip': {
-      const result = applyProgressAction(player, { type: 'unequip', slot: command.payload.slot }, catalog.rules);
-      return result.ok
-        ? { gameplay: withPlayer(gameplay, result.value, null) }
-        : withToast(gameplay, result.message);
+      const { slot } = command.payload;
+      const result = applyProgressAction(player, { type: 'unequip', slot }, catalog.rules);
+      if (!result.ok) return withToast(gameplay, result.message);
+
+      const item = catalog.rules.items[player.equipment[slot]!]!;
+      return { gameplay: withPlayer(gameplay, result.value, `已卸下${item.name}並放回背包。`) };
     }
     case 'sell': {
       const map = catalog.world.maps[gameplay.saveData.location.mapId];
