@@ -111,8 +111,8 @@ export function portalBlockMessage(
 
   const npcName = (id: string) => catalog.world.npcs[id]?.name ?? '委託人';
   const status = questView?.questId === questId ? questView.status : getQuestView(save, questId, catalog).status;
-  if (status === 'ready') return '向' + npcName(quest.turnInNpcId) + '回報「' + quest.name + '」後才能前往' + place + '。';
-  if (status === 'active') return '完成任務「' + quest.name + '」後才能前往' + place + '。';
+  if (status === 'ready') return '向' + npcName(quest.turnInNpcId) + '回報「' + quest.name + '」並領獎後才能前往' + place + '。';
+  if (status === 'active') return '完成任務「' + quest.name + '」並領獎後才能前往' + place + '。';
   if (status === 'locked') {
     const prerequisite = quest.prerequisiteIds.find((id) => save.quests[id]?.status !== 'claimed');
     if (prerequisite) {
@@ -123,5 +123,5 @@ export function portalBlockMessage(
       return '達到 Lv.' + quest.minLevel + ' 才能接取前往' + place + '所需的「' + quest.name + '」。';
     }
   }
-  return '向' + npcName(quest.giverNpcId) + '接取並完成「' + quest.name + '」後才能前往' + place + '。';
+  return '向' + npcName(quest.giverNpcId) + '接取「' + quest.name + '」，完成並領獎後才能前往' + place + '。';
 }

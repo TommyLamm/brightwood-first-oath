@@ -155,15 +155,15 @@ describe('shared interaction target', () => {
   it.each([
     {
       status: 'available' as const,
-      expected: '向森芽接取並完成「第一次出發」後才能前往木葉鎮。',
+      expected: '向森芽接取「第一次出發」，完成並領獎後才能前往木葉鎮。',
     },
     {
       status: 'active' as const,
-      expected: '完成任務「第一次出發」後才能前往木葉鎮。',
+      expected: '完成任務「第一次出發」並領獎後才能前往木葉鎮。',
     },
     {
       status: 'ready' as const,
-      expected: '向森芽回報「第一次出發」後才能前往木葉鎮。',
+      expected: '向森芽回報「第一次出發」並領獎後才能前往木葉鎮。',
     },
     {
       status: 'claimed' as const,
