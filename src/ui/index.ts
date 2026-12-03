@@ -2078,12 +2078,13 @@ export function createUi(
         if (focusMapRetry && document.hasFocus()) retry.focus();
       }
     }
-    if (view.saveStatus === 'saveError') {
-      const returnButton = screenLayer.querySelector('[data-ui-action="return-title"]');
-      returnButton?.before(
-        makeElement(document, 'p', 'ms-warning', view.saveMessage || '角色進度尚未保存。'),
-        makeButton(document, '重試保存', 'retry-save', { className: 'ms-button ms-button--primary' }),
-      );
+    if (view.saveStatus === 'saveError' || view.saveStatus === 'authLost') {
+      const returnButton = screenLayer.querySelector<HTMLButtonElement>('[data-ui-action="return-title"]');
+      if (returnButton) {
+        returnButton.before(makeElement(document, 'p', 'ms-warning', view.saveMessage || '角色進度尚未保存。'));
+        if (view.saveStatus === 'authLost') returnButton.disabled = true;
+        else returnButton.before(makeButton(document, '重試保存', 'retry-save', { className: 'ms-button ms-button--primary' }));
+      }
     }
     const roster = screenLayer.querySelector<HTMLElement>('.ms-roster-manager');
     if (roster && rosterTransferFocus && document.hasFocus()
@@ -2111,6 +2112,8 @@ export function createUi(
     const restoreWorldFocus = footer.classList.contains('ms-footer--save-retry') && footer.contains(document.activeElement);
     const retryInDialog = view.saveStatus === 'saveError' && !screenLayer.hidden
       && screenLayer.querySelector('[data-ui-action="retry-save"]') !== null;
+    const authNoticeInDialog = view.saveStatus === 'authLost' && !screenLayer.hidden
+      && screenLayer.querySelector('[data-ui-action="return-title"]:disabled') !== null;
     const panelOpen = screenLayer.hidden && view.panels.length > 0;
     const retryInPanel = view.saveStatus === 'saveError' && panelOpen;
     const saveNoticeInPanel = retryInPanel || (view.saveStatus === 'authLost' && panelOpen);
@@ -2139,7 +2142,7 @@ export function createUi(
     const repeatsBossLootNotice = view.screen === 'playing' && view.pendingBossLoot !== undefined
       && view.defeatedBossName !== undefined && toastText === view.defeatedBossName + '已倒下。';
     const hideToast = retryInDialog || !toastText || repeatsBossLootNotice
-      || ((saveNoticeInPanel || retryInWorld) && toastText === saveNotice)
+      || ((authNoticeInDialog || saveNoticeInPanel || retryInWorld) && toastText === saveNotice)
       || (toastText === view.saveMessage && screenLayer.querySelector('.ms-roster-item .ms-roster-status') !== null);
     const starterControls = view.starterControls ? view.saveData?.settings.bindings ?? DEFAULT_KEY_BINDINGS : null;
     if (starterControls && starterControls !== lastStarterControls) {

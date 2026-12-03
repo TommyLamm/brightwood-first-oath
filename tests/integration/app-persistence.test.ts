@@ -276,6 +276,28 @@ describe('T14-c persistence wiring', () => {
     app.dispose();
   });
 
+  it('keeps the adventure open with the cloud sign-in guidance when returning to the title cannot save', async () => {
+    const data = profileFromLegacySave(createSave('留在分頁的旅人'));
+    const cloud: CloudPort = {
+      ready: async () => ({ mode: 'authenticated', progressAvailable: true, capabilities: ['progress'] }),
+      loadProgress: async () => ({ data, revision: 2, formatVersion: SAVE_FORMAT_VERSION, gameVersion: 'test', updatedAt: '2026-12-03' }),
+      saveProgress: async () => { throw Object.assign(new Error('SDK_AUTH_LOST'), { code: 401 }); },
+    };
+    const app = new GameApp({ baseUrl: './', fetcher: fetchManifests, cloud });
+    await app.initialize();
+    app.dispatch({ type: 'selectCharacter', payload: { characterId: data.activeCharacterId! } });
+    app.update(0);
+    await flushMicrotasks();
+    expect(app.state.saveStatus).toBe('authLost');
+
+    app.dispatch({ type: 'returnTitle', payload: {} });
+    app.update(0);
+    await flushMicrotasks();
+    expect(app.state.screen).toBe('playing');
+    expect(app.uiSnapshot?.toast).toBe('Playroom 登入已失效。最新進度暫時只保留在這個分頁。');
+    app.dispose();
+  });
+
   it('adds a character without replacing the old one and reloads the entire cloud profile after a revision conflict', async () => {
     const initialSave = createSave('舊角色');
     const remoteSave = { ...structuredClone(initialSave), player: { ...initialSave.player, name: '雲端角色' } };
