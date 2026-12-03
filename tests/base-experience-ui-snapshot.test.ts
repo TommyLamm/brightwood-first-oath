@@ -269,12 +269,21 @@ describe('base experience UI snapshot', () => {
       id: 'warning', sourceId: 'enemy', kind: 'rect',
       rect: { x: 130, y: 550, width: 40, height: 60 }, resolveAtMs: 1_000,
     }];
-    expect(snapshotFor(gameplay, { panels: ['map'], gameTimeMs: 999 })?.panelDanger).toBe(true);
-    expect(snapshotFor(gameplay, { panels: ['map'], gameTimeMs: 1_000 })?.panelDanger).toBe(false);
-    expect(snapshotFor(gameplay, { panels: ['settings'], gameTimeMs: 999 })?.panelDanger).toBe(false);
-    expect(snapshotFor(gameplay, { gameTimeMs: 999 })?.panelDanger).toBe(false);
+    expect(snapshotFor(gameplay, { panels: ['map'], gameTimeMs: 999 })?.panelDanger).toBe('incoming');
+    expect(snapshotFor(gameplay, { panels: ['map'], gameTimeMs: 1_000 })?.panelDanger).toBeUndefined();
+    expect(snapshotFor(gameplay, { panels: ['settings'], gameTimeMs: 999 })?.panelDanger).toBeUndefined();
+    expect(snapshotFor(gameplay, { gameTimeMs: 999 })?.panelDanger).toBeUndefined();
     gameplay.movement.position = { x: 500, y: 600 };
-    expect(snapshotFor(gameplay, { panels: ['map'], gameTimeMs: 999 })?.panelDanger).toBe(false);
+    expect(snapshotFor(gameplay, { panels: ['map'], gameTimeMs: 999 })?.panelDanger).toBeUndefined();
+  });
+
+  it('warns about a recent hit through an open panel', () => {
+    const gameplay = newGameplay();
+    gameplay.effects = [{ id: 'hero-hit', kind: 'damage', position: { x: 160, y: 600 }, atMs: 1_000 }];
+    expect(snapshotFor(gameplay, { panels: ['inventory'], gameTimeMs: 1_050 })?.panelDanger).toBe('hit');
+    expect(snapshotFor(gameplay, { panels: ['inventory'], gameTimeMs: 2_200 })?.panelDanger).toBeUndefined();
+    expect(snapshotFor(gameplay, { panels: ['settings'], gameTimeMs: 1_050 })?.panelDanger).toBeUndefined();
+    expect(snapshotFor(gameplay, { gameTimeMs: 1_050 })?.panelDanger).toBeUndefined();
   });
 
   it('defaults absent runtime data safely and suppresses world hints behind the resume gate', () => {

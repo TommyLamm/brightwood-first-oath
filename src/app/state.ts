@@ -22,6 +22,8 @@ import { canChooseSpecialization, specializationMentors } from '../content/rules
 import { effectiveJob } from '../content/rules/jobs.js';
 import { isBossMonster } from '../content/rules/monsters.js';
 
+const PANEL_HIT_NOTICE_MS = 1_200;
+
 export type StartupStatus = 'loading' | 'ready' | 'incomplete';
 
 export type GameAppState = {
@@ -249,10 +251,16 @@ export function createUiSnapshot(state: GameAppState): UiSnapshot | null {
       trialEscapeDirection = (offset === 0 ? facing : offset) < 0 ? 'moveLeft' : 'moveRight';
     }
   }
-  const panelDanger = Boolean(gameplay && gameplay.saveData.player.hp > 0 && state.panels.length > 0
-    && !worldIsFrozen(state) && gameplay.telegraphs.some((telegraph) =>
+  let panelDanger: UiSnapshot['panelDanger'];
+  if (gameplay && gameplay.saveData.player.hp > 0 && state.panels.length > 0 && !worldIsFrozen(state)) {
+    const incoming = gameplay.telegraphs.some((telegraph) =>
       activeTelegraphRemainingMs(telegraph, state.gameTimeMs) !== null
-      && bodyOverlapsTelegraph(gameplay.movement.position, catalog.rules.movement, telegraph.rect)));
+      && bodyOverlapsTelegraph(gameplay.movement.position, catalog.rules.movement, telegraph.rect));
+    if (incoming) panelDanger = 'incoming';
+    else if (gameplay.effects.some(({ kind, atMs }) => kind === 'damage' && state.gameTimeMs - atMs < PANEL_HIT_NOTICE_MS)) {
+      panelDanger = 'hit';
+    }
+  }
   const canReturnTown = gameplay !== null
     && mapId !== 'town'
     && (state.screen === 'playing' || state.screen === 'result')

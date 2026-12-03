@@ -799,7 +799,8 @@ export function createUi(
   const panelWarning = makeElement(document, 'span', 'ms-panel__warning');
   const warningSymbol = makeElement(document, 'span', 'ms-panel__warning-symbol', '!');
   warningSymbol.setAttribute('aria-hidden', 'true');
-  panelWarning.append(warningSymbol, document.createTextNode('攻擊將至，關閉面板躲避'));
+  const panelWarningText = document.createTextNode('');
+  panelWarning.append(warningSymbol, panelWarningText);
   panelWarning.setAttribute('role', 'status');
   panelWarning.hidden = true;
   const panelSaveRetry = makeElement(document, 'div', 'ms-panel__save-retry');
@@ -3153,6 +3154,10 @@ export function createUi(
     }
     const warningHidden = !view.panelDanger;
     if (panelWarning.hidden !== warningHidden) panelWarning.hidden = warningHidden;
+    if (view.panelDanger !== previousView?.panelDanger) {
+      panelWarningText.data = view.panelDanger === 'incoming' ? '攻擊將至，關閉面板躲避'
+        : view.panelDanger === 'hit' ? '已受擊，關閉面板躲避' : '';
+    }
     if (atlasTerrain) updateLocalMapMarkers(atlasTerrain, view);
     if (view.panels.at(-1) === 'stats' && view.activeGuard) {
       const seconds = panelHost.querySelector<HTMLElement>('[data-guard-seconds]');

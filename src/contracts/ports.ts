@@ -214,8 +214,8 @@ export type UiSnapshot = {
   stats: import('./types.js').DerivedStats | null;
   bossVitals?: { name: string; hp: number; maxHp: number; phase: 1 | 2; changingPhase: boolean } | null;
   passiveRecovery?: 'hp' | 'mp' | null;
-  /** An active attack warning intersects the player while a live panel is open. */
-  panelDanger?: boolean;
+  /** An incoming attack or recent hit while a live panel is open. */
+  panelDanger?: 'incoming' | 'hit';
   questViews: QuestView[];
   catalog: ContentCatalog;
   interfaceManifest?: AssetManifest | null;
