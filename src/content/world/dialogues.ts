@@ -73,7 +73,7 @@ export const dialogues: Record<Id, DialogueLine[]> = {
   'ruins-pathfinder-intro': [
     {
       speaker: '行舟',
-      text: '我是行舟，替舊航標記下潮汐與回聲。回營站的西門一直敞開；完成並領取「兩段回聲」後，再來找我接下誓鐘委託，從東門進入內殿。',
+      text: '我是行舟，替舊航標記下潮汐與回聲。回潮痕營站時，先由長廊西門進入盤根石道，再從石道西門返營。',
     },
   ],
   'ruins-stele-west-intro': [
