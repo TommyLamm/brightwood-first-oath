@@ -492,3 +492,10 @@
 - `a300c18` 在進度相同時避免重寫格式 9 存檔。`cffe8a8` 在真的發生分頁衝突時聚焦重載按鈕。
 - Node 24.22.1 完整測試 109 檔、933 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 較大字級驗過同一隔離存檔的兩頁。第二頁只繼續冒險時原檔逐字一致，第一頁保存至音量 75%。第二頁真的靜音後，舊分頁寫入被擋，按 Enter 重載保留靜音和 80% 音量。這兩組驗收依序發出寫入，接近同時的樣本尚待釐清。實體音訊、全螢幕、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta330-release/validation.log) · [無變動續玩](../../output/playwright/continuous-20261129/beta330-release/verify-unchanged-resume.js.log) · [真實衝突](../../output/playwright/continuous-20261129/beta330-release/verify-tabs.js.log)
 - 版本提交 `6c7d952`，Actions `47012850784` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,039,358 bytes。下一項在隔離環境核對接近同時發生的兩次保存。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.330) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/47012850784)
+
+## v1.0.0-beta.331・同時保存與舊版匯入
+
+- beta.330 隔離 Chrome 實測兩頁同一毫秒各自寫入，其中一頁的設定被覆蓋，兩頁都沒有衝突提示。[基準寫入紀錄](../../output/playwright/continuous-20261129/two-tabs-checkpoint-traces/verify-concurrent.js.log)
+- `3948fce` 讓本機進度查驗、寫入與重試共用每個本機存檔的 Web Lock。`35d6df0` 讓舊版匯入等候同一把鎖並重新查驗目的地。
+- Node 24.22.1 完整測試 109 檔、936 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在跨來源 iframe 的隔離 Chrome 驗證兩頁相隔 2 毫秒送出設定，只寫入音量 75%，另一頁顯示重載提示。首次建角與匯入同時送出時保留新建角色及逐字相同的舊版原件。備份清除和格式升級未做同時操作實測，實體音訊、全螢幕、其他瀏覽器、正式 Playroom 帳號和雲端未驗。[封裝驗證](../../output/playwright/continuous-20261129/beta331-release/validation.log) · [同時保存紀錄](../../output/playwright/continuous-20261129/beta331-release/verify-concurrent.js.log) · [分頁提示](../../output/playwright/continuous-20261129/beta331-release/checkpoint-conflict.png) · [建角與匯入](../../output/playwright/continuous-20261129/beta331-release/legacy-import-kept-new-progress.png)
+- 版本提交 `482e70c`，Actions `47015448709` 成功。GitHub prerelease 的 `game.zip` 已上傳，大小 157,039,526 bytes。下一項核對暫時讀不到存檔時顯示的重試和備份選項。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.331) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/47015448709)
