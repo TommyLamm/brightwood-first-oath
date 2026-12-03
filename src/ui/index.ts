@@ -3155,8 +3155,8 @@ export function createUi(
     const warningHidden = !view.panelDanger;
     if (panelWarning.hidden !== warningHidden) panelWarning.hidden = warningHidden;
     if (view.panelDanger !== previousView?.panelDanger) {
-      panelWarningText.data = view.panelDanger === 'incoming' ? '攻擊將至，關閉面板躲避'
-        : view.panelDanger === 'hit' ? '已受擊，關閉面板躲避' : '';
+      panelWarningText.data = view.panelDanger === 'incoming' ? '攻擊將至，按 Esc 關閉面板'
+        : view.panelDanger === 'hit' ? '已受擊，按 Esc 關閉面板' : '';
     }
     if (atlasTerrain) updateLocalMapMarkers(atlasTerrain, view);
     if (view.panels.at(-1) === 'stats' && view.activeGuard) {
