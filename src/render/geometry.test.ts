@@ -54,6 +54,13 @@ describe('renderer terrain geometry', () => {
     expect(portalCaptionOffset(label, 168, viewport, { ...cards, height: .94 })).toBe(0);
   });
 
+  it('keeps a portal caption and its marker together below the quest tracker', () => {
+    const viewport = { x: 0, y: 0, width: 640, height: 360 };
+    const tracker = { x: .5, y: .23, width: .48, height: .45 };
+    const label = { x: 490, y: 235, width: 88, height: 15 };
+    expect(portalCaptionOffset(label, 208, viewport, tracker, 'below')).toBeCloseTo(52.8);
+  });
+
   it('keeps world layers at their fixed depth order', () => {
     expect(WORLD_DEPTH).toEqual({
       sky: 0,

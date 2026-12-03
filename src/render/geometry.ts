@@ -18,15 +18,17 @@ export function labelYOutsideHud(
 }
 
 export function portalCaptionOffset(
-  label: HudBounds, markerY: number, viewport: HudBounds, shortcuts?: HudBounds,
+  label: HudBounds, markerY: number, viewport: HudBounds, hud?: HudBounds, preferred: 'above' | 'below' = 'above',
 ): number {
-  if (!shortcuts) return 0;
+  if (!hud) return 0;
   const top = Math.min(label.y, markerY - 12);
   const caption = { ...label, y: top, height: label.y + label.height - top };
-  const clearTop = labelYOutsideHud(caption, viewport, shortcuts, 'above');
-  if (clearTop >= viewport.y + 4) return clearTop - top;
-  const belowHud = labelYOutsideHud(caption, viewport, shortcuts, 'below');
-  return belowHud + caption.height <= viewport.y + viewport.height - 4 ? belowHud - top : 0;
+  const fits = (y: number): boolean => y >= viewport.y + 4
+    && y + caption.height <= viewport.y + viewport.height - 4;
+  const firstY = labelYOutsideHud(caption, viewport, hud, preferred);
+  if (fits(firstY)) return firstY - top;
+  const otherY = labelYOutsideHud(caption, viewport, hud, preferred === 'above' ? 'below' : 'above');
+  return fits(otherY) ? otherY - top : 0;
 }
 
 export type SegmentTileGeometry = {
