@@ -128,6 +128,7 @@ describe('four-region journal progress', () => {
 
   it.each([
     [1, 'camp', 'guide', 3, '劍士的選擇', '東側出口前往木葉鎮找岩嶺教官', false],
+    [4, 'town', 'mentor', 16, '穿越赤岩', '經嫩芽林道、菌傘深林，再前往赤岩山徑找礦道守望者', false],
     [11, 'frost-shore', 'frost-guide', 30, '琥珀甲片的路標', '東側出口前往琥珀砂岸找琉砂', false],
     [11, 'frost-shore', 'frost-guide', 29, '琥珀甲片的路標', '需要等級 30 才能通過', false],
     [14, 'sand-glass-shore', 'sands-guide', 30, '南方的錯拍', '先爬上左側梯子，再走南方航路前往潮痕營站找芷衡', true],

@@ -118,8 +118,8 @@ export function nextMainlineDialogueGuide(
   if (mapId === contact.mapId) return { ...guide, text: '與' + contact.npcName + '交談。' };
 
   const map = catalog.world.maps[mapId];
-  const firstStep = findOpenQuestRoute(saveData, catalog.world, new Set([contact.mapId]))?.steps[0];
-  const exit = map?.portals.find(({ id }) => id === firstStep?.exitId)
+  const route = findOpenQuestRoute(saveData, catalog.world, new Set([contact.mapId]));
+  const exit = map?.portals.find(({ id }) => id === route?.steps[0]?.exitId)
     ?? map?.portals.find(({ targetMapId }) => targetMapId === contact.mapId);
   const destination = contact.mapName + '找' + contact.npcName + '。';
   if (!map || !exit) return { ...guide, text: '前往' + destination };
@@ -129,10 +129,12 @@ export function nextMainlineDialogueGuide(
   const ladder = npc && exit.y < npc.y && directLadderRoutes(map, catalog.rules.movement, [exit])
     .find((route) => route.direction === 'up')?.ladder;
   const travel = ladder && npc ? '先爬上' + (ladder.x < npc.x ? '左側' : '右側') + '梯子，再走' : '從';
-  const via = exit.targetMapId === contact.mapId ? '' : (catalog.world.maps[exit.targetMapId]?.name ?? '') + '，再前往';
+  const intermediate = route?.steps.slice(0, -1)
+    .map(({ toMapId }) => catalog.world.maps[toMapId]?.name).filter(Boolean) ?? [];
+  const approach = intermediate.length ? '經' + intermediate.join('、') + '，再前往' : '前往';
   const condition = portalBlockMessage(saveData, exit, catalog) ?? '';
   const exitNote = exit.id === 'frost-shore:east' ? frostSandExitNote : '';
-  return { ...guide, text: condition + travel + direction + '前往' + via + destination + exitNote };
+  return { ...guide, text: condition + travel + direction + approach + destination + exitNote };
 }
 
 export type WorldChapterProgress = WorldQuestGroupDefinition & {
