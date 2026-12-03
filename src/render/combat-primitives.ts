@@ -36,8 +36,10 @@ export type DamageNumberGeometry = {
 
 export type CombatLabelBounds = Telegraph['rect'];
 
-/** Move an overlapping label straight up while keeping it centered on its owner. */
-export function combatLabelY(bounds: CombatLabelBounds, occupied: readonly CombatLabelBounds[]): number {
+/** Separate overlapping labels while keeping them centered on their owners. */
+export function combatLabelY(
+  bounds: CombatLabelBounds, occupied: readonly CombatLabelBounds[], direction: 'above' | 'below' = 'above',
+): number {
   const gap = 4;
   let y = bounds.y;
   for (;;) {
@@ -45,8 +47,25 @@ export function combatLabelY(bounds: CombatLabelBounds, occupied: readonly Comba
       && bounds.x + bounds.width + gap > entry.x && y < entry.y + entry.height + gap
       && y + bounds.height + gap > entry.y);
     if (!overlap) return y;
-    y = overlap.y - bounds.height - gap;
+    y = direction === 'above' ? overlap.y - bounds.height - gap : overlap.y + overlap.height + gap;
   }
+}
+
+export function trainingLabelY(
+  bounds: CombatLabelBounds, occupied: readonly CombatLabelBounds[], viewport: HudBounds, rightHud?: HudBounds,
+): number {
+  const y = combatLabelY(bounds, occupied);
+  if (!rightHud) return y;
+
+  const label = { ...bounds, y };
+  const belowHud = labelYOutsideHud(label, viewport, rightHud);
+  if (belowHud === y) return y;
+  const below = combatLabelY({ ...label, y: belowHud }, occupied, 'below');
+  if (below + label.height <= viewport.y + viewport.height - 4) return below;
+
+  const aboveHud = labelYOutsideHud(label, viewport, rightHud, 'above');
+  const above = combatLabelY({ ...label, y: aboveHud }, occupied);
+  return above >= viewport.y + 4 ? above : y;
 }
 
 export function monsterLabelY(

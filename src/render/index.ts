@@ -41,6 +41,7 @@ import {
   isDamageNumberEvent,
   monsterHealthBarGeometry,
   telegraphCueGeometry,
+  trainingLabelY,
   type CombatLabelBounds,
 } from './combat-primitives.js';
 import { bodyOverlapsTelegraph } from '../domain/combat/telegraph.js';
@@ -50,7 +51,6 @@ import {
   heroAnchorRotation,
   GROUND_TILE_OVERLAP,
   groundTilePositions,
-  labelYOutsideHud,
   ladderSpriteGeometry,
   npcNameGeometry,
   questMarkerGeometry,
@@ -1338,7 +1338,7 @@ export function createWorldRenderer(
             x: anchor.x - name.width * anchor.originX, y: anchor.y - name.height * anchor.originY,
             width: name.width, height: name.height,
           };
-          const y = snapshot.rightHudBounds ? labelYOutsideHud(naturalBounds, viewport, snapshot.rightHudBounds) : naturalBounds.y;
+          const y = trainingLabelY(naturalBounds, occupiedLabels, viewport, snapshot.rightHudBounds);
           name.setY(y + name.height * anchor.originY);
         }
         showWorldObject(npcVisual.nameText);

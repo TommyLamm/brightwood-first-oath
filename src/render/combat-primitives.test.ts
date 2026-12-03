@@ -9,6 +9,7 @@ import {
   monsterHealthBarGeometry,
   monsterLabelY,
   telegraphCueGeometry,
+  trainingLabelY,
 } from './combat-primitives.js';
 import { bodyOverlapsTelegraph } from '../domain/combat/telegraph.js';
 
@@ -32,6 +33,21 @@ describe('renderer combat primitives', () => {
     expect(monsterLabelY(label, [], view, 325, hud)).toBe(300);
     expect(monsterLabelY(label, [{ x: 740, y: belowHud + 22, width: 20, height: 16 }], view, 350, hud)).toBe(300);
     expect(monsterLabelY(label, [label], view, 350)).toBe(276);
+  });
+
+  it('stacks training labels that would share the same row below the HUD', () => {
+    const view = { x: 0, y: 0, width: 640, height: 360 };
+    const hud = { x: .5, y: .18, width: .5, height: .52 };
+    const label = { x: 390, y: 220, width: 78, height: 16 };
+    const firstY = trainingLabelY(label, [], view, hud);
+    const next = { ...label, x: 440, y: 200 };
+    const secondY = trainingLabelY(next, [{ ...label, y: firstY }], view, hud);
+
+    expect(firstY).toBeCloseTo(256);
+    expect(secondY).toBeCloseTo(firstY + label.height + 4);
+    expect(trainingLabelY({ ...next, x: 510 }, [{ ...label, y: firstY }], view, hud)).toBeCloseTo(firstY);
+    const tallerHud = { ...hud, height: .74 };
+    expect(trainingLabelY(next, [{ ...label, y: 340 }], view, tallerHud)).toBeCloseTo(44.8);
   });
 
   it('anchors ordinary and boss HP bars above their displayed bodies and clamps HP ratio', () => {
