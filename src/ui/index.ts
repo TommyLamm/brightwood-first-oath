@@ -718,7 +718,8 @@ export function createUi(
     className: 'ms-button ms-button--small ms-context-button ms-interaction-hint__quest',
   });
   const portalQuestCue = makeQuestCueBadge(document, 'npc');
-  portalQuestReview.append(portalQuestCue, document.createTextNode('查看通行任務'));
+  const portalQuestText = document.createTextNode('查看通行任務');
+  portalQuestReview.append(portalQuestCue, portalQuestText);
   portalQuestReview.hidden = true;
   interactionHintRow.append(interactionHintText, pickupBagButton, portalQuestReview);
   let contextTargetKey: string | null = null;
@@ -1335,8 +1336,10 @@ export function createUi(
         portalQuestCue.textContent = symbol;
         portalQuestCue.style.color = '#' + color.toString(16);
       }
-      const label = '查看通行任務「' + gateQuest.title + '」';
+      const actionLabel = gateQuest.status === 'ready' ? '查看領獎任務' : '查看通行任務';
+      const label = actionLabel + '「' + gateQuest.title + '」';
       if (portalQuestReview.title !== label || portalQuestReview.dataset.questId !== gateQuest.questId) {
+        portalQuestText.data = actionLabel;
         portalQuestReview.title = label;
         portalQuestReview.setAttribute('aria-label', label);
         portalQuestReview.dataset.questId = gateQuest.questId;
