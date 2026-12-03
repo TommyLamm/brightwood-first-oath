@@ -738,25 +738,15 @@ export function createPersistence(options: PersistenceOptions): Persistence {
     });
   };
 
-  const upgradeLocal = (): void => {
-    const upgrade = runtime.saveUpgrade;
-    const originalRaw = runtime.upgradeRaw;
-    const storage = options.storage;
-    const snapshot = runtime.lastCheckpoint;
-    if (!upgrade || upgrade.source !== 'local' || originalRaw === null || !storage || !snapshot) {
-      setStatus('saveError', '無法確認待升級的本機存檔；原始資料已保留，未寫入。');
-      return;
-    }
-
-    const stopForChangedSource = (message: string): void => {
+  const writeLocalUpgrade = (storage: StorageLike, formatVersion: number, originalRaw: string, snapshot: GameProfile): void => {
+    const stopUpgrade = (status: 'localConflict' | 'incompatible', message: string): void => {
       runtime.mode = 'memory';
       runtime.initialized = false;
       runtime.upgradeConfirmed = false;
       stopWrites();
-      setStatus('incompatible', message);
+      setStatus(status, message);
     };
 
-    setStatus('saving', `正在備份 format ${upgrade.formatVersion} 並升級…`);
     let currentRaw: string | null;
     try {
       currentRaw = storage.getItem(key);
@@ -765,24 +755,24 @@ export function createPersistence(options: PersistenceOptions): Persistence {
       return;
     }
     if (currentRaw !== originalRaw) {
-      stopForChangedSource('確認期間本機原始存檔已改變；未覆寫，請重新讀取後再選擇。');
+      stopUpgrade('localConflict', '確認期間本機存檔已更新。請重新載入目前進度。');
       return;
     }
 
-    const backupKey = `${key}:format${upgrade.formatVersion}-backup`;
+    const backupKey = `${key}:format${formatVersion}-backup`;
     try {
       const existingBackup = storage.getItem(backupKey);
       if (existingBackup !== null && existingBackup !== originalRaw) {
-        stopForChangedSource(`format ${upgrade.formatVersion} 備份鍵已有不同內容；原始存檔已保留，未升級。`);
+        stopUpgrade('incompatible', `format ${formatVersion} 備份鍵已有不同內容；原始存檔已保留，未升級。`);
         return;
       }
       if (existingBackup === null) storage.setItem(backupKey, originalRaw);
       if (storage.getItem(backupKey) !== originalRaw) {
-        setStatus('saveError', `format ${upgrade.formatVersion} 備份未能讀回核對；原始存檔未覆寫，已停止寫入。`);
+        setStatus('saveError', `format ${formatVersion} 備份未能讀回核對；原始存檔未覆寫，已停止寫入。`);
         return;
       }
     } catch (error) {
-      setStatus('saveError', `format ${upgrade.formatVersion} 備份失敗；原始存檔未覆寫，已停止寫入。${errorMessage(error, '')}`);
+      setStatus('saveError', `format ${formatVersion} 備份失敗；原始存檔未覆寫，已停止寫入。${errorMessage(error, '')}`);
       return;
     }
 
@@ -795,7 +785,7 @@ export function createPersistence(options: PersistenceOptions): Persistence {
       const serialized = JSON.stringify(envelope);
       if (serialized === undefined) throw new Error('本機存檔無法序列化。');
       if (storage.getItem(key) !== originalRaw) {
-        stopForChangedSource('備份期間本機存檔已改變；未覆寫，請重新載入。');
+        stopUpgrade('localConflict', '備份期間本機存檔已更新。請重新載入目前進度。');
         return;
       }
       storage.setItem(key, serialized);
@@ -807,9 +797,36 @@ export function createPersistence(options: PersistenceOptions): Persistence {
       runtime.upgradeConfirmed = false;
       runtime.pending = null;
       runtime.retryLocal = null;
-      setStatus('localSaved', `format ${SAVE_FORMAT_VERSION} 已保存；format ${upgrade.formatVersion} 原始內容仍保存在備份。`, true);
+      setStatus('localSaved', `format ${SAVE_FORMAT_VERSION} 已保存；format ${formatVersion} 原始內容仍保存在備份。`, true);
     } catch (error) {
-      setStatus('saveError', `升級寫入未能確認；format ${upgrade.formatVersion} 原始備份已保留，停止後續寫入。${errorMessage(error, '')}`);
+      setStatus('saveError', `升級寫入未能確認；format ${formatVersion} 原始備份已保留，停止後續寫入。${errorMessage(error, '')}`);
+    }
+  };
+
+  const upgradeLocal = async (): Promise<void> => {
+    if (runtime.busy) return;
+    const { saveUpgrade, upgradeRaw, lastCheckpoint, generation } = runtime;
+    const storage = options.storage;
+    if (!saveUpgrade || saveUpgrade.source !== 'local' || upgradeRaw === null || !storage || !lastCheckpoint) {
+      setStatus('saveError', '無法確認待升級的本機存檔；原始資料已保留，未寫入。');
+      return;
+    }
+
+    runtime.busy = true;
+    setStatus('saving', `正在備份 format ${saveUpgrade.formatVersion} 並升級…`);
+    const write = () => {
+      if (generation === runtime.generation) writeLocalUpgrade(storage, saveUpgrade.formatVersion, upgradeRaw, lastCheckpoint);
+    };
+    try {
+      if (withLocalWriteLock) await withLocalWriteLock(key, write);
+      else write();
+    } catch {
+      if (generation === runtime.generation) setStatus('saveError', '暫時無法同步分頁間的存檔。請重試備份並升級。');
+    } finally {
+      if (generation === runtime.generation) {
+        runtime.busy = false;
+        pump();
+      }
     }
   };
 
@@ -1057,7 +1074,7 @@ export function createPersistence(options: PersistenceOptions): Persistence {
     }
     runtime.upgradeConfirmed = true;
     if (runtime.mode === 'local' && runtime.saveUpgrade.source === 'local') {
-      upgradeLocal();
+      void upgradeLocal();
       return;
     }
     if ((runtime.mode === 'cloud' && runtime.saveUpgrade.source === 'cloud')
@@ -1086,7 +1103,7 @@ export function createPersistence(options: PersistenceOptions): Persistence {
       return;
     }
     if (runtime.saveUpgrade?.source === 'local' && runtime.upgradeConfirmed) {
-      upgradeLocal();
+      await upgradeLocal();
       return;
     }
     if (runtime.mode === 'local' && runtime.retryLocal) {

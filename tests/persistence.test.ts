@@ -301,6 +301,43 @@ describe('persistence', () => {
     persistence.dispose();
   });
 
+  it('queues simultaneous local upgrades and asks the stale tab to reload the first result', async () => {
+    const storage = new MemoryStorage();
+    const key = localSaveKeyForGame(BRIGHTWOOD_GAME_ID, import.meta.env.DEV);
+    const backupKey = `${key}:format4-backup`;
+    const raw = JSON.stringify({ formatVersion: 4, data: legacySaveData(makeSave()), savedAt: '2025-01-01T00:00:00.000Z' });
+    storage.entries.set(key, raw);
+    let release!: () => void;
+    let queue = new Promise<void>(resolve => { release = resolve; });
+    const lockRequests: string[] = [];
+    const withLocalWriteLock = <Result>(name: string, write: () => Result): Promise<Result> => {
+      lockRequests.push(name);
+      const result = queue.then(write);
+      queue = result.then(() => {});
+      return result;
+    };
+    const options = { gameId: BRIGHTWOOD_GAME_ID, storage, cloud: null, catalog, withLocalWriteLock };
+    const first = createPersistence(options);
+    const staleStatuses: SaveStatus[] = [];
+    const stale = createPersistence({ ...options, onStatus: (status) => staleStatuses.push(status) });
+    expect((await first.initialize()).status).toBe('upgradeRequired');
+    expect((await stale.initialize()).status).toBe('upgradeRequired');
+
+    first.confirmSaveUpgrade();
+    stale.confirmSaveUpgrade();
+    const bytesBeforeRelease = storage.entries.get(key);
+    release();
+    expect(bytesBeforeRelease).toBe(raw);
+    expect(lockRequests).toEqual([key, key]);
+    await expect(first.flush()).resolves.toBe(true);
+    await waitForStatus(staleStatuses, 'localConflict');
+    expect(storage.entries.get(backupKey)).toBe(raw);
+    expect(JSON.parse(storage.entries.get(key)!).formatVersion).toBe(SAVE_FORMAT_VERSION);
+    expect(storage.setItem.mock.calls.map(([name]) => name)).toEqual([backupKey, key]);
+    first.dispose();
+    stale.dispose();
+  });
+
   it('stops local upgrade when the exact backup cannot be read back', async () => {
     const entries = new Map<string, string>();
     const setItem = vi.fn((storageKey: string, value: string) => entries.set(storageKey, value));
