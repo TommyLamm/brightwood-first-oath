@@ -1670,6 +1670,7 @@ export function createUi(
         const card = makeScreenCard(document, '本機進度已在其他分頁更新', '這個分頁的進度已經過期，尚未保存的變更會放棄。請重新載入本機進度後再繼續。');
         card.append(makeButton(document, '重新載入本機進度', 'retry-save', {
           className: 'ms-button ms-button--primary',
+          data: { focus: 'local-conflict-reload' },
         }));
         screenLayer.hidden = false;
         screenLayer.append(card);

@@ -9,7 +9,8 @@ export function createScreenModalFocus(layer: HTMLElement, backgrounds: readonly
     if (!open || !document.hasFocus() || layer.contains(document.activeElement)) return;
     const card = layer.querySelector<HTMLElement>('[role="dialog"]');
     const initial = card?.querySelector<HTMLElement>(
-      '[data-focus="focus-resume"], [data-focus="title-retry-save"], [data-focus="retry-map-load"], input:not(:disabled), textarea:not(:disabled)',
+      '[data-focus="focus-resume"], [data-focus="title-retry-save"], [data-focus="retry-map-load"], '
+      + '[data-focus="local-conflict-reload"], input:not(:disabled), textarea:not(:disabled)',
     );
     (initial ?? card)?.focus({ preventScroll: true });
   };
