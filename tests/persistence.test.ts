@@ -107,6 +107,20 @@ describe('persistence', () => {
     persistence.dispose();
   });
 
+  it('explains that progress stays in the current tab when cloud saving loses authentication', async () => {
+    const cloud = cloudPort({ saveProgress: vi.fn().mockRejectedValue(Object.assign(new Error('SDK_AUTH_LOST'), { code: 401 })) });
+    const storage = new MemoryStorage();
+    const onStatus = vi.fn();
+    const persistence = createPersistence({ gameId: BRIGHTWOOD_GAME_ID, storage, cloud, catalog, onStatus });
+    await persistence.initialize();
+
+    persistence.checkpoint(makeSave());
+    await expect(persistence.flush()).resolves.toBe(false);
+    expect(onStatus).toHaveBeenLastCalledWith('authLost', 'Playroom 登入已失效。最新進度暫時只保留在這個分頁。', false);
+    expect(storage.setItem).not.toHaveBeenCalled();
+    persistence.dispose();
+  });
+
   it('preserves corrupt local bytes and never clears the original record', async () => {
     const storage = new MemoryStorage();
     const key = localSaveKeyForGame('maplewood-swordsman', import.meta.env.DEV);

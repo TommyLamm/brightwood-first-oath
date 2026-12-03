@@ -830,7 +830,10 @@ export function createPersistence(options: PersistenceOptions): Persistence {
     const status = errorStatus(error);
     if (status) {
       stopWrites();
-      setStatus(status, errorMessage(error, '雲端存檔無法繼續。'));
+      const message = status === 'authLost'
+        ? 'Playroom 登入已失效。最新進度暫時只保留在這個分頁。'
+        : errorMessage(error, '雲端存檔無法繼續。');
+      setStatus(status, message);
       return;
     }
     setStatus('saveError', errorMessage(error, '雲端存檔失敗；可使用同一請求重試。'));

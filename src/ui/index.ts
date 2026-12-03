@@ -652,10 +652,10 @@ export function createUi(
   const mapNameLabel = makeElement(document, 'strong', '', '尚未開始');
   const mapCoins = makeElement(document, 'span', 'ms-map-indicator__coins');
   const mapCoinsText = document.createTextNode('');
-  const temporarySaveNotice = makeElement(document, 'span', '', ' · 不存檔');
-  temporarySaveNotice.hidden = true;
-  temporarySaveNotice.setAttribute('role', 'status');
-  mapCoins.append(mapCoinsText, temporarySaveNotice);
+  const saveModeNotice = makeElement(document, 'span');
+  saveModeNotice.hidden = true;
+  saveModeNotice.setAttribute('role', 'status');
+  mapCoins.append(mapCoinsText, saveModeNotice);
   mapCoins.hidden = true;
   mapCard.append(mapNameLabel, mapCoins);
   const region = makeElement(document, 'aside', 'ms-region');
@@ -1165,8 +1165,10 @@ export function createUi(
     const mapId = view.saveData?.location.mapId;
     const name = mapId ? view.catalog.world.maps[mapId]?.name ?? mapId : '尚未開始';
     if (mapNameLabel.textContent !== name) mapNameLabel.textContent = name;
-    const hideTemporaryNotice = view.temporaryPlay !== true;
-    if (temporarySaveNotice.hidden !== hideTemporaryNotice) temporarySaveNotice.hidden = hideTemporaryNotice;
+    const notice = view.temporaryPlay === true ? ' · 不存檔'
+      : view.saveStatus === 'authLost' ? ' · 雲端暫停保存' : '';
+    if (saveModeNotice.textContent !== notice) saveModeNotice.textContent = notice;
+    if (saveModeNotice.hidden !== !notice) saveModeNotice.hidden = !notice;
     const coins = view.saveData?.player.coins ?? null;
     if (lastMapCoins === coins) return;
     lastMapCoins = coins;
@@ -2109,19 +2111,22 @@ export function createUi(
     const restoreWorldFocus = footer.classList.contains('ms-footer--save-retry') && footer.contains(document.activeElement);
     const retryInDialog = view.saveStatus === 'saveError' && !screenLayer.hidden
       && screenLayer.querySelector('[data-ui-action="retry-save"]') !== null;
-    const retryInPanel = view.saveStatus === 'saveError' && screenLayer.hidden && view.panels.length > 0;
+    const panelOpen = screenLayer.hidden && view.panels.length > 0;
+    const retryInPanel = view.saveStatus === 'saveError' && panelOpen;
+    const saveNoticeInPanel = retryInPanel || (view.saveStatus === 'authLost' && panelOpen);
     const retryInWorld = view.saveStatus === 'saveError' && screenLayer.hidden && !retryInPanel && view.screen === 'playing';
     const saveNotice = view.saveMessage || '進度尚未保存，請重試。';
     const error = retryInWorld ? saveNotice : view.error ?? '';
     if (errorText.textContent !== error) errorText.textContent = error;
     footer.classList.toggle('ms-footer--save-retry', retryInWorld);
-    if (panelSaveRetry.hidden === retryInPanel) {
-      if (!retryInPanel && screenLayer.hidden && view.panels.length > 0 && panelSaveRetry.contains(document.activeElement)) {
+    if (panelSaveRetry.hidden === saveNoticeInPanel) {
+      if (!saveNoticeInPanel && panelOpen && panelSaveRetry.contains(document.activeElement)) {
         panelHost.querySelector<HTMLElement>('[data-focus="panel-close"]')?.focus({ preventScroll: true });
       }
-      panelSaveRetry.hidden = !retryInPanel;
+      panelSaveRetry.hidden = !saveNoticeInPanel;
     }
-    const panelNotice = retryInPanel ? saveNotice : '';
+    if (panelRetryButton.hidden === retryInPanel) panelRetryButton.hidden = !retryInPanel;
+    const panelNotice = saveNoticeInPanel ? saveNotice : '';
     if (panelSaveMessage.textContent !== panelNotice) panelSaveMessage.textContent = panelNotice;
     // Keep recovery actions available without a permanent save badge occupying the HUD.
     const hideFooter = retryInDialog || retryInPanel
@@ -2134,7 +2139,7 @@ export function createUi(
     const repeatsBossLootNotice = view.screen === 'playing' && view.pendingBossLoot !== undefined
       && view.defeatedBossName !== undefined && toastText === view.defeatedBossName + '已倒下。';
     const hideToast = retryInDialog || !toastText || repeatsBossLootNotice
-      || ((retryInPanel || retryInWorld) && toastText === saveNotice)
+      || ((saveNoticeInPanel || retryInWorld) && toastText === saveNotice)
       || (toastText === view.saveMessage && screenLayer.querySelector('.ms-roster-item .ms-roster-status') !== null);
     const starterControls = view.starterControls ? view.saveData?.settings.bindings ?? DEFAULT_KEY_BINDINGS : null;
     if (starterControls && starterControls !== lastStarterControls) {
@@ -3117,7 +3122,7 @@ export function createUi(
     renderFooter(view);
     renderPanel(view);
     const activeControl = document.activeElement;
-    if (retryWasHidden && !panelSaveRetry.hidden && document.hasFocus()
+    if (retryWasHidden && !panelSaveRetry.hidden && !panelRetryButton.hidden && document.hasFocus()
       && (activeControl === document.body || (activeControl instanceof HTMLButtonElement && panelHost.contains(activeControl)))) {
       panelRetryButton.focus({ preventScroll: true });
     }
