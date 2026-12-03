@@ -672,6 +672,27 @@ describe('local saves shared between tabs', () => {
     return next;
   };
 
+  it('does not rewrite an unchanged checkpoint or cause another tab to conflict', async () => {
+    const storage = new MemoryStorage();
+    const profile = seedStorage(storage);
+    const original = storage.entries.get(key);
+    const first = openTab(storage);
+    const second = openTab(storage);
+    await first.initialize();
+    await second.initialize();
+
+    second.checkpointProfile!(profile);
+    await expect(second.flush()).resolves.toBe(true);
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(storage.entries.get(key)).toBe(original);
+
+    first.checkpointProfile!(changed(profile, 'New progress'));
+    await expect(first.flush()).resolves.toBe(true);
+    expect(storedProfile(storage).characters[profile.activeCharacterId!]?.player.name).toBe('New progress');
+    first.dispose();
+    second.dispose();
+  });
+
   const storedProfile = (storage: MemoryStorage): GameProfile =>
     (JSON.parse(storage.entries.get(key)!) as { data: GameProfile }).data;
 

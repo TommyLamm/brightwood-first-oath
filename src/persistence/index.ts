@@ -610,6 +610,7 @@ export function createPersistence(options: PersistenceOptions): Persistence {
       return;
     }
     let previousRaw: string | null;
+    let previousData: unknown;
     try {
       previousRaw = options.storage.getItem(key);
     } catch (error) {
@@ -654,6 +655,7 @@ export function createPersistence(options: PersistenceOptions): Persistence {
         setStatus('incompatible', `本機存檔已改為 format ${previousEnvelope.formatVersion}；請重新載入並明確確認升級，原始資料已保留。`);
         return;
       }
+      previousData = previousEnvelope.data;
     }
     // localStorage has no cross-tab compare-and-swap: this narrows the stale-tab window, not closes it.
     if (previousRaw !== runtime.knownRaw) {
@@ -663,18 +665,20 @@ export function createPersistence(options: PersistenceOptions): Persistence {
       setStatus('localConflict', '另一個分頁已更新本機進度；這裡未保存的變更不會寫入，請重新載入。');
       return;
     }
-    const envelope = {
-      formatVersion: SAVE_FORMAT_VERSION,
-      data: cloneProfile(snapshot),
-      savedAt: new Date().toISOString(),
-    };
     try {
-      const serialized = JSON.stringify(envelope);
-      if (serialized === undefined) throw new Error('本機存檔無法序列化。');
-      options.storage.setItem(key, serialized);
-      runtime.knownRaw = serialized;
+      const data = cloneProfile(snapshot);
+      if (previousRaw === null || JSON.stringify(previousData) !== JSON.stringify(data)) {
+        const serialized = JSON.stringify({
+          formatVersion: SAVE_FORMAT_VERSION,
+          data,
+          savedAt: new Date().toISOString(),
+        });
+        if (serialized === undefined) throw new Error('本機存檔無法序列化。');
+        options.storage.setItem(key, serialized);
+        runtime.knownRaw = serialized;
+      }
       if (generation !== runtime.generation) return;
-      runtime.lastCheckpoint = cloneProfile(snapshot);
+      runtime.lastCheckpoint = data;
       runtime.legacyCandidate = null;
       runtime.retryLocal = null;
       setStatus('localSaved');
