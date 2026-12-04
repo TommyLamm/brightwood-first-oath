@@ -79,7 +79,7 @@ Only assets listed as formal are runtime candidates. The package is incomplete a
 - Tool: built-in ImageGen.
 - References: `art-source/actors/hero-style-reference-v1.png` (adventure mood/palette); `art-source/environment/forest-style-reference-v1.png` (pixel-cluster technique/shading).
 - Generated original: `D:\dev-data\codex-home\generated_images\01a14a64-0a2c-7323-ad2b-b420cb2b694b\exec-6b6a2fe9-b00a-453d-87f0-458bc8db8199.png`.
-- Project/runtime copies: `art-source/environment/env-town-sky-v1.png`, `public/assets/environment/env-town-sky-v1.png`.
+- PNG source `art-source/environment/env-town-sky-v1.png`. Lossless runtime copy `public/assets/environment/env-town-sky-v1.webp` (1,024,286 bytes).
 - Dimensions/mode: 1672×941, RGB, 1,543,678 bytes; opaque.
 - Status: formal runtime asset.
 

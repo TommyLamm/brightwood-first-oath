@@ -4,7 +4,7 @@
 
 - The user authorized complete redraws for best visual quality; the former left-edge pixel lock is superseded. Root reviewed and accepted the untouched original before export.
 - Exact prompt: `env-town-far-v2.prompt.txt`, 2,515 bytes, SHA-256 `FDA445AF43F00CCE87FE1E0FF3437CB73AD3458432852C3AF496F6FF0B2B1EFE`.
-- References: `public/assets/environment/env-town-sky-v1.png` for palette/lighting and the clean forest style reference used for the far pilots. No rejected far image was referenced.
+- References: `art-source/environment/env-town-sky-v1.png` for palette/lighting and the clean forest style reference used for the far pilots. No rejected far image was referenced.
 - Generated original: `env-town-far-v2-generated-original.png`, 2048×768, 1,177,158 bytes, Format32bppArgb, SHA-256 `33ADA4AFA959DB96E0E04B9D1187D1C89A35E10FF264C8090F8E4ED933BE14C9`. Tool source: `C:\Users\Tommy\.codex\generated_images\01a16d80-797a-79d0-8d2e-38aac47d9301\exec-e34a5020-b992-4caf-a041-c5df15f8c0c9.png`. True alpha was checked before export.
 - Baseline: `env-town-far-v1-reference.png`, 1672×941, 891,730 bytes, SHA-256 `34F9749DCEA6BFB5BE85A4B5ECF262CDD1125251D3CCFD2EA347AB6E5AA22C88`.
 - Export: `public/assets/environment/env-town-far-v2.png`, 1440×540 RGBA, 430,570 bytes, SHA-256 `17768665144FAB5F9112723424E137732C2358C63C206954355B341302CEF5FB`. Derived uniformly from the 8:3 original using System.Drawing `CompositingMode.SourceCopy`, nearest-neighbor interpolation, and `PixelOffsetMode.Half`; no alpha threshold, recolor, or edge removal. Review files: `env-town-far-v2-review-full.png` and `env-town-far-v2-x960-detail.png`. One full-frame generation means x=960 is not a stitched seam.

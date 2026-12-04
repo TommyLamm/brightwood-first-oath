@@ -34,7 +34,7 @@
     },
     {
       "key": "env:town:sky",
-      "url": "assets/environment/env-town-sky-v1.png",
+      "url": "assets/environment/env-town-sky-v1.webp",
       "columns": 1,
       "rows": 1,
       "displayWidth": 960,
