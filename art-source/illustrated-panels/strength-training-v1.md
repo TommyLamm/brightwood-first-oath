@@ -3,7 +3,8 @@
 - Generated: 2026-10-23
 - Tool: built-in `image_gen`
 - Requested model: Luna Max. The built-in tool call exposes no model selector, so the underlying image model cannot be independently verified.
-- Output: `public/assets/interface/illustrated/strength-training-v1.png`
+- Archived original: `art-source/illustrated-panels/strength-training-v1.png`
+- Display asset: `public/assets/interface/illustrated/strength-training-v1-display.png` (704 × 704 px)
 - Original generated file: `C:\Users\Tommy\.codex\generated_images\01a16972-f77c-7cf1-b24c-9589ad6bcef5\exec-e189f373-bbf3-4063-b7f4-9c3ab668ca1b.png`
 - Reference image: `public/assets/interface/journal/hero-portrait-chibi.png`
 - Reference image absolute path: `C:\Users\Tommy\Desktop\brightwood-first-oath\public\assets\interface\journal\hero-portrait-chibi.png`

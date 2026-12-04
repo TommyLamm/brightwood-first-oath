@@ -4,7 +4,8 @@
   "tool": "image_gen.imagegen (built-in)",
   "generationMode": "new image generation",
   "generatedSourcePath": "C:\\Users\\Tommy\\.codex\\generated_images\\01a16973-522d-77d3-8c71-956a6457e491\\exec-e8350592-57bd-4c57-b934-82c5835697d1.png",
-  "outputPath": "C:\\Users\\Tommy\\Desktop\\brightwood-first-oath\\public\\assets\\interface\\illustrated\\dexterity-training-v1.png",
+  "outputPath": "C:\\Users\\Tommy\\Desktop\\brightwood-first-oath\\art-source\\illustrated-panels\\dexterity-training-v1.png",
+  "displayAsset": "public/assets/interface/illustrated/dexterity-training-v1-display.png",
   "referenceImagePath": "C:\\Users\\Tommy\\Desktop\\brightwood-first-oath\\public\\assets\\interface\\journal\\hero-portrait-chibi.png",
   "referenceRole": "style reference only; inspected with view_image and not supplied as an image-generation input",
   "dimensions": {

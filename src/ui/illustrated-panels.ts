@@ -137,8 +137,8 @@ export function buildVisualStats(document: Document, view: UiSnapshot): HTMLElem
   const rogue = effectiveJob(player) === 'rogue';
   const cards = node(document, 'div', 'ms-ability-cards');
   for (const spec of [
-    { stat: 'str', name: '力量', file: 'strength-training-v1.png', value: player.str, theme: 'power', summary: rogue ? '穩固握刃' : mage ? '穩固體魄' : archer ? '穩固弓臂' : '重擊更有力', effects: rogue ? ['攻擊 +1／點','防禦 +1／5點'] : mage ? ['防禦 +1／4點'] : archer ? ['攻擊 +1／點','防禦 +1／4點'] : ['攻擊 +2／點'] },
-    { stat: 'dex', name: '敏捷', file: 'dexterity-training-v1.png', value: player.dex, theme: 'precision', summary: rogue ? '短刃主能力' : mage ? '施法輔助能力' : archer ? '弓術主能力' : '精準而穩健', effects: rogue ? ['攻擊 +2／點','暴擊 +0.15%／點'] : mage ? ['攻擊 +1／點'] : archer ? ['攻擊 +2／點','暴擊 +0.15%／點'] : ['攻擊 +1／點', '暴擊 +0.4%／點', '防禦 +1／4點'] },
+    { stat: 'str', name: '力量', file: 'strength-training-v1-display.png', value: player.str, theme: 'power', summary: rogue ? '穩固握刃' : mage ? '穩固體魄' : archer ? '穩固弓臂' : '重擊更有力', effects: rogue ? ['攻擊 +1／點','防禦 +1／5點'] : mage ? ['防禦 +1／4點'] : archer ? ['攻擊 +1／點','防禦 +1／4點'] : ['攻擊 +2／點'] },
+    { stat: 'dex', name: '敏捷', file: 'dexterity-training-v1-display.png', value: player.dex, theme: 'precision', summary: rogue ? '短刃主能力' : mage ? '施法輔助能力' : archer ? '弓術主能力' : '精準而穩健', effects: rogue ? ['攻擊 +2／點','暴擊 +0.15%／點'] : mage ? ['攻擊 +1／點'] : archer ? ['攻擊 +2／點','暴擊 +0.15%／點'] : ['攻擊 +1／點', '暴擊 +0.4%／點', '防禦 +1／4點'] },
     { stat: 'int', name: '智力', file: '', value: player.int ?? 4, theme: 'precision', summary: mage ? '法術主能力' : '符文知識', effects: mage ? ['攻擊 +2／點','符文精研另行加成'] : ['目前職業無戰鬥加成'] },
     { stat: 'luk', name: '幸運', file: '', value: player.luk ?? 0, theme: 'precision', summary: '暴擊與毒刃', effects: ['暴擊 +0.2%／點（受職業上限限制）', '影刃每次毒傷 +0.05／點'] },
   ]) {
