@@ -332,7 +332,8 @@ export type AudioController = {
   setMusicIntensity(level: MusicIntensity): void;
   /** Procedural ambience for a map theme (`MapDef.themeKey`), or null for none. */
   setAmbience(themeKey: string | null): void;
-  playSfx(key: string): void;
+  /** Returns whether the sound was able to start immediately. */
+  playSfx(key: string): boolean;
   setSettings(settings: Settings): void;
   setPaused(paused: boolean): void;
   /** Lowers music and ambience (without pausing) while a menu such as settings is open. */

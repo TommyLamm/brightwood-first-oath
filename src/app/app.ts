@@ -1340,11 +1340,7 @@ export class GameApp {
       const expiredId = this.audioEventOrder.shift();
       if (expiredId) this.audioEventIds.delete(expiredId);
     }
-    if (this.audioUnlockInFlight) {
-      this.pendingAudioEvents.push(key);
-      return;
-    }
-    this.playAudioKey(key);
+    if (!this.playAudioKey(key) && this.audioUnlockInFlight) this.pendingAudioEvents.push(key);
   }
 
   private flushPendingAudioEvents(): void {
@@ -1352,10 +1348,9 @@ export class GameApp {
     for (const key of this.pendingAudioEvents.splice(0)) this.playAudioKey(key);
   }
 
-  private playAudioKey(key: string): void {
-    const controller = this.audioController;
-    if (!controller) return;
-    try { controller.playSfx(key); } catch { /* A dropped sound must never alter gameplay. */ }
+  private playAudioKey(key: string): boolean {
+    try { return this.audioController?.playSfx(key) ?? false; }
+    catch { return false; }
   }
 
   private keyboardBindingsFingerprint = '{}';

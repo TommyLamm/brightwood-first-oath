@@ -407,12 +407,12 @@ export function createAudio(manifest: AssetManifest, initialSettings: Settings):
       if (unlocked && !paused) ambience?.setPreset(themeKey);
     },
 
-    playSfx(key: string): void {
-      if (disposed || paused || !audible('sfxVolume') || !unlocked || !context || context.state !== 'running' || !ensureGraph() || !graph) return;
+    playSfx(key: string): boolean {
+      if (disposed || paused || !audible('sfxVolume') || !unlocked || !context || context.state !== 'running' || !ensureGraph() || !graph) return false;
       const entry = audioByKey.get(key);
-      if (!entry || entry.kind !== 'sfx') return;
+      if (!entry || entry.kind !== 'sfx') return false;
       const buffer = decoded.get(key);
-      if (!buffer) return;
+      if (!buffer) return false;
       try {
         const voices = sfxVoices.get(key) ?? [];
         while (voices.length >= MAX_SFX_VOICES_PER_KEY) releaseSfxVoice(voices[0]!, true);
@@ -432,8 +432,10 @@ export function createAudio(manifest: AssetManifest, initialSettings: Settings):
         source.onended = () => releaseSfxVoice(voice, false);
         source.start();
         duckForStinger(entry, buffer);
+        return true;
       } catch {
         // A transient audio failure only drops this sound effect.
+        return false;
       }
     },
 

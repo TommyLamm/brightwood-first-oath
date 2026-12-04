@@ -24,7 +24,7 @@ function createAudioRecorder() {
       setMusic: async () => {},
       setMusicIntensity: () => {},
       setAmbience: () => {},
-      playSfx: () => {},
+      playSfx: () => true,
       setSettings: () => {},
       setPaused: (value) => { paused.push(value); },
       setDucked: () => {},

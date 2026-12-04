@@ -18,7 +18,7 @@ function flushAudioUnlock(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
-function createAudioRecorder() {
+function createAudioRecorder(pendingUnlock?: Promise<void>) {
   const calls = {
     unlock: 0,
     music: [] as (string | null)[],
@@ -36,11 +36,11 @@ function createAudioRecorder() {
     calls.manifestAudioCount = manifest.audio.length;
     calls.initialSettings = structuredClone(settings);
     const audio: AudioController = {
-      unlock: async () => { calls.unlock += 1; },
+      unlock: () => { calls.unlock += 1; return pendingUnlock ?? Promise.resolve(); },
       setMusic: async (key) => { calls.music.push(key); },
       setMusicIntensity: (level) => { calls.intensity.push(level); },
       setAmbience: (theme) => { calls.ambience.push(theme); },
-      playSfx: (key) => { calls.sfx.push(key); },
+      playSfx: (key) => { calls.sfx.push(key); return true; },
       setSettings: (next) => { calls.settings.push(structuredClone(next)); },
       setPaused: (paused) => { calls.paused.push(paused); },
       setDucked: (ducked) => { calls.ducked.push(ducked); },
@@ -51,8 +51,8 @@ function createAudioRecorder() {
   return { calls, factory };
 }
 
-async function startedApp(seed: number) {
-  const { calls, factory } = createAudioRecorder();
+async function startedApp(seed: number, pendingUnlock?: Promise<void>) {
+  const { calls, factory } = createAudioRecorder(pendingUnlock);
   const app = new GameApp({ baseUrl: './', fetcher: fetchManifests, audioFactory: factory, seed, sessionPrefix: `audio-${seed}` });
   const startup = await app.initialize();
   expect(startup.ready).toBe(true);
@@ -60,6 +60,27 @@ async function startedApp(seed: number) {
 }
 
 describe('app audio wiring', () => {
+  it('plays an available attack sound while the audio unlock is still loading other files', async () => {
+    let finishUnlock!: () => void;
+    const pendingUnlock = new Promise<void>((resolve) => { finishUnlock = resolve; });
+    const { app, calls } = await startedApp(1458, pendingUnlock);
+    app.dispatchUi({ type: 'playTemporary', payload: {} });
+    app.update(0);
+    const requestId = app.beginMapVisualLoad(app.state.catalog!.world.maps.camp!);
+    app.endMapVisualLoad(requestId);
+
+    app.dispatch({ type: 'attack', payload: { skillId: 'basic' } });
+    app.update(20);
+    app.update(20);
+    expect(calls.unlock).toBe(1);
+    expect(calls.sfx.filter((key) => key === 'attack')).toHaveLength(1);
+
+    finishUnlock();
+    await flushAudioUnlock();
+    expect(calls.sfx.filter((key) => key === 'attack')).toHaveLength(1);
+    app.dispose();
+  });
+
   it('plays a buffered landing jump once even though both snapshots are airborne', async () => {
     const { app, calls } = await startedApp(1467);
     app.dispatch({ type: 'playTemporary', payload: {} });
