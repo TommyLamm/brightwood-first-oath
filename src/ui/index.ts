@@ -2351,7 +2351,6 @@ export function createUi(
       readingPreference.size, view.holdBasicAttack ?? false, view.backgroundMotion ?? true,
       panel === 'stats' ? view.activeGuard?.defenseBonus ?? 0 : 0,
       shopFilter, inventory && view.nowMs < view.potionReadyAtMs,
-      shop && shopQuantities.size ? JSON.stringify([...shopQuantities]) : '',
       (inventory || shop) && sellQuantities.size ? JSON.stringify([...sellQuantities]) : '',
       bagStateMessage, pendingBinding, bindingMessage, bindingMessageAction,
     ];
@@ -3266,16 +3265,11 @@ export function createUi(
       if (label && output) output.textContent = label + ' ' + value;
       return;
     }
-    // Store quantities while typing. Rebuilding the panel later, on the blur that precedes a
-    // click on 購買／出售, replaced the button between mousedown and mouseup and ate that click.
-    if (target instanceof HTMLInputElement && (target.dataset.shopQuantity || target.dataset.sellQuantity !== undefined)) {
-      const value = Number(target.value);
-      if (target.dataset.shopQuantity) shopQuantities.set(target.dataset.shopQuantity, clampInteger(value, 1, 99));
-      else {
-        const bagIndex = Number(target.dataset.sellQuantity);
-        const max = currentView?.saveData?.player.bag[bagIndex]?.quantity ?? 1;
-        sellQuantities.set(bagIndex, clampInteger(value, 1, max));
-      }
+    // Capture the sale quantity before blur so clicking the sell button needs only one click.
+    if (target instanceof HTMLInputElement && target.dataset.sellQuantity !== undefined) {
+      const bagIndex = Number(target.dataset.sellQuantity);
+      const max = currentView?.saveData?.player.bag[bagIndex]?.quantity ?? 1;
+      sellQuantities.set(bagIndex, clampInteger(Number(target.value), 1, max));
       if (currentView) renderPanel(currentView);
     }
   };
@@ -3287,14 +3281,6 @@ export function createUi(
       const channel = target.dataset.settingsChannel as 'masterVolume' | 'musicVolume' | 'sfxVolume';
       const settings = { ...currentView.saveData.settings, [channel]: clamp(Number(target.value), 0, 1) };
       dispatchDraft({ type: 'setSettings', payload: { settings } });
-      return;
-    }
-    if (target instanceof HTMLInputElement && target.dataset.shopQuantity) {
-      const quantity = clampInteger(Number(target.value), 1, 99);
-      const unchanged = shopQuantities.get(target.dataset.shopQuantity) === quantity;
-      shopQuantities.set(target.dataset.shopQuantity, quantity);
-      if (unchanged) target.value = String(quantity);
-      else if (currentView) renderPanel(currentView, true);
       return;
     }
     if (target instanceof HTMLInputElement && target.dataset.sellQuantity !== undefined) {
@@ -4304,7 +4290,6 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
   for (const item of offers) {
     const stackable = item.stackLimit > 1;
     const quantity = stackable ? clampInteger(state.shopQuantities.get(item.id) ?? 1, 1, 99) : 1;
-    const preview = previewBuy({ player, rules: view.catalog.rules, itemId: item.id, quantity, atMerchant });
     const card = makeElement(document, 'article', 'ms-shop-card');
     // Flag gear the hero cannot wear yet or already owns, so nobody spends 1,800 金幣 on a duplicate.
     const badges = makeElement(document, 'div', 'ms-shop-card__badges');
@@ -4332,7 +4317,34 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
       const compare = makeEquipmentComparison(document, view, player, item);
       if (compare) card.append(compare);
     }
-    // Equipment does not stack (each piece takes a bag slot), so only consumables get a quantity box.
+    const total = stackable ? makeElement(document, 'strong', 'ms-shop-card__total') : null;
+    const buyButton = makeButton(document, '購買', 'buy', {
+      className: 'ms-button ms-button--primary',
+      data: { itemId: item.id },
+    });
+    buyButton.dataset.focus = 'shop-buy-' + item.id;
+    const balance = makeElement(document, 'p', 'ms-panel-note ms-shop-card__balance');
+    const remainingCoins = makeElement(document, 'strong');
+    balance.id = 'brightwood-first-oath-buy-preview-' + item.id;
+    balance.append('金幣預覽 ', makeElement(document, 'span', '', formatNumber(player.coins)), ' → ', remainingCoins);
+    const reason = makeElement(document, 'span', 'ms-disabled-reason');
+    const updatePurchase = (preview: ReturnType<typeof previewBuy>): void => {
+      const price = formatNumber(preview.total) + ' 金幣';
+      if (total) total.textContent = '總價 ' + price;
+      buyButton.disabled = preview.disabled;
+      buyButton.title = preview.reason || '購買 ' + preview.quantity + ' 個，總價 ' + preview.total + ' 金幣';
+      buyButton.setAttribute('aria-label', '購買：' + item.name + '，數量 ' + preview.quantity + '，總價 ' + price);
+      if (preview.disabled) buyButton.removeAttribute('aria-describedby');
+      else buyButton.setAttribute('aria-describedby', balance.id);
+      balance.hidden = preview.disabled;
+      remainingCoins.textContent = formatNumber(player.coins - preview.total);
+      reason.hidden = !preview.reason;
+      reason.textContent = preview.reason ?? '';
+    };
+    const quote = (amount: number) => previewBuy({ player, rules: view.catalog.rules, itemId: item.id, quantity: amount, atMerchant });
+    const preview = quote(quantity);
+    updatePurchase(preview);
+    // Equipment does not stack, so only consumables get a quantity box.
     if (stackable) {
       const controls = makeElement(document, 'div', 'ms-shop-card__quantity-controls');
       const quantityRow = makeElement(document, 'label', 'ms-quantity-row');
@@ -4347,8 +4359,7 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
       input.dataset.focus = 'shop-quantity-' + item.id;
       input.setAttribute('aria-label', item.name + ' 購買數量');
       quantityRow.append(input);
-      const quantityOnePreview = quantity === 1 ? preview
-        : previewBuy({ player, rules: view.catalog.rules, itemId: item.id, quantity: 1, atMerchant });
+      const quantityOnePreview = quantity === 1 ? preview : quote(1);
       const maxBuyButton = makeButton(document, '最大可買量', 'select-max-buy', {
         className: 'ms-button ms-button--secondary ms-button--small',
         disabled: quantityOnePreview.disabled,
@@ -4359,26 +4370,19 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
       maxBuyButton.dataset.focus = 'shop-max-' + item.id;
       controls.append(quantityRow, maxBuyButton);
       card.append(controls);
+      const updateQuantity = (): number => {
+        const amount = clampInteger(Number(input.value), 1, 99);
+        if ((state.shopQuantities.get(item.id) ?? 1) !== amount) {
+          state.shopQuantities.set(item.id, amount);
+          updatePurchase(quote(amount));
+        }
+        return amount;
+      };
+      input.addEventListener('input', updateQuantity);
+      input.addEventListener('change', () => { input.value = String(updateQuantity()); });
     }
-    if (stackable) card.append(makeElement(document, 'strong', 'ms-shop-card__total', '總價 ' + formatNumber(preview.total) + ' 金幣'));
-    const buyButton = makeButton(document, '購買', 'buy', {
-      className: 'ms-button ms-button--primary',
-      disabled: preview.disabled,
-      title: preview.reason || '購買 ' + preview.quantity + ' 個，總價 ' + preview.total + ' 金幣',
-      data: { itemId: item.id },
-    });
-    buyButton.dataset.focus = 'shop-buy-' + item.id;
-    buyButton.setAttribute('aria-label', '購買：' + item.name + '，數量 ' + preview.quantity + '，總價 ' + formatNumber(preview.total) + ' 金幣');
-    if (!preview.disabled) {
-      const buyPreviewNote = makeElement(document, 'p', 'ms-panel-note ms-shop-card__balance');
-      buyPreviewNote.append('金幣預覽 ', makeElement(document, 'span', '', formatNumber(player.coins)), ' → ',
-        makeElement(document, 'strong', '', formatNumber(player.coins - preview.total)));
-      buyPreviewNote.id = 'brightwood-first-oath-buy-preview-' + item.id;
-      buyButton.setAttribute('aria-describedby', buyPreviewNote.id);
-      card.append(buyPreviewNote);
-    }
-    card.append(buyButton);
-    if (preview.reason) card.append(makeElement(document, 'span', 'ms-disabled-reason', preview.reason));
+    if (total) card.append(total);
+    card.append(balance, buyButton, reason);
     grid.append(card);
   }
   parent.append(makeSectionTitle(document, '商店貨品'));
