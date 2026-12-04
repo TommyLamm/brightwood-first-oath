@@ -3666,7 +3666,6 @@ function buildWorldJournal(document: Document, view: UiSnapshot, selectedQuestId
       );
     }
   }
-  journal.querySelector('.ms-quest-route')?.remove();
   const selectedCard = journal.querySelector<HTMLElement>('.ms-journal-sheet');
   if (!view.saveData || !selectedCard) return journal;
   if (selectedQuest && isTrackableQuest(selectedQuest)) {

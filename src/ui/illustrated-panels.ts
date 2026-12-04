@@ -257,20 +257,6 @@ export function buildVisualQuests(
   banner.append(bannerText);
   root.append(banner);
 
-  const route = node(document, 'nav', 'ms-quest-route');
-  route.setAttribute('aria-label', '主線任務路線');
-  for (const [index, quest] of quests.entries()) {
-    const status = QUEST_STATUS[quest.status];
-    const stop = button(document, '', 'select-quest', { questId: quest.questId }, 'ms-quest-stop is-' + quest.status);
-    stop.classList.toggle('is-selected', quest.questId === selected.questId);
-    stop.setAttribute('aria-pressed', String(quest.questId === selected.questId));
-    stop.setAttribute('aria-label', quest.title + '，' + status.label);
-    stop.title = quest.title + ' · ' + status.label;
-    stop.append(node(document, 'span', 'ms-quest-stop__number', quest.status === 'claimed' ? '✓' : quest.status === 'locked' ? '◇' : String(index + 1)), node(document, 'span', '', quest.title));
-    route.append(stop);
-  }
-  root.append(route);
-
   const definition = view.catalog.world.quests[selected.questId];
   const card = node(document, 'article', 'ms-journal-sheet is-' + selected.status);
   const title = node(document, 'header', 'ms-journal-heading');
