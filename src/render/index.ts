@@ -1776,16 +1776,21 @@ export function createWorldRenderer(
 
   const placeFloatingCombatText = (
     object: Phaser.GameObjects.Text, position: Vec2, occupiedLabels: readonly CombatLabelBounds[],
-    viewport: HudBounds, profileHud?: HudBounds,
+    viewport: HudBounds, profileHud?: HudBounds, nearbyText: readonly CombatLabelBounds[] = [],
   ): void => {
-    if (!profileHud) return;
     // Place the largest frame once so the text can still rise and fade naturally.
     const initial = damageNumberGeometry(position, 0, 0)!;
     object.setScale(initial.scale);
     const bounds = object.getBounds();
-    if (labelYOutsideHud(bounds, viewport, profileHud, 'above') === bounds.y) return;
-    const labels = [...occupiedLabels, ...Array.from(eventTexts.values(), ({ object: text }) => text.getBounds())];
-    position.y += combatLabelYAboveHud(bounds, labels, viewport, profileHud) - bounds.y;
+    const raised = combatLabelY(bounds, nearbyText);
+    const label = { ...bounds, y: raised >= viewport.y + 4 ? raised : bounds.y };
+    if (profileHud && labelYOutsideHud(label, viewport, profileHud, 'above') !== label.y) {
+      const labels = [...occupiedLabels, ...Array.from(eventTexts.values(), ({ object: text }) => text.getBounds())];
+      label.y = combatLabelYAboveHud(label, labels, viewport, profileHud);
+    }
+    const offset = label.y - bounds.y;
+    position.y += offset;
+    object.y += offset;
   };
 
   const processVisualEvent = (
@@ -1846,14 +1851,18 @@ export function createWorldRenderer(
         kind: event.kind,
       });
     } else if (event.kind === 'exp') {
-      // Sits above the killing blow's number and floats with it, in a colour no damage number uses.
+      // Check the actual size of the killing blow, including a critical hit's larger text.
       const position = { x: event.position.x, y: event.position.y - 26 };
       const object = scene.add.text(position.x, position.y - 20, 'EXP +' + formatDamageNumber(event.value), {
         resolution: WORLD_TEXT_RESOLUTION,
         color: '#d8f39a', fontFamily: 'system-ui, sans-serif', fontSize: '14px', fontStyle: 'bold',
         stroke: '#2c3a1d', strokeThickness: 3,
       }).setOrigin(0.5, 1).setDepth(WORLD_DEPTH.text);
-      placeFloatingCombatText(object, position, occupiedLabels, viewport, profileHud);
+      const hits = [...eventTexts.values()]
+        .filter((entry) => entry.kind === 'hit' && event.atMs - entry.startedAtMs < DAMAGE_STACK_WINDOW_MS
+          && Math.abs(entry.anchorX - event.position.x) < DAMAGE_STACK_RADIUS)
+        .map(({ object: text }) => text.getBounds());
+      placeFloatingCombatText(object, position, occupiedLabels, viewport, profileHud, hits);
       eventTexts.set(event.id, {
         object,
         expiresAtMs: event.atMs + textLifetimeMs,
