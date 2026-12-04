@@ -16,6 +16,13 @@ export function createScreenModalFocus(layer: HTMLElement, backgrounds: readonly
   };
   document.defaultView?.addEventListener('focus', focusCard);
 
+  const focusMapRetry = (event: FocusEvent): void => {
+    const target = event.target;
+    if (!open || !document.hasFocus() || !(target instanceof HTMLElement) || target.getAttribute('role') !== 'dialog') return;
+    target.querySelector<HTMLButtonElement>('[data-focus="retry-map-load"]:not(:disabled)')?.focus({ preventScroll: true });
+  };
+  layer.addEventListener('focusin', focusMapRetry);
+
   const restoreBackground = (): void => {
     for (const [element, inert] of previousInert) element.inert = inert;
     previousInert.clear();
@@ -58,6 +65,7 @@ export function createScreenModalFocus(layer: HTMLElement, backgrounds: readonly
     },
     dispose(): void {
       document.defaultView?.removeEventListener('focus', focusCard);
+      layer.removeEventListener('focusin', focusMapRetry);
       restoreBackground();
     },
   };
