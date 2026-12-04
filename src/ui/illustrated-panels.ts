@@ -252,7 +252,6 @@ export function buildVisualQuests(
   }
   const completed = quests.filter(({ status }) => status === 'claimed').length;
   const banner = node(document, 'div', 'ms-quest-journey');
-  banner.append(picture(document, 'assets/interface/illustrated/quest-journey-v1.png', '', '從森林出發，走向赤岩山徑與古礦的冒險旅程'));
   const bannerText = node(document, 'div', 'ms-quest-journey__title');
   bannerText.append(node(document, 'span', '', '第一章 · 初誓之旅'), node(document, 'strong', '', '冒險手帳'), node(document, 'span', '', '已完成 ' + completed + ' / ' + quests.length));
   banner.append(bannerText);

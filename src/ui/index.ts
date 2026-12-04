@@ -3656,8 +3656,6 @@ function buildWorldJournal(document: Document, view: UiSnapshot, selectedQuestId
   const journal = buildVisualQuests(document, view, selectedQuest?.questId ?? null, (action) => questKeyText(view, action));
   const banner = journal.querySelector<HTMLElement>('.ms-quest-journey');
   if (banner) {
-    const image = banner.querySelector<HTMLImageElement>('img');
-    image?.remove();
     const text = banner.querySelector<HTMLElement>('.ms-quest-journey__title');
     if (text) {
       const progress = deriveWorldProgress(view.saveData, view.questViews.map(({ questId }) => questId));
