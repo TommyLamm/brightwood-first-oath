@@ -90,6 +90,8 @@ class TestElement extends EventTarget {
 describe('app focus resume safety', () => {
   it('keeps gameplay and audio frozen after focus returns until explicit resume', async () => {
     const { app, audio } = await startedApp(2301);
+    const requestId = app.beginMapVisualLoad(app.state.catalog!.world.maps.camp!);
+    app.endMapVisualLoad(requestId);
     app.update(20);
     const before = {
       gameTimeMs: app.state.gameTimeMs,
