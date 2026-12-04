@@ -6,7 +6,7 @@ Runtime contract: public/assets/interface/region-golden-sands-map-v1.png, 960×5
 Purpose: regional chart for the Gold Sand Sea. Interactive nodes are overlaid by the UI only for real playable MapDefs; the image contains no labels or markers.
 
 ## Local visual references
-- public/assets/interface/region-frost-isles-map-v1.png — hand-painted regional-chart finish, ocean treatment, and marker-safe composition. Geography was not copied.
+- public/assets/interface/region-frost-isles-map-v1.webp — hand-painted regional-chart finish, ocean treatment, and marker-safe composition. Geography was not copied.
 
 ## Imagegen output and preparation
 Tool: built-in ImageGen.

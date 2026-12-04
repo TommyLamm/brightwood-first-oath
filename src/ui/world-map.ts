@@ -112,7 +112,7 @@ export function buildWorldMap(
   chart.setAttribute('aria-label', atlas.scope === 'world' ? '木葉世界群島總覽，點選地標查看區域'
     : regionName + '區域圖，選取地標查看區域情報');
   const artwork = element(document, 'img', 'ms-atlas-art', '');
-  const chartUrl = atlas.scope === 'frost' ? 'assets/interface/region-frost-isles-map-v1.png'
+  const chartUrl = atlas.scope === 'frost' ? 'assets/interface/region-frost-isles-map-v1.webp'
     : atlas.scope === 'sand' ? 'assets/interface/region-golden-sands-map-v1.png'
       : atlas.scope === 'ruins' ? 'assets/interface/region-ancient-ruins-map-v1.png'
         : 'assets/interface/world-map-background-v2.webp';

@@ -2,7 +2,7 @@
 
 Generated: 2026-10-24
 Owner: frost-interface-art
-Runtime contract: public/assets/interface/region-frost-isles-map-v1.png, 960×540 opaque RGB, 16:9 region map.
+Runtime contract: public/assets/interface/region-frost-isles-map-v1.webp, 960×540 opaque RGB, 16:9 region map.
 Purpose: world-map detail/background art for the Frost Isles. The game_expansion owner overlays interactive HTML markers only for playable locations at visual centers coast (20%, 70%), pine pass (50%, 48%), and ice cave (80%, 25%). No node marks or text are baked into the image.
 
 ## Local visual references
@@ -18,9 +18,9 @@ Archived unchanged as: region-frost-isles-map-generated-v1.png
 Raw dimensions/mode: 1672×941, Format24bppRgb (opaque; no alpha channel).
 SHA-256 raw: E2C1B43109E7CC3137950B6BDF7DF0F7C8F36500FD22290E9DDF43E0518BCEAE
 
-Runtime asset: public/assets/interface/region-frost-isles-map-v1.png
+Runtime asset: public/assets/interface/region-frost-isles-map-v1.webp (lossless encoding of the prepared PNG)
 Runtime dimensions/mode: 960×540, Format24bppRgb (opaque RGB). The original was resampled to the exact runtime size with high-quality bicubic interpolation; no compositing or content repainting was performed.
-SHA-256 runtime: DD3B815964B24730A582005FC70267620EA82C446667FF7053B596ECB510608E
+SHA-256 prepared PNG: DD3B815964B24730A582005FC70267620EA82C446667FF7053B596ECB510608E
 
 Visual check: viewed the runtime-size image and a temporary 320×180 reduction. The lower-left icy coast, central spruce pass and upper-right cave remain distinguishable at the intended detail-card size. The image contains no labels, UI, arrows, markers, circles or compass. Temporary preview was removed.
 
