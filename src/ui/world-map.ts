@@ -142,7 +142,7 @@ export function buildWorldMap(
     compass.draggable = false;
     compass.addEventListener('error', () => { compass.hidden = true; }, { once: true });
     const loadCompass = (): void => {
-      if (chart.isConnected) compass.src = new URL('assets/interface/map-compass-rose-v1.png', document.baseURI).href;
+      if (chart.isConnected) compass.src = new URL('assets/interface/map-compass-rose-v1-display.png', document.baseURI).href;
     };
     artwork.addEventListener('load', loadCompass, { once: true });
     artwork.addEventListener('error', loadCompass, { once: true });

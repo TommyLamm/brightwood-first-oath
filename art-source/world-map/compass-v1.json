@@ -1,6 +1,7 @@
 {
   "asset": "map-compass-rose-v1.png",
-  "asset_path": "C:\\Users\\Tommy\\Desktop\\brightwood-first-oath\\public\\assets\\interface\\map-compass-rose-v1.png",
+  "asset_path": "C:\\Users\\Tommy\\Desktop\\brightwood-first-oath\\art-source\\world-map\\map-compass-rose-v1.png",
+  "runtime_asset": "public/assets/interface/map-compass-rose-v1-display.png",
   "original_generated_image_path": "C:\\Users\\Tommy\\.codex\\generated_images\\01a1695f-4fd1-7e20-98a3-55ae2c0d5464\\exec-128fed66-74c7-4562-854d-4bfd663e65d0.png",
   "tool": "image_gen",
   "mode": "built-in",
