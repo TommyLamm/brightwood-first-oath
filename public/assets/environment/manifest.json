@@ -64,7 +64,7 @@
     },
     {
       "key": "env:forest:sky",
-      "url": "assets/environment/env-forest-sky-v1.png",
+      "url": "assets/environment/env-forest-sky-v1.webp",
       "columns": 1,
       "rows": 1,
       "displayWidth": 960,
@@ -94,7 +94,7 @@
     },
     {
       "key": "env:rock:sky",
-      "url": "assets/environment/env-rock-sky-v1.png",
+      "url": "assets/environment/env-rock-sky-v1.webp",
       "columns": 1,
       "rows": 1,
       "displayWidth": 960,

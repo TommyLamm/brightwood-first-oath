@@ -18,7 +18,7 @@ Only assets listed as formal are runtime candidates. The package is incomplete a
 - Tool: built-in ImageGen.
 - References: `art-source/actors/hero-style-reference-v1.png`; forest style board `art-source/environment/forest-style-reference-v1.png`.
 - Generated original: `D:\dev-data\codex-home\generated_images\01a14a64-0a2c-7323-ad2b-b420cb2b694b\exec-089c7b63-5b47-45fa-8908-46973c90c108.png`.
-- Project/runtime copies: `art-source/environment/env-forest-sky-v1.png`, `public/assets/environment/env-forest-sky-v1.png`.
+- PNG source `art-source/environment/env-forest-sky-v1.png`. Lossless runtime copy `public/assets/environment/env-forest-sky-v1.webp` (1,295,546 bytes).
 - Dimensions/mode: 1672×941, RGB, 1,670,056 bytes; opaque.
 - Status: formal runtime asset.
 
@@ -109,7 +109,7 @@ Only assets listed as formal are runtime candidates. The package is incomplete a
 - Tool: built-in ImageGen.
 - References: `art-source/actors/hero-style-reference-v1.png` (palette/mood); `art-source/environment/forest-style-reference-v1.png` (pixel-cluster style).
 - Generated original: `D:\dev-data\codex-home\generated_images\01a14a64-0a2c-7323-ad2b-b420cb2b694b\exec-e1380c21-b8db-45e5-b2cd-2b5f47cc4ea3.png`.
-- Project/runtime copies: `art-source/environment/env-rock-sky-v1.png`, `public/assets/environment/env-rock-sky-v1.png`.
+- PNG source `art-source/environment/env-rock-sky-v1.png`. Lossless runtime copy `public/assets/environment/env-rock-sky-v1.webp` (1,215,164 bytes).
 - Dimensions/mode: 1672×941, RGB, 1,656,100 bytes; opaque.
 - Visual/core checks: sky-only open composition, pixel-cluster clouds, no horizon/terrain/props/text; source/runtime SHA-256 matches (`DFB953C9F840EDFFA76E21393E39054C7B62E279A00C1DEDC8BC87E6AEE06CF8`).
 - Status: formal runtime asset.
