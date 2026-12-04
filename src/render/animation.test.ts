@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { rulesCatalog } from '../content/rules/index.js';
 import type { MovementState } from '../contracts/types.js';
 import {
   claimVisualEventPlayback,
+  combatEffectImageKeys,
   pickAnimationFrame,
   pickSkillEffectFrame,
   prunePlayedVisualEventIds,
@@ -10,6 +12,16 @@ import {
   skillAnimationDuration,
   visualEventEffectKey,
 } from './animation.js';
+
+it('loads shared effects and class skill effects only for the matching class', () => {
+  const shared = new Set(['vfx:hit', 'vfx:levelup']);
+  for (const job of ['archer', 'mage', 'rogue'] as const) {
+    expect(combatEffectImageKeys(rulesCatalog.skills, job)).toEqual(shared);
+  }
+  const sword = new Set([...shared, 'vfx:heavy-strike', 'vfx:sweep', 'vfx:guard']);
+  expect(combatEffectImageKeys(rulesCatalog.skills, 'swordsman')).toEqual(sword);
+  expect(combatEffectImageKeys(rulesCatalog.skills)).toEqual(sword);
+});
 
 function movement(overrides: Partial<MovementState> = {}): MovementState {
   return {

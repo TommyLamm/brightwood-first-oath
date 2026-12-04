@@ -1,6 +1,6 @@
 import type { AssetAnimation } from '../contracts/asset-manifest.js';
-import type { MovementState, MonsterMode } from '../contracts/types.js';
-import type { SkillDef } from '../contracts/definitions.js';
+import type { MovementState, MonsterMode, PlayerJob } from '../contracts/types.js';
+import type { RulesCatalog, SkillDef } from '../contracts/definitions.js';
 import type { HeroAnchorPose } from '../contracts/hero-anchors.js';
 import type { VisualEvent } from '../contracts/ports.js';
 
@@ -126,13 +126,26 @@ export function prunePlayedVisualEventIds(
 }
 
 /** Resolves only canonical event effects; callers may supply a content-defined override. */
+const HIT_EFFECT = 'vfx:hit';
+const LEVEL_UP_EFFECT = 'vfx:levelup';
+
+export function combatEffectImageKeys(skills: RulesCatalog['skills'], job?: PlayerJob): Set<string> {
+  const keys = new Set<string>([HIT_EFFECT, LEVEL_UP_EFFECT]);
+  for (const skill of Object.values(skills)) {
+    if (skill.effectKey && (!job || skill.requiredJob === job || skill.requiredJob === 'any' || skill.requiredJob === 'enemy')) {
+      keys.add(skill.effectKey);
+    }
+  }
+  return keys;
+}
+
 export function visualEventEffectKey(
   event: Pick<VisualEvent, 'kind' | 'key'>,
   guardEffectKey: string | null | undefined,
 ): string | undefined {
   if (event.key) return event.key;
-  if (event.kind === 'damage' || event.kind === 'hit') return 'vfx:hit';
-  if (event.kind === 'levelup') return 'vfx:levelup';
+  if (event.kind === 'damage' || event.kind === 'hit') return HIT_EFFECT;
+  if (event.kind === 'levelup') return LEVEL_UP_EFFECT;
   if (event.kind === 'buff') return guardEffectKey ?? undefined;
   return undefined;
 }

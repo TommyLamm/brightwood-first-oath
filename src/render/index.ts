@@ -24,6 +24,7 @@ import { backgroundImageKey } from './background-style.js';
 import { ParallaxMotion } from './parallax-motion.js';
 import {
   claimVisualEventPlayback,
+  combatEffectImageKeys,
   prunePlayedVisualEventIds,
   pickAnimationFrame,
   pickSkillEffectFrame,
@@ -171,7 +172,6 @@ const HERO_ANCHOR_FRAME_COUNTS: Record<HeroAnchorPose, number> = {
 const MONSTER_ANIMATION_STATES = ['idle', 'walk', 'attack', 'hurt', 'dead'] as const;
 const AUTHORED_ATTACK_FRAME_MONSTER_IDS = new Set(['ruins-moss-carapace', 'ruins-string-puppet', 'ruins-bell-prowler', 'ruins-bell-keeper']);
 const STELE_NPC_IDS = new Set(['ruins-stele-west', 'ruins-stele-east']);
-const VFX_IMAGE_KEYS = ['vfx:heavy-strike', 'vfx:sweep', 'vfx:hit', 'vfx:levelup', 'vfx:guard'] as const;
 /**
  * Maps that share a background theme get a light colour wash over the parallax layers so they
  * do not look identical: three maps use 'rock' and two use 'forest'. Terrain and actors stay
@@ -331,10 +331,7 @@ function imageKeysForMap(map: MapDef, catalog: ContentCatalog, job?: PlayerJob) 
     for (const outfit of ['cloth', 'leather', 'iron']) keys.add(`actor:${pose}-${outfit}`);
   }
   if (map.portals.length > 0) keys.add('env:portal');
-  for (const key of VFX_IMAGE_KEYS) keys.add(key);
-  for (const skill of Object.values(catalog.rules.skills)) {
-    if (skill.effectKey) keys.add(skill.effectKey);
-  }
+  for (const key of combatEffectImageKeys(catalog.rules.skills, job)) keys.add(key);
   for (const placement of map.npcs) {
     const npc = catalog.world.npcs[placement.npcId];
     if (npc) encounterKeys.add(npc.actorKey);
@@ -371,11 +368,7 @@ function missingRequiredAnimations(map: MapDef, catalog: ContentCatalog, assets:
       for (const state of states) required.push({ imageKey: monster.actorKey, state: `${monster.id}:${state}` });
     }
   }
-  const effectKeys = new Set<string>(VFX_IMAGE_KEYS);
-  for (const skill of Object.values(catalog.rules.skills)) {
-    if (skill.effectKey) effectKeys.add(skill.effectKey);
-  }
-  for (const imageKey of effectKeys) required.push({ imageKey, state: imageKey });
+  for (const imageKey of combatEffectImageKeys(catalog.rules.skills)) required.push({ imageKey, state: imageKey });
 
   return required
     .filter(({ imageKey, state }) => {
