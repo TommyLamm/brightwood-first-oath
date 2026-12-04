@@ -117,3 +117,7 @@ Single isolated original leather cap equipment icon for the same traveler in the
 ```text
 Create one original isolated iron helmet equipment icon that fits the same short-haired traveler concept in the reference. A compact practical iron half-helm with rounded steel crown, simple cheek guards leaving the face opening empty, a small dark teal cloth tie, and restrained brass rivets. Clearly armor, distinct from cloth and leather caps, friendly classic Taiwanese/Hong Kong 2D pixel adventure style with warm restrained palette and chunky deliberate pixels. Three-quarter front view, helmet only, no wearer or mannequin, fully visible and centered, broad silhouette for 48x32 display, leave clear transparent margin. True transparent background. No glow, shadow, scene, character, text, logo, watermark, UI, sheet, or extra object.
 ```
+
+## Retired runtime exports (2026-12-04)
+
+`retired-runtime/` preserves 32 earlier player, NPC, and monster images and the historical creature subset manifest. The game loads the current `public/assets/actors/manifest.json`.
