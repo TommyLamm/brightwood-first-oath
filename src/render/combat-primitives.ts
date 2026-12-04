@@ -84,12 +84,16 @@ export function monsterLabelY(
   viewport: HudBounds,
   footY: number,
   rightHud?: HudBounds,
+  profileHud?: HudBounds,
 ): number {
-  const y = combatLabelY(bounds, occupied);
+  const baseY = combatLabelY(bounds, occupied);
+  const y = profileHud ? combatLabelYAboveHud({ ...bounds, y: baseY }, occupied, viewport, profileHud) : baseY;
   if (!rightHud) return y;
   const belowHud = labelYOutsideHud({ ...bounds, y }, viewport, rightHud);
   if (belowHud === y || belowHud + bounds.height > footY) return y;
-  return combatLabelY({ ...bounds, y: belowHud }, occupied) === belowHud ? belowHud : y;
+  const below = { ...bounds, y: belowHud };
+  if (profileHud && labelYOutsideHud(below, viewport, profileHud) !== belowHud) return y;
+  return combatLabelY(below, occupied) === belowHud ? belowHud : y;
 }
 
 /** Places a procedural HP bar above an actor using its live snapshot HP and display size. */

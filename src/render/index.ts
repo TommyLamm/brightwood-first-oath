@@ -1427,7 +1427,8 @@ export function createWorldRenderer(
         const bounds = {
           x: markerAnchor.x - width / 2, y: bar.y - nameHeight, width, height: nameHeight + bar.height,
         };
-        const labelY = monsterLabelY(bounds, occupiedLabels, viewport, position.y, isNamedBoss ? undefined : snapshot.rightHudBounds);
+        const labelY = monsterLabelY(bounds, occupiedLabels, viewport, position.y,
+          isNamedBoss ? undefined : snapshot.rightHudBounds, isNamedBoss ? undefined : snapshot.profileHudBounds);
         const lift = bounds.y - labelY;
         occupiedLabels.push({ ...bounds, y: labelY });
         bar.y -= lift;

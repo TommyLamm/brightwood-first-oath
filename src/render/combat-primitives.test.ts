@@ -45,6 +45,17 @@ describe('renderer combat primitives', () => {
     expect(combatLabelYAboveHud({ ...label, x: 300 }, [], view, profile)).toBe(204);
   });
 
+  it('raises a monster name and HP bar above the profile and keeps clear labels in place', () => {
+    const view = { x: 0, y: 0, width: 640, height: 360 };
+    const profile = { x: 12 / 640, y: 179 / 360, width: 270 / 640, height: 88 / 360 };
+    const label = { x: 270, y: 230, width: 50, height: 18 };
+    expect(monsterLabelY(label, [], view, 280, undefined, profile)).toBeCloseTo(157);
+    expect(monsterLabelY({ ...label, x: 283 }, [], view, 280, undefined, profile)).toBe(230);
+
+    const rightHud = { x: .49, y: 0, width: .51, height: .54 };
+    expect(monsterLabelY(label, [], view, 280, rightHud, profile)).toBeCloseTo(157);
+  });
+
   it('stacks training labels that would share the same row below the HUD', () => {
     const view = { x: 0, y: 0, width: 640, height: 360 };
     const hud = { x: .5, y: .18, width: .5, height: .52 };
