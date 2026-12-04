@@ -23,7 +23,13 @@ describe('map midground selection', () => {
     for (const key of required) {
       const entry = manifest.images.find((image) => image.key === key)!;
       expect(entry, key).toBeDefined();
-      expect(readFileSync('public/' + entry.url).subarray(1, 4).toString()).toBe('PNG');
+      const bytes = readFileSync('public/' + entry.url);
+      if (entry.url.endsWith('.webp')) {
+        expect(bytes.subarray(0, 4).toString()).toBe('RIFF');
+        expect(bytes.subarray(8, 16).toString()).toBe('WEBPVP8L');
+      } else {
+        expect(bytes.subarray(1, 4).toString()).toBe('PNG');
+      }
       if (key.endsWith(':mid')) expect([entry.columns, entry.rows, entry.displayWidth, entry.displayHeight]).toEqual([1, 1, 1920, 540]);
     }
   });
