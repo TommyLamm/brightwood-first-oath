@@ -384,7 +384,7 @@
     },
     {
       "key": "env:ruins-camp:sky",
-      "url": "assets/environment/env-ruins-camp-sky-v1.png",
+      "url": "assets/environment/env-ruins-camp-sky-v1.webp",
       "columns": 1,
       "rows": 1,
       "displayWidth": 960,
@@ -414,7 +414,7 @@
     },
     {
       "key": "env:ruins-root:sky",
-      "url": "assets/environment/env-ruins-root-sky-v1.png",
+      "url": "assets/environment/env-ruins-root-sky-v1.webp",
       "columns": 1,
       "rows": 1,
       "displayWidth": 960,
@@ -444,7 +444,7 @@
     },
     {
       "key": "env:ruins-gallery:sky",
-      "url": "assets/environment/env-ruins-gallery-sky-v1.png",
+      "url": "assets/environment/env-ruins-gallery-sky-v1.webp",
       "columns": 1,
       "rows": 1,
       "displayWidth": 960,
@@ -474,7 +474,7 @@
     },
     {
       "key": "env:ruins-sanctum:sky",
-      "url": "assets/environment/env-ruins-sanctum-sky-v1.png",
+      "url": "assets/environment/env-ruins-sanctum-sky-v1.webp",
       "columns": 1,
       "rows": 1,
       "displayWidth": 960,
