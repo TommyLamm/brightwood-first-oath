@@ -1510,9 +1510,11 @@ export function createWorldRenderer(
       if (sprite.alpha !== alpha) sprite.setAlpha(alpha);
       let captionOffset = 0;
       if (label) {
-        if (snapshot.leftActionBounds || snapshot.rightHudBounds) {
+        if (snapshot.profileHudBounds || snapshot.leftActionBounds || snapshot.rightHudBounds) {
           const bounds = { x: label.x - label.width / 2, y: labelY - label.height, width: label.width, height: label.height };
-          const leftOffset = portalCaptionOffset(bounds, markerY, viewport, snapshot.leftActionBounds);
+          const profileOffset = portalCaptionOffset(bounds, markerY, viewport, snapshot.profileHudBounds);
+          const leftOffset = profileOffset + portalCaptionOffset({ ...bounds, y: bounds.y + profileOffset },
+            markerY + profileOffset, viewport, snapshot.leftActionBounds);
           captionOffset = leftOffset + portalCaptionOffset({ ...bounds, y: bounds.y + leftOffset },
             markerY + leftOffset, viewport, snapshot.rightHudBounds, 'below');
         }

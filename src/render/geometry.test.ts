@@ -61,6 +61,19 @@ describe('renderer terrain geometry', () => {
     expect(portalCaptionOffset(label, 208, viewport, tracker, 'below')).toBeCloseTo(52.8);
   });
 
+  it('clears the player profile and the return shortcut above it with the exit marker', () => {
+    const viewport = { x: 0, y: 0, width: 640, height: 360 };
+    const profile = { x: 12 / 640, y: 179 / 360, width: 270 / 640, height: 88 / 360 };
+    const shortcut = { x: 25 / 640, y: 126 / 360, width: 104 / 640, height: 38 / 360 };
+    const label = { x: 43, y: 200, width: 52, height: 14 };
+    const markerY = 189;
+    const raise = portalCaptionOffset(label, markerY, viewport, profile);
+    expect(label.y + label.height + raise).toBeCloseTo(175);
+    const offset = raise + portalCaptionOffset({ ...label, y: label.y + raise }, markerY + raise, viewport, shortcut);
+    expect(label.y + label.height + offset).toBeCloseTo(122);
+    expect(markerY + offset - 12).toBeGreaterThan(0);
+  });
+
   it('keeps world layers at their fixed depth order', () => {
     expect(WORLD_DEPTH).toEqual({
       sky: 0,
