@@ -514,3 +514,7 @@ Slope has opaque walking top y=0 across all 128 columns, matching RGBA edges x=0
 - Parsed the environment manifest against the required 12 theme-layer keys and eight shared keys: **20 unique keys, no missing or extra key**. Every relative URL exists; all images divide by their declared single-frame grid.
 - Referenced environment PNGs are **16,265,754 bytes**, leaving **511,462 bytes** under 16 MiB.
 - Only new terrain originals/exports/review sheet received visual review. No build, typecheck, test suite, browser, game run, full asset-pack test, pack/validate or iframe test was performed. Renderer, collision, map geometry and contracts were unchanged. Actual Phaser rotation, runtime map joins and game integration remain unverified.
+
+## Retired runtime exports (2026-12-04)
+
+The 30 PNGs in `retired-runtime/` are earlier runtime exports. The current environment manifest points to their replacements. Their bytes are preserved in the archive for artwork reference.
