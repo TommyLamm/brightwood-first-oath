@@ -3,6 +3,7 @@ import type { Telegraph } from '../contracts/types.js';
 import {
   combatLabelY,
   combatLabelYAboveHud,
+  combatLabelYBelowHud,
   DAMAGE_NUMBER_LIFETIME_MS,
   damageNumberGeometry,
   floatingTextYBelowHud,
@@ -66,6 +67,15 @@ describe('renderer combat primitives', () => {
     expect(floatingTextYBelowHud({ ...hit, y: 240 }, [], view, hud)).toBe(240);
     expect(floatingTextYBelowHud({ ...hit, x: 250 }, [], view, hud)).toBe(192);
     expect(floatingTextYBelowHud(hit, [], view, { ...hud, height: .86 })).toBe(192);
+  });
+
+  it('moves a covered static label below the tracker and nearby labels', () => {
+    const view = { x: 0, y: 0, width: 640, height: 360 };
+    const hud = { x: .5, y: 0, width: .5, height: .5 };
+    const coin = { x: 420, y: 175, width: 26, height: 12 };
+    expect(combatLabelYBelowHud(coin, [], view, hud)).toBe(184);
+    expect(combatLabelYBelowHud(coin, [{ ...coin, y: 188 }], view, hud)).toBe(204);
+    expect(combatLabelYBelowHud({ ...coin, y: 185 }, [], view, hud)).toBe(185);
   });
 
   it('stacks training labels that would share the same row below the HUD', () => {

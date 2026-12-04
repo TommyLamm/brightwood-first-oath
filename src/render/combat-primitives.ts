@@ -79,14 +79,20 @@ export function combatLabelYAboveHud(
   return clearY >= viewport.y + 4 ? clearY : bounds.y;
 }
 
+export function combatLabelYBelowHud(
+  bounds: CombatLabelBounds, occupied: readonly CombatLabelBounds[], viewport: HudBounds, hud: HudBounds,
+): number {
+  const belowHud = labelYOutsideHud(bounds, viewport, hud);
+  if (belowHud === bounds.y) return bounds.y;
+  const clearY = combatLabelY({ ...bounds, y: belowHud }, occupied, 'below');
+  return clearY + bounds.height <= viewport.y + viewport.height - 4 ? clearY : bounds.y;
+}
+
 export function floatingTextYBelowHud(
   bounds: CombatLabelBounds, occupied: readonly CombatLabelBounds[], viewport: HudBounds, hud: HudBounds,
 ): number {
   const path = { ...bounds, y: bounds.y - DAMAGE_NUMBER_RISE, height: bounds.height + DAMAGE_NUMBER_RISE };
-  const belowHud = labelYOutsideHud(path, viewport, hud);
-  if (belowHud === path.y) return bounds.y;
-  const clearY = combatLabelY({ ...path, y: belowHud }, occupied, 'below');
-  return clearY + path.height <= viewport.y + viewport.height - 4 ? clearY + DAMAGE_NUMBER_RISE : bounds.y;
+  return combatLabelYBelowHud(path, occupied, viewport, hud) + DAMAGE_NUMBER_RISE;
 }
 
 export function monsterLabelY(
