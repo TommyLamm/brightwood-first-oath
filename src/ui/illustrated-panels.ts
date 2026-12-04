@@ -131,6 +131,9 @@ export function buildVisualStats(document: Document, view: UiSnapshot): HTMLElem
     ? 'EXP：MAX（已達等級上限）'
     : 'EXP：' + player.exp.toLocaleString('zh-HK') + ' / '
       + (view.catalog.rules.progression.expToNext[player.level] ?? 0).toLocaleString('zh-HK')));
+  if (player.ap < 1) root.append(node(document, 'p', 'ms-panel-note', atMaxLevel
+    ? '已達等級上限，沒有可用 AP。'
+    : '升級時可獲得 5 AP。'));
 
   const archer = effectiveJob(player) === 'archer';
   const mage = effectiveJob(player) === 'mage';
@@ -198,7 +201,6 @@ export function buildVisualStats(document: Document, view: UiSnapshot): HTMLElem
       foot.append(addAll);
     }
   }
-  if (player.ap < 1) foot.append(node(document, 'p', 'ms-panel-note', player.level >= view.catalog.rules.progression.maxLevel ? '已達等級上限，沒有可用 AP。' : '升級時可獲得 5 AP。'));
   const help = node(document, 'details', 'ms-visual-details');
   help.dataset.detailId = 'ability-rules';
   help.append(node(document, 'summary', '', '能力規則'), node(document, 'p', '', rogue ? '敏捷每點提升2攻擊及0.15%暴擊；力量每點提升1攻擊，每5點提升1防禦。基礎暴擊5%，上限30%，暴擊傷害×1.5。短刃精通計入攻擊；連擊節奏3層後強化下次連刺或影步，4秒未命中或受擊清除。AP用於能力，SP用於技能。' : mage ? '智力每點提升2攻擊，敏捷每點提升1攻擊，力量每4點提升1防禦；基礎暴擊5%，上限30%。符文精研加成已計入攻擊；魔力親和提高MP上限及脫戰恢復。AP用於能力，SP用於技能。' : archer ? '敏捷每點提升2攻擊與0.15%暴擊；力量每點提升1攻擊，每4點提升1防禦。基礎暴擊5%，上限30%，暴擊傷害×1.5。攻擊欄已含弓術精通；穩定瞄準是就緒後第一命中的額外加成。AP用於能力，SP用於技能。' : '力量每點提升 2 攻擊；敏捷每點提升 1 攻擊與 0.4% 暴擊率，每 4 點提升 1 防禦。暴擊率上限 40%，暴擊傷害 ×1.5。AP 用於能力，SP 用於技能。'));
