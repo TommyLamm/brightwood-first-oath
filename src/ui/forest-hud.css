@@ -352,12 +352,6 @@
   .maple-ui[data-reading-size="large"]:has(.ms-interaction-hint:not([hidden])) .ms-hud {
     bottom: calc(var(--edge) + 99px);
   }
-  .maple-ui:not(:has(.ms-boss-vitals:not([hidden]), .ms-footer--save-retry:not([hidden]))) .ms-toast:not(.ms-toast--top),
-  .maple-ui:not(:has(.ms-boss-vitals:not([hidden]))) .ms-footer--save-retry {
-    inset: var(--edge) auto auto var(--edge);
-    max-width: calc(100% - var(--compact-quest-region-width) - 3 * var(--edge));
-    transform: none;
-  }
 
   .maple-ui:has(.ms-boss-vitals:not([hidden])) {
     --compact-boss-profile-width: 112px;
@@ -391,4 +385,22 @@
   /* Keep the journal tabs below the combat area when both control groups fit on one row. */
   .maple-ui .ms-quickbar { grid-column: 1; justify-self: start; }
   .maple-ui .ms-controls { grid-row: 2; }
+  /* Keep the ground and player visible between the left edge and the quickbar. */
+  .maple-ui:not(:has(.ms-boss-vitals:not([hidden]))) .ms-bottom-bar > .ms-profile {
+    position: absolute;
+    inset: var(--edge) auto auto var(--edge);
+    grid-area: auto;
+    width: min(220px, calc(100% - var(--compact-quest-region-width) - 4 * var(--edge)));
+  }
+  .maple-ui:not(:has(.ms-boss-vitals:not([hidden]))) .ms-action-bar {
+    top: calc(var(--edge) + 96px);
+    bottom: auto;
+    max-width: calc(100% - var(--compact-quest-region-width) - 3 * var(--edge));
+  }
+  .maple-ui:not(:has(.ms-boss-vitals:not([hidden]), .ms-footer--save-retry:not([hidden]))) .ms-toast:not(.ms-toast--top),
+  .maple-ui:not(:has(.ms-boss-vitals:not([hidden]))) .ms-footer--save-retry {
+    inset: calc(var(--edge) + 146px) auto auto var(--edge);
+    max-width: calc(100% - var(--compact-quest-region-width) - 3 * var(--edge));
+    transform: none;
+  }
 }
