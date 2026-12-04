@@ -1300,16 +1300,39 @@ export function createWorldRenderer(
       const isMentor = placement.npcId === snapshot.specializationMentorId;
       const healerGuide = npc.role === 'healer' && healerNeeded;
       const serviceLabel = healerGuide && !lowHealth ? npc.name + ' · 補充 MP' : npc.name;
+      const inViewport = isInViewport(placement);
+      const questState = markers.get(placement.npcId);
+      const name = npcVisual.nameText;
+      let profileOffsetY = 0;
+      if (inViewport) {
+        const questLabel = questState === 'ready' ? '  ✓ 可交付' : questState === 'available' ? '  ! 可接取' : '';
+        const label = serviceLabel + questLabel;
+        const color = questState === 'ready' ? '#c7f8c5' : '#fff4d4';
+        if (name.text !== label) name.setText(label);
+        if (name.style.color !== color) name.setColor(color);
+        const anchor = npcNameGeometry(placement, image.displayHeight);
+        const naturalBounds = {
+          x: anchor.x - name.width * anchor.originX, y: anchor.y - name.height * anchor.originY,
+          width: name.width, height: name.height,
+        };
+        const baseY = combatTrialActions.has(placement.npcId)
+          ? trainingLabelY(naturalBounds, occupiedLabels, viewport, snapshot.rightHudBounds) : naturalBounds.y;
+        const y = combatLabelYAboveHud({ ...naturalBounds, y: baseY }, occupiedLabels, viewport, snapshot.profileHudBounds);
+        profileOffsetY = y - baseY;
+        const nameY = y + name.height * anchor.originY;
+        if (name.y !== nameY) name.setY(nameY);
+      }
+      const markerY = markerGeometry.y + profileOffsetY;
       let questMarkerVisible = false;
       if (questTarget) {
         if (npc.actorKey === INSPECTION_ACTOR_KEY) {
           const point = { x: placement.x, y: placement.y - image.displayHeight * .34 };
           const offset = image.displayWidth / 2 + 10;
           const beside = point.x + offset > viewport.x + viewport.width - 16 ? point.x - offset : point.x + offset;
-          questMarkerVisible = guideTarget('inspect', placement.npcId, npc.name, npcVisual.imageKey, point, { x: beside, y: point.y });
+          questMarkerVisible = guideTarget('inspect', placement.npcId, npc.name, npcVisual.imageKey, point, { x: beside, y: point.y + profileOffsetY });
         } else {
           questMarkerVisible = guideTarget(combatTrialActions.has(placement.npcId) ? 'monster' : 'npc', placement.npcId,
-            npc.name, npcVisual.imageKey, markerGeometry);
+            npc.name, npcVisual.imageKey, markerGeometry, { x: markerGeometry.x, y: markerY });
         }
       }
       if ((isMentor || healerGuide) && !questTarget) {
@@ -1319,7 +1342,7 @@ export function createWorldRenderer(
           else healerEdge = { label: serviceLabel, cue };
         }
       }
-      if (!isInViewport(placement)) continue;
+      if (!inViewport) continue;
       const npcKey = 'npc:' + placement.npcId;
       drawActor(npcKey, npcVisual.imageKey, `npc:${npc.id}:idle`, placement, 1, snapshot.nowMs, npcIdleStartedAtMs);
       if (STELE_NPC_IDS.has(placement.npcId) && tunedSteles.has(placement.npcId)) {
@@ -1328,35 +1351,18 @@ export function createWorldRenderer(
         steleGlowGraphics.lineStyle(2, 0xffe9a8, 0.72).strokeCircle(placement.x, glowY, 16);
       }
       if (npcKey === contextKey) drawContextFocus(guidanceGraphics, placement, 46);
-      const questState = markers.get(placement.npcId);
-      const questLabel = questState === 'ready' ? '  ✓ 可交付' : questState === 'available' ? '  ! 可接取' : '';
-      const label = serviceLabel + questLabel;
-      const color = questState === 'ready' ? '#c7f8c5' : '#fff4d4';
-      if (npcVisual.nameText.text !== label) npcVisual.nameText.setText(label);
-      if (npcVisual.nameText.style.color !== color) npcVisual.nameText.setColor(color);
       if (!questTarget || questMarkerVisible) {
-        const name = npcVisual.nameText;
-        const anchor = npcNameGeometry(placement, image.displayHeight);
-        const naturalBounds = {
-          x: anchor.x - name.width * anchor.originX, y: anchor.y - name.height * anchor.originY,
-          width: name.width, height: name.height,
-        };
-        const baseY = combatTrialActions.has(placement.npcId)
-          ? trainingLabelY(naturalBounds, occupiedLabels, viewport, snapshot.rightHudBounds) : naturalBounds.y;
-        const y = combatLabelYAboveHud({ ...naturalBounds, y: baseY }, occupiedLabels, viewport, snapshot.profileHudBounds);
-        const nameY = y + name.height * anchor.originY;
-        if (name.y !== nameY) name.setY(nameY);
-        showWorldObject(npcVisual.nameText);
-        occupiedLabels.push(npcVisual.nameText.getBounds());
+        showWorldObject(name);
+        occupiedLabels.push(name.getBounds());
       }
       const showMarker = !questTarget && questState !== undefined;
-      if (showMarker) drawQuestCue(guidanceGraphics, 'npc', markerGeometry.x, markerGeometry.y, undefined, questState);
+      if (showMarker) drawQuestCue(guidanceGraphics, 'npc', markerGeometry.x, markerY, undefined, questState);
       const offset = questTarget || showMarker ? 24 : 0;
       const markerX = markerGeometry.x + offset;
       if (isMentor && !mentorEdge) {
-        drawSpecializationCue(guidanceGraphics, markerX, markerGeometry.y);
+        drawSpecializationCue(guidanceGraphics, markerX, markerY);
       } else if (npc.role === 'merchant' || npc.role === 'healer') {
-        drawServiceCue(guidanceGraphics, npc.role, markerX, markerGeometry.y);
+        drawServiceCue(guidanceGraphics, npc.role, markerX, markerY);
       }
     }
     for (const monster of snapshot.monsters) {
