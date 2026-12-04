@@ -241,22 +241,13 @@ export function objectivePlaces(
   return maps.map(({ name }) => name).join('／');
 }
 export function buildVisualQuests(
-  document: Document, view: UiSnapshot, selectedId: string | null, keyText: (action: 'attack' | 'skill1') => string,
+  document: Document, view: UiSnapshot, selected: QuestView | undefined, keyText: (action: 'attack' | 'skill1') => string,
 ): HTMLElement {
   const root = node(document, 'div', 'ms-visual-journal');
-  const quests = view.questViews;
-  const selected = chooseJournalQuest(quests, selectedId);
   if (!selected) {
     root.append(node(document, 'p', 'ms-empty-state', '建立角色後開始你的第一段旅程。'));
     return root;
   }
-  const completed = quests.filter(({ status }) => status === 'claimed').length;
-  const banner = node(document, 'div', 'ms-quest-journey');
-  const bannerText = node(document, 'div', 'ms-quest-journey__title');
-  bannerText.append(node(document, 'span', '', '第一章 · 初誓之旅'), node(document, 'strong', '', '冒險手帳'), node(document, 'span', '', '已完成 ' + completed + ' / ' + quests.length));
-  banner.append(bannerText);
-  root.append(banner);
-
   const definition = view.catalog.world.quests[selected.questId];
   const card = node(document, 'article', 'ms-journal-sheet is-' + selected.status);
   const title = node(document, 'header', 'ms-journal-heading');

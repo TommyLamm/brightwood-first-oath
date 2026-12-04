@@ -3664,22 +3664,23 @@ function buildWorldEndingFeedback(document: Document, view: UiSnapshot, showSide
 
 function buildWorldJournal(document: Document, view: UiSnapshot, selectedQuestId: string | null, trackedQuestId: string | null): HTMLElement {
   const selectedQuest = chooseJournalQuest(view.questViews, selectedQuestId);
-  const journal = buildVisualQuests(document, view, selectedQuest?.questId ?? null, (action) => questKeyText(view, action));
-  const banner = journal.querySelector<HTMLElement>('.ms-quest-journey');
-  if (banner) {
-    const text = banner.querySelector<HTMLElement>('.ms-quest-journey__title');
-    if (text) {
-      const progress = deriveWorldProgress(view.saveData, view.questViews.map(({ questId }) => questId));
-      text.replaceChildren(
-        makeElement(document, 'span', '', '木葉世界 · 霜雪群島 · 黃金沙海 · 遠古遺跡'),
-        makeElement(document, 'strong', '', '四區冒險手帳'),
-        makeElement(document, 'span', '', `已完成主線章節 ${progress.completedChapterCount} / ${progress.chapters.length}`),
-      );
-    }
-  }
+  const journal = buildVisualQuests(document, view, selectedQuest, (action) => questKeyText(view, action));
+  if (!selectedQuest) return journal;
+
+  const progress = deriveWorldProgress(view.saveData, view.questViews.map(({ questId }) => questId));
+  const banner = makeElement(document, 'div', 'ms-quest-journey');
+  const text = makeElement(document, 'div', 'ms-quest-journey__title');
+  text.append(
+    makeElement(document, 'span', '', '木葉世界 · 霜雪群島 · 黃金沙海 · 遠古遺跡'),
+    makeElement(document, 'strong', '', '四區冒險手帳'),
+    makeElement(document, 'span', '', `已完成主線章節 ${progress.completedChapterCount} / ${progress.chapters.length}`),
+  );
+  banner.append(text);
+  journal.prepend(banner);
+
   const selectedCard = journal.querySelector<HTMLElement>('.ms-journal-sheet');
   if (!view.saveData || !selectedCard) return journal;
-  if (selectedQuest && isTrackableQuest(selectedQuest)) {
+  if (isTrackableQuest(selectedQuest)) {
     const actions = makeElement(document, 'div', 'ms-category-bar');
     actions.setAttribute('role', 'group');
     actions.setAttribute('aria-label', '任務操作');
@@ -3733,7 +3734,6 @@ function buildWorldJournal(document: Document, view: UiSnapshot, selectedQuestId
     }));
   }
 
-  const progress = deriveWorldProgress(view.saveData, view.questViews.map(({ questId }) => questId));
   const ending = buildWorldEndingFeedback(document, view, true);
   if (ending) journal.append(ending);
 
