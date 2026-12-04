@@ -84,6 +84,18 @@ describe('music fallback encoding', () => {
 });
 
 describe('music loading', () => {
+  it('gives the current music and common effects priority over occasional effects', async () => {
+    const fetched = installFakeAudio([], [], async () => ({ kind: 'audio' }));
+    const audio = createAudio({
+      ...manifest,
+      audio: [{ key: 'boss-win', url: 'assets/audio/boss-win.ogg', kind: 'sfx', loop: false }, ...manifest.audio],
+    }, settings);
+    await audio.setMusic('theme-town');
+    await audio.unlock();
+    expect(fetched).toEqual(['assets/audio/theme-town.ogg', 'assets/audio/ui-click.wav', 'assets/audio/boss-win.ogg']);
+    audio.dispose();
+  });
+
   it('waits to download sounds when the unlocking gesture begins loading a map', async () => {
     const frames: FrameRequestCallback[] = [];
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback));
@@ -102,9 +114,9 @@ describe('music loading', () => {
     audio.setPaused(false);
     await vi.waitFor(() => expect(audio.readyForInput).toBe(true));
     expect(fetched).toEqual([
-      'assets/audio/ui-click.wav',
       'assets/audio/theme-wood.ogg',
       'assets/audio/theme-wood-combat.ogg',
+      'assets/audio/ui-click.wav',
     ]);
     audio.dispose();
   });
@@ -123,9 +135,9 @@ describe('music loading', () => {
     audio.setSettings(settings);
     await vi.waitFor(() => expect(audio.readyForInput).toBe(true));
     expect(fetched).toEqual([
-      'assets/audio/ui-click.wav',
       'assets/audio/theme-wood.ogg',
       'assets/audio/theme-wood-combat.ogg',
+      'assets/audio/ui-click.wav',
     ]);
     expect(started).toHaveLength(2);
     audio.dispose();

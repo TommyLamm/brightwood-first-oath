@@ -14,6 +14,10 @@ const MAX_SFX_VOICES_PER_KEY = 4;
 const AMBIENCE_LEVEL = 0.9;
 const COMBAT_AMBIENCE_DUCK = 0.3;
 const MENU_DUCK = 0.4;
+const EARLY_SOUND_EFFECTS = new Set([
+  'ui-click', 'panel-open', 'dialogue', 'jump', 'attack', 'hit', 'hurt', 'pickup', 'potion', 'telegraph',
+  'bow-release', 'mage-bolt', 'rogue-slash',
+]);
 
 type AudioGraph = {
   master: GainNode;
@@ -101,7 +105,8 @@ export function createAudio(manifest: AssetManifest, initialSettings: Settings):
     const set = entry.group ?? entry.key;
     layersBySet.set(set, [...(layersBySet.get(set) ?? []), entry]);
   }
-  const oneShots = manifest.audio.filter((entry) => entry.kind === 'sfx');
+  const oneShots = manifest.audio.filter((entry) => entry.kind === 'sfx')
+    .sort((left, right) => Number(EARLY_SOUND_EFFECTS.has(right.key)) - Number(EARLY_SOUND_EFFECTS.has(left.key)));
   const decoded = new Map<string, AudioBuffer>();
   const inflight = new Map<string, { context: AudioContext; promise: Promise<AudioBuffer | null> }>();
   const sets = new Set<MusicSet>();
@@ -371,7 +376,7 @@ export function createAudio(manifest: AssetManifest, initialSettings: Settings):
     // before starting downloads, so the map gets the connection and any replacement music wins.
     await nextFrame();
     if (disposed || paused || targetContext !== context) return;
-    await Promise.all([loadOneShots(targetContext), startDesiredMusic()]);
+    await Promise.all([startDesiredMusic(), loadOneShots(targetContext)]);
   }
 
   return {
@@ -473,7 +478,7 @@ export function createAudio(manifest: AssetManifest, initialSettings: Settings):
             ensureAmbience();
             ambience?.setPreset(ambienceTheme);
           }
-          await Promise.all([loadOneShots(targetContext), startDesiredMusic()]);
+          await Promise.all([startDesiredMusic(), loadOneShots(targetContext)]);
         }
       }).catch(() => {
         unlocked = false;
