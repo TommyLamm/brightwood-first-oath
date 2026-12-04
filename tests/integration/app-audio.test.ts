@@ -94,6 +94,10 @@ describe('app audio wiring', () => {
     expect(calls.music.at(-1)).toBe('theme-brightwood');
     expect(calls.ambience.at(-1)).toBe('camp');
     expect(calls.sfx).toContain('ui-click');
+    expect(calls.paused.at(-1)).toBe(true);
+    const requestId = app.beginMapVisualLoad(app.state.catalog!.world.maps.camp!);
+    expect(calls.paused.at(-1)).toBe(true);
+    app.endMapVisualLoad(requestId);
     expect(calls.paused.at(-1)).toBe(false);
 
     app.dispatch({ type: 'attack', payload: { skillId: 'basic' } });

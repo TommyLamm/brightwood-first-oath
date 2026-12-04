@@ -81,6 +81,8 @@ const FOCUS_TRANSIENT_GAMEPLAY_TYPES: ReadonlySet<CommandDraft['type']> = new Se
 /** Owns one app state, command sequence, game clock, RNG and EntityId sequence. */
 export class GameApp {
   private mapVisualRequest = 0;
+  private lastVisualWorldRevision = 0;
+  private queuedWorldEntry = false;
   private readonly heldAttackPreference: ReturnType<typeof createHeldAttackPreference>;
   private readonly backgroundMotionPreference: ReturnType<typeof createBackgroundMotionPreference>;
   private stateValue: GameAppState;
@@ -148,8 +150,14 @@ export class GameApp {
   }
 
   dispatchUi(command: CommandDraft): GameCommand {
-    this.unlockAudioFromGesture();
     const queued = this.dispatch(command);
+    if ((this.stateValue.screen === 'title' || this.stateValue.screen === 'create')
+      && (command.type === 'continue' || command.type === 'selectCharacter'
+        || command.type === 'playTemporary' || command.type === 'newGame')) {
+      this.queuedWorldEntry = true;
+      this.synchronizeAudio(this.stateValue, this.stateValue);
+    }
+    this.unlockAudioFromGesture();
     // One click can dispatch several commands (e.g. selling every material); play a single click for them.
     const now = Date.now();
     if (now - this.lastUiClickAt >= 50) {
@@ -222,6 +230,8 @@ export class GameApp {
     this.enqueueHeldBasicAttack();
     const wasFrozen = worldIsFrozen(this.stateValue);
     const queued = this.commands.drain();
+    const enteringFromMenu = this.queuedWorldEntry;
+    this.queuedWorldEntry = false;
     const commandGeneration = this.operationGeneration;
     const gameplayCommands: GameCommand[] = [];
     for (const command of queued) {
@@ -232,6 +242,7 @@ export class GameApp {
       else gameplayCommands.push(command);
     }
     if (commandGeneration !== this.operationGeneration) gameplayCommands.length = 0;
+    if (enteringFromMenu) this.synchronizeAudio(this.stateValue, this.stateValue);
 
     const lifecycleCommands = gameplayCommands.filter((command) =>
       (command.type === 'respawn' && this.stateValue.screen === 'dead')
@@ -374,6 +385,7 @@ export class GameApp {
 
   beginMapVisualLoad(map: MapDef): number {
     const requestId = ++this.mapVisualRequest;
+    this.lastVisualWorldRevision = this.stateValue.worldRevision;
     this.keyboard?.input.releaseAll();
     this.commands.discard(FOCUS_DISCARDED_COMMAND_TYPES);
     this.pendingGameplayCommands = [];
@@ -1100,7 +1112,10 @@ export class GameApp {
       }
     }
 
-    const paused = !next.windowFocused || next.focusResumeRequired || next.screen === 'paused' || Boolean(next.mapVisualLoad);
+    const enteringWorld = (next.screen === 'playing' || next.screen === 'dead')
+      && next.worldRevision !== this.lastVisualWorldRevision;
+    const paused = !next.windowFocused || next.focusResumeRequired || next.characterBusy || this.queuedWorldEntry
+      || next.screen === 'paused' || enteringWorld || Boolean(next.mapVisualLoad);
     if (paused !== this.audioPaused) {
       this.audioPaused = paused;
       try { controller.setPaused(paused); } catch { /* Pause audio best-effort; gameplay remains authoritative. */ }
