@@ -115,7 +115,7 @@ export function buildWorldMap(
   const chartUrl = atlas.scope === 'frost' ? 'assets/interface/region-frost-isles-map-v1.png'
     : atlas.scope === 'sand' ? 'assets/interface/region-golden-sands-map-v1.png'
       : atlas.scope === 'ruins' ? 'assets/interface/region-ancient-ruins-map-v1.png'
-        : 'assets/interface/world-map-background-v2.png';
+        : 'assets/interface/world-map-background-v2.webp';
   artwork.alt = atlas.scope === 'frost'
     ? '霜雪群島手繪區域圖，雪痕海岸、霜松隘道與冰潮洞窟地形。'
     : atlas.scope === 'sand'

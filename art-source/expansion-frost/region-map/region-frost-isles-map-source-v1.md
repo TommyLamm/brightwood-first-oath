@@ -7,7 +7,7 @@ Purpose: world-map detail/background art for the Frost Isles. The game_expansion
 
 ## Local visual references
 
-- public/assets/interface/world-map-background-v2.png — existing painted fantasy atlas/cartography finish and ocean treatment.
+- art-source/world-map/brightwood-world-map-main-v2.png — existing painted fantasy atlas/cartography finish and ocean treatment.
 - public/assets/interface/region-frost-shore-v1.png — established Frost Isles snow, ice and sea palette.
 No pine-pass or cave scene reference was present in this worktree when generated; their landforms follow the agreed visual brief.
 
