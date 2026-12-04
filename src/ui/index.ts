@@ -4028,6 +4028,12 @@ function buildInventoryPanel(document: Document, view: UiSnapshot, state: PanelB
         data: { bagIndex: String(bagIndex) },
       });
       equipButton.setAttribute('aria-label', '裝備：' + item.name);
+      if (!equipmentPreview.ok) {
+        const reason = makeElement(document, 'span', 'ms-disabled-reason', equipmentPreview.message);
+        reason.id = 'brightwood-first-oath-equip-reason-' + bagIndex;
+        equipButton.setAttribute('aria-describedby', reason.id);
+        detail.append(reason);
+      }
       detail.append(equipButton);
       if (compare) detail.append(compare);
       if (equipmentPreview.ok) {
@@ -4036,7 +4042,6 @@ function buildInventoryPanel(document: Document, view: UiSnapshot, state: PanelB
         equipButton.setAttribute('aria-describedby', equipmentPreviewNote.id);
         detail.append(equipmentPreviewNote);
       }
-      if (!equipmentPreview.ok) detail.append(makeElement(document, 'span', 'ms-disabled-reason', equipmentPreview.message));
       detail.append(details);
     }
     if (item && item.kind !== 'quest' && item.sellPrice > 0) {
