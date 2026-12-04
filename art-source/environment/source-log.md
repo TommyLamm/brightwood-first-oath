@@ -48,7 +48,7 @@ Only assets listed as formal are runtime candidates. The package is incomplete a
 - Tool: built-in ImageGen.
 - References: `art-source/actors/hero-style-reference-v1.png` (protagonist palette/mood); `art-source/environment/forest-style-reference-v1.png` (environment style/light).
 - Generated original: `D:\dev-data\codex-home\generated_images\01a14a64-0a2c-7323-ad2b-b420cb2b694b\exec-9dbb464d-624b-4d3e-a1ea-485be30ace8e.png`.
-- Project/runtime copies: `art-source/environment/env-camp-sky-v1.png`, `public/assets/environment/env-camp-sky-v1.png`.
+- PNG source `art-source/environment/env-camp-sky-v1.png`. Lossless runtime copy `public/assets/environment/env-camp-sky-v1.webp` (1,362,268 bytes).
 - Dimensions/mode: 1672×941, RGB, 1,729,160 bytes; opaque.
 - Status: formal runtime asset.
 
