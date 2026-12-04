@@ -31,6 +31,7 @@ import {
 } from '../app/keyboard.js';
 import type { CommandDraft, PanelId } from '../contracts/commands.js';
 import { BAG_CAPACITY } from '../contracts/limits.js';
+import type { ItemDef } from '../contracts/definitions.js';
 import type { HudBounds, StorageLike, UiController, UiSnapshot } from '../contracts/ports.js';
 import type { PlayerJob, PlayerProgress, Settings } from '../contracts/types.js';
 import { resolveQuestClaim } from '../domain/quests/claim.js';
@@ -2351,7 +2352,6 @@ export function createUi(
       readingPreference.size, view.holdBasicAttack ?? false, view.backgroundMotion ?? true,
       panel === 'stats' ? view.activeGuard?.defenseBonus ?? 0 : 0,
       shopFilter, inventory && view.nowMs < view.potionReadyAtMs,
-      (inventory || shop) && sellQuantities.size ? JSON.stringify([...sellQuantities]) : '',
       bagStateMessage, pendingBinding, bindingMessage, bindingMessageAction,
     ];
     if (!force && sameRenderInputs(inputs, lastPanelInputs) && sources.signature === previousSources?.signature) return;
@@ -2401,6 +2401,7 @@ export function createUi(
         shopFilter,
         shopQuantities,
         sellQuantities,
+        setSellQuantity: (bagIndex, quantity) => { sellQuantities.set(bagIndex, quantity); },
         bagStateMessage,
         pendingBinding,
         bindingMessage,
@@ -3265,13 +3266,6 @@ export function createUi(
       if (label && output) output.textContent = label + ' ' + value;
       return;
     }
-    // Capture the sale quantity before blur so clicking the sell button needs only one click.
-    if (target instanceof HTMLInputElement && target.dataset.sellQuantity !== undefined) {
-      const bagIndex = Number(target.dataset.sellQuantity);
-      const max = currentView?.saveData?.player.bag[bagIndex]?.quantity ?? 1;
-      sellQuantities.set(bagIndex, clampInteger(Number(target.value), 1, max));
-      if (currentView) renderPanel(currentView);
-    }
   };
 
   const onChange = (event: Event): void => {
@@ -3282,15 +3276,6 @@ export function createUi(
       const settings = { ...currentView.saveData.settings, [channel]: clamp(Number(target.value), 0, 1) };
       dispatchDraft({ type: 'setSettings', payload: { settings } });
       return;
-    }
-    if (target instanceof HTMLInputElement && target.dataset.sellQuantity !== undefined) {
-      const bagIndex = Number(target.dataset.sellQuantity);
-      const max = currentView.saveData?.player.bag[bagIndex]?.quantity ?? 1;
-      const quantity = clampInteger(Number(target.value), 1, max);
-      const unchanged = sellQuantities.get(bagIndex) === quantity;
-      sellQuantities.set(bagIndex, quantity);
-      if (unchanged) target.value = String(quantity);
-      else if (currentView) renderPanel(currentView, true);
     }
   };
 
@@ -3782,7 +3767,8 @@ type PanelBuildState = {
   inventoryFilter: InventoryFilter;
   shopFilter: ShopFilter;
   shopQuantities: Map<string, number>;
-  sellQuantities: Map<number, number>;
+  sellQuantities: ReadonlyMap<number, number>;
+  setSellQuantity: (bagIndex: number, quantity: number) => void;
   bagStateMessage: string;
   pendingBinding: string | null;
   bindingMessage: string;
@@ -4045,45 +4031,8 @@ function buildInventoryPanel(document: Document, view: UiSnapshot, state: PanelB
       detail.append(details);
     }
     if (item && item.kind !== 'quest' && item.sellPrice > 0) {
-      const atMerchant = view.canTrade;
-      const quantityValue = clampInteger(state.sellQuantities.get(bagIndex) ?? 1, 1, stack.quantity);
-      const salePreview = previewSale({
-        player,
-        rules: view.catalog.rules,
-        bagIndex,
-        quantity: quantityValue,
-        atMerchant,
-        questViews: view.questViews,
-      });
-      const quantity = makeElement(document, 'input', 'ms-input ms-input--quantity');
-      quantity.type = 'number';
-      quantity.min = '1';
-      quantity.max = String(stack.quantity);
-      quantity.step = '1';
-      quantity.value = String(salePreview.quantity);
-      quantity.dataset.sellQuantity = String(bagIndex);
-      quantity.dataset.focus = 'sell-quantity-' + bagIndex;
-      quantity.setAttribute('aria-label', item.name + ' 出售數量');
-      const saleNote = makeElement(document, 'p', 'ms-panel-note', '出售 ×' + salePreview.quantity + ' 可得 ' + formatNumber(salePreview.total) + ' 金幣');
-      const sellButton = makeButton(document, '出售選取數量', 'sell-bag', {
-        className: 'ms-button ms-button--secondary',
-        disabled: salePreview.disabled,
-        title: salePreview.reason ?? '出售所選數量，可得 ' + formatNumber(salePreview.total) + ' 金幣',
-        data: { bagIndex: String(bagIndex) },
-      });
-      sellButton.setAttribute('aria-label', '出售選取數量：' + item.name + '，數量 ' + salePreview.quantity + '，收入 ' + formatNumber(salePreview.total) + ' 金幣');
-      if (!salePreview.disabled) {
-        saleNote.textContent += '；出售後預覽：金幣 ' + formatNumber(player.coins) + ' → ' + formatNumber(player.coins + salePreview.total);
-        appendQuestSaleImpacts(document, saleNote, view, salePreview.questSaleImpacts);
-        saleNote.id = 'brightwood-first-oath-inventory-sale-preview-' + bagIndex;
-        sellButton.setAttribute('aria-describedby', saleNote.id);
-      }
-      detail.append(
-        saleNote,
-        quantity,
-        sellButton,
-      );
-      if (salePreview.reason) detail.append(makeElement(document, 'span', 'ms-disabled-reason', salePreview.reason));
+      const { note, input, button, reason } = makeSaleControls(document, view, state, player, item, bagIndex, 'inventory');
+      detail.append(note, input, button, reason);
     }
   }
   layout.append(detail);
@@ -4245,6 +4194,77 @@ function appendQuestSaleImpacts(
   }
 }
 
+function bindTradeQuantity(
+  input: HTMLInputElement, initial: number, max: number, update: (quantity: number) => void,
+): void {
+  let quotedQuantity = initial;
+  const updateQuantity = (): number => {
+    const quantity = clampInteger(Number(input.value), 1, max);
+    if (quantity !== quotedQuantity) {
+      quotedQuantity = quantity;
+      update(quantity);
+    }
+    return quantity;
+  };
+  // Keep both form controls mounted throughout typing and the blur before a click.
+  input.addEventListener('input', updateQuantity);
+  input.addEventListener('change', () => { input.value = String(updateQuantity()); });
+}
+
+function makeSaleControls(
+  document: Document, view: UiSnapshot, state: PanelBuildState, player: PlayerProgress, item: ItemDef,
+  bagIndex: number, panel: 'inventory' | 'shop',
+) {
+  const inShop = panel === 'shop';
+  const max = player.bag[bagIndex]!.quantity;
+  const quantity = clampInteger(state.sellQuantities.get(bagIndex) ?? 1, 1, max);
+  const input = makeElement(document, 'input', 'ms-input ms-input--quantity');
+  input.type = 'number';
+  input.min = '1';
+  input.max = String(max);
+  input.step = '1';
+  input.value = String(quantity);
+  input.dataset.sellQuantity = String(bagIndex);
+  input.dataset.focus = (inShop ? 'shop-sell-quantity-' : 'sell-quantity-') + bagIndex;
+  input.setAttribute('aria-label', item.name + ' 出售數量');
+  const label = inShop ? '出售' : '出售選取數量';
+  const button = makeButton(document, label, 'sell-bag', {
+    className: 'ms-button ms-button--secondary',
+    data: { bagIndex: String(bagIndex) },
+  });
+  if (inShop) button.dataset.focus = 'shop-sell-' + bagIndex;
+  const note = makeElement(document, inShop ? 'span' : 'p', inShop ? '' : 'ms-panel-note');
+  const reason = makeElement(document, 'span', 'ms-disabled-reason');
+  const updateQuote = (amount: number): void => {
+    const preview = previewSale({
+      player, rules: view.catalog.rules, bagIndex, quantity: amount, atMerchant: view.canTrade, questViews: view.questViews,
+    });
+    const total = formatNumber(preview.total);
+    note.textContent = inShop ? '賣價 ' + formatNumber(item.sellPrice) + '／個・合計 ' + total
+      : '出售 ×' + amount + ' 可得 ' + total + ' 金幣';
+    button.disabled = preview.disabled;
+    button.title = preview.reason ?? '出售所選數量，可得 ' + total + ' 金幣';
+    button.setAttribute('aria-label', label + '：' + item.name + '，數量 ' + amount + '，收入 ' + total + ' 金幣');
+    if (preview.disabled) {
+      note.removeAttribute('id');
+      button.removeAttribute('aria-describedby');
+    } else {
+      note.textContent += '；出售後預覽：金幣 ' + formatNumber(player.coins) + ' → ' + formatNumber(player.coins + preview.total);
+      appendQuestSaleImpacts(document, note, view, preview.questSaleImpacts);
+      note.id = 'brightwood-first-oath-' + panel + '-sale-preview-' + bagIndex;
+      button.setAttribute('aria-describedby', note.id);
+    }
+    reason.hidden = !preview.reason;
+    reason.textContent = preview.reason ?? '';
+  };
+  updateQuote(quantity);
+  bindTradeQuantity(input, quantity, max, (amount) => {
+    state.setSellQuantity(bagIndex, amount);
+    updateQuote(amount);
+  });
+  return { note, input, button, reason };
+}
+
 function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildState, parent: HTMLElement): void {
   const player = view.saveData?.player;
   if (!player) {
@@ -4370,16 +4390,10 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
       maxBuyButton.dataset.focus = 'shop-max-' + item.id;
       controls.append(quantityRow, maxBuyButton);
       card.append(controls);
-      const updateQuantity = (): number => {
-        const amount = clampInteger(Number(input.value), 1, 99);
-        if ((state.shopQuantities.get(item.id) ?? 1) !== amount) {
-          state.shopQuantities.set(item.id, amount);
-          updatePurchase(quote(amount));
-        }
-        return amount;
-      };
-      input.addEventListener('input', updateQuantity);
-      input.addEventListener('change', () => { input.value = String(updateQuantity()); });
+      bindTradeQuantity(input, quantity, 99, (amount) => {
+        state.shopQuantities.set(item.id, amount);
+        updatePurchase(quote(amount));
+      });
     }
     if (total) card.append(total);
     card.append(balance, buyButton, reason);
@@ -4453,47 +4467,13 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
   if (sellable.length === 0) sellSection.append(makeElement(document, 'p', 'ms-empty-state', '目前沒有可出售物品。'));
   for (const { stack, bagIndex, item } of sellable) {
     if (!item) continue;
-    const quantity = clampInteger(state.sellQuantities.get(bagIndex) ?? 1, 1, stack.quantity);
-    const preview = previewSale({
-      player,
-      rules: view.catalog.rules,
-      bagIndex,
-      quantity,
-      atMerchant,
-      questViews: view.questViews,
-    });
+    const { note, input, button, reason } = makeSaleControls(document, view, state, player, item, bagIndex, 'shop');
     const row = makeElement(document, 'div', 'ms-sell-row');
-    const price = makeElement(document, 'span', '', '賣價 ' + formatNumber(item.sellPrice) + '／個・合計 ' + formatNumber(preview.total));
-    if (!preview.disabled) {
-      price.textContent += '；出售後預覽：金幣 ' + formatNumber(player.coins) + ' → ' + formatNumber(player.coins + preview.total);
-      appendQuestSaleImpacts(document, price, view, preview.questSaleImpacts);
-      price.id = 'brightwood-first-oath-shop-sale-preview-' + bagIndex;
-    }
     row.append(
       makeInterfaceIcon(document, view, item.iconKey, item.name, 'ms-sell-row__icon'),
       makeElement(document, 'strong', '', item.name + ' ×' + stack.quantity),
-      price,
+      note, input, button, reason,
     );
-    const input = makeElement(document, 'input', 'ms-input ms-input--quantity');
-    input.type = 'number';
-    input.min = '1';
-    input.max = String(stack.quantity);
-    input.step = '1';
-    input.value = String(preview.quantity);
-    input.dataset.sellQuantity = String(bagIndex);
-    input.dataset.focus = 'shop-sell-quantity-' + bagIndex;
-    input.setAttribute('aria-label', item.name + ' 出售數量');
-    const sellButton = makeButton(document, '出售', 'sell-bag', {
-      className: 'ms-button ms-button--secondary',
-      disabled: preview.disabled,
-      title: preview.reason ?? '出售所選數量，可得 ' + formatNumber(preview.total) + ' 金幣',
-      data: { bagIndex: String(bagIndex) },
-    });
-    sellButton.dataset.focus = 'shop-sell-' + bagIndex;
-    sellButton.setAttribute('aria-label', '出售：' + item.name + '，數量 ' + preview.quantity + '，收入 ' + formatNumber(preview.total) + ' 金幣');
-    if (!preview.disabled) sellButton.setAttribute('aria-describedby', price.id);
-    row.append(input, sellButton);
-    if (preview.reason) row.append(makeElement(document, 'span', 'ms-disabled-reason', preview.reason));
     sellSection.append(row);
   }
   parent.append(sellSection);
