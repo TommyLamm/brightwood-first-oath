@@ -1529,6 +1529,7 @@ export function createWorldRenderer(
         if (label.y !== y) label.setY(y);
       }
       if (portal.id === snapshot.questExitId) questExitCaptionOffset = captionOffset;
+      else if (label && !label.visible) label.setVisible(true);
       if (!locked || !isInViewport(portal)) continue;
       drawPortalLock(guidanceGraphics, portal.x, markerY + captionOffset);
     }
@@ -1572,12 +1573,14 @@ export function createWorldRenderer(
     };
     const climbEdge = climbEntrance && questEdgeCue(climbEntrance, viewport, snapshot);
     if (questExit) {
-      const markerY = activeVisual.portalVisuals.get(questExit.id)!.markerY;
+      const { label, markerY } = activeVisual.portalVisuals.get(questExit.id)!;
       const point = { x: questExit.x, y: markerY + questExitCaptionOffset };
       const cue = questExitCue(point, viewport, snapshot);
+      const usesEdgeCue = cue.x !== point.x || cue.y !== point.y;
+      if (label && label.visible === usesEdgeCue) label.setVisible(!usesEdgeCue);
       drawQuestCue(guidanceGraphics, 'portal', cue.x, cue.y, cue.direction);
       const destination = catalog.world.maps[questExit.targetMapId];
-      if (cue.x !== point.x || cue.y !== point.y) {
+      if (usesEdgeCue) {
         questEdgeDirection = cue.direction;
         if (destination) showEdgeLabel(destination.name, cue);
       }
