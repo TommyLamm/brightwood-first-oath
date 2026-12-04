@@ -1485,6 +1485,7 @@ export function createWorldRenderer(
       }
     }
     const occupiedCoinLabels: CombatLabelBounds[] = [];
+    const coinLabelLayout = { viewport, profileHud: snapshot.profileHudBounds, actorLabels: occupiedLabels };
     for (const drop of visibleDrops) {
       const item = drop.itemId ? catalog.rules.items[drop.itemId] : undefined;
       const image = item && assets.images.get(item.iconKey);
@@ -1500,7 +1501,7 @@ export function createWorldRenderer(
         const sprite = drawActor(`drop:${drop.id}`, image.key, '', drop.position, 1, snapshot.nowMs).sprite;
         dropSprites.set(drop.id, sprite);
       } else if (drop.coins > 0) {
-        drawDropLabel(drop.id, `${drop.coins} 金幣`, drop.position, occupiedCoinLabels);
+        drawDropLabel(drop.id, `${drop.coins} 金幣`, drop.position, occupiedCoinLabels, coinLabelLayout);
       }
       if (drop.id === pickupFocus) {
         drawContextFocus(guidanceGraphics, drop.position, 32, questCueAppearance.item.color);
@@ -1748,7 +1749,10 @@ export function createWorldRenderer(
     showWorldObject(sprite);
   };
 
-  const drawDropLabel = (id: string, content: string, { x, y }: Vec2, occupied: CombatLabelBounds[]): void => {
+  const drawDropLabel = (
+    id: string, content: string, { x, y }: Vec2, occupied: CombatLabelBounds[],
+    layout: { viewport: HudBounds; profileHud?: HudBounds; actorLabels: CombatLabelBounds[] },
+  ): void => {
     let object = dropLabels.get(id);
     if (!object) {
       object = scene.add.text(x, y - 8, content, {
@@ -1762,9 +1766,15 @@ export function createWorldRenderer(
     }
     if (object.text !== content) object.setText(content);
     const bounds = { x: x - object.width / 2, y: y - 8 - object.height, width: object.width, height: object.height };
-    const labelY = combatLabelY(bounds, occupied);
-    occupied.push({ ...bounds, y: labelY });
-    const bottom = labelY + object.height;
+    const baseY = combatLabelY(bounds, occupied);
+    const label = { ...bounds, y: baseY };
+    const { viewport, profileHud, actorLabels } = layout;
+    if (profileHud && labelYOutsideHud(label, viewport, profileHud, 'above') !== baseY) {
+      label.y = combatLabelYAboveHud(label, [...occupied, ...actorLabels], viewport, profileHud);
+      if (label.y !== baseY) actorLabels.push(label);
+    }
+    occupied.push(label);
+    const bottom = label.y + object.height;
     if (object.x !== x || object.y !== bottom) object.setPosition(x, bottom);
     setActorDepth(object, y);
     showWorldObject(object);
