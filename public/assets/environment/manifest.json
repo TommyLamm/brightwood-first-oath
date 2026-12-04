@@ -154,7 +154,7 @@
     },
     {
       "key": "env:frost-pine:sky",
-      "url": "assets/environment/env-frost-pine-sky-v1.png",
+      "url": "assets/environment/env-frost-pine-sky-v1.webp",
       "columns": 1,
       "rows": 1,
       "displayWidth": 960,
@@ -184,7 +184,7 @@
     },
     {
       "key": "env:frost-cave:sky",
-      "url": "assets/environment/env-frost-cave-sky-v1.png",
+      "url": "assets/environment/env-frost-cave-sky-v1.webp",
       "columns": 1,
       "rows": 1,
       "displayWidth": 960,
