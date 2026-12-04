@@ -833,6 +833,7 @@ export function createUi(
   shell.dataset.readingSize = readingPreference.size;
   let rightHudBounds: HudBounds | undefined;
   let leftActionBounds: HudBounds | undefined;
+  let profileHudBounds: HudBounds | undefined;
   const rightHudCards = [header, interactionHintRow, questTracker];
   const hudResize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
     const surface = root.getBoundingClientRect();
@@ -844,7 +845,16 @@ export function createUi(
       width: overlay.width / surface.width,
       height: (bottom - overlay.top) / surface.height,
     } : undefined;
-    const leftCards = getComputedStyle(profile).position === 'absolute' ? [actionBar, profile] : [actionBar];
+    const profileStyle = getComputedStyle(profile);
+    const profileRect = profile.getBoundingClientRect();
+    profileHudBounds = surface.width && surface.height && profileRect.width && profileRect.height
+      && profileStyle.visibility === 'visible' ? {
+      x: (profileRect.x - surface.x) / surface.width,
+      y: (profileRect.y - surface.y) / surface.height,
+      width: profileRect.width / surface.width,
+      height: profileRect.height / surface.height,
+    } : undefined;
+    const leftCards = profileStyle.position === 'absolute' ? [actionBar, profile] : [actionBar];
     const leftRects = leftCards.map((card) => card.getBoundingClientRect()).filter(({ width, height }) => width > 0 && height > 0);
     leftActionBounds = undefined;
     if (surface.width && surface.height && leftRects.length > 0) {
@@ -3418,6 +3428,7 @@ export function createUi(
     get contextPickupKey() { return contextPickupKey; },
     get rightHudBounds() { return rightHudBounds; },
     get leftActionBounds() { return leftActionBounds; },
+    get profileHudBounds() { return profileHudBounds; },
     render,
     setPanel(panel): void {
       dispatchDraft({ type: 'setPanel', payload: { panel } });

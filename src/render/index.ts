@@ -35,6 +35,7 @@ import {
 import {
   combatLabelY,
   monsterLabelY,
+  combatLabelYAboveHud,
   DAMAGE_NUMBER_LIFETIME_MS,
   damageNumberGeometry,
   formatDamageNumber,
@@ -1334,16 +1335,17 @@ export function createWorldRenderer(
       if (npcVisual.nameText.text !== label) npcVisual.nameText.setText(label);
       if (npcVisual.nameText.style.color !== color) npcVisual.nameText.setColor(color);
       if (!questTarget || questMarkerVisible) {
-        if (combatTrialActions.has(placement.npcId)) {
-          const name = npcVisual.nameText;
-          const anchor = npcNameGeometry(placement, image.displayHeight);
-          const naturalBounds = {
-            x: anchor.x - name.width * anchor.originX, y: anchor.y - name.height * anchor.originY,
-            width: name.width, height: name.height,
-          };
-          const y = trainingLabelY(naturalBounds, occupiedLabels, viewport, snapshot.rightHudBounds);
-          name.setY(y + name.height * anchor.originY);
-        }
+        const name = npcVisual.nameText;
+        const anchor = npcNameGeometry(placement, image.displayHeight);
+        const naturalBounds = {
+          x: anchor.x - name.width * anchor.originX, y: anchor.y - name.height * anchor.originY,
+          width: name.width, height: name.height,
+        };
+        const baseY = combatTrialActions.has(placement.npcId)
+          ? trainingLabelY(naturalBounds, occupiedLabels, viewport, snapshot.rightHudBounds) : naturalBounds.y;
+        const y = combatLabelYAboveHud({ ...naturalBounds, y: baseY }, occupiedLabels, viewport, snapshot.profileHudBounds);
+        const nameY = y + name.height * anchor.originY;
+        if (name.y !== nameY) name.setY(nameY);
         showWorldObject(npcVisual.nameText);
         occupiedLabels.push(npcVisual.nameText.getBounds());
       }

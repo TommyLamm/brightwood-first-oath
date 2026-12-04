@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Telegraph } from '../contracts/types.js';
 import {
   combatLabelY,
+  combatLabelYAboveHud,
   DAMAGE_NUMBER_LIFETIME_MS,
   damageNumberGeometry,
   formatDamageNumber,
@@ -33,6 +34,15 @@ describe('renderer combat primitives', () => {
     expect(monsterLabelY(label, [], view, 325, hud)).toBe(300);
     expect(monsterLabelY(label, [{ x: 740, y: belowHud + 22, width: 20, height: 16 }], view, 350, hud)).toBe(300);
     expect(monsterLabelY(label, [label], view, 350)).toBe(276);
+  });
+
+  it('raises a covered name above the profile while avoiding another label', () => {
+    const view = { x: 0, y: 0, width: 640, height: 360 };
+    const profile = { x: 12 / 640, y: 179 / 360, width: 270 / 640, height: 88 / 360 };
+    const label = { x: 132, y: 204, width: 90, height: 14 };
+    expect(combatLabelYAboveHud(label, [], view, profile)).toBeCloseTo(161);
+    expect(combatLabelYAboveHud(label, [{ ...label, y: 156 }], view, profile)).toBeCloseTo(138);
+    expect(combatLabelYAboveHud({ ...label, x: 300 }, [], view, profile)).toBe(204);
   });
 
   it('stacks training labels that would share the same row below the HUD', () => {

@@ -68,6 +68,16 @@ export function trainingLabelY(
   return above >= viewport.y + 4 ? above : y;
 }
 
+export function combatLabelYAboveHud(
+  bounds: CombatLabelBounds, occupied: readonly CombatLabelBounds[], viewport: HudBounds, hud?: HudBounds,
+): number {
+  if (!hud) return bounds.y;
+  const y = labelYOutsideHud(bounds, viewport, hud, 'above');
+  if (y === bounds.y) return y;
+  const clearY = combatLabelY({ ...bounds, y }, occupied);
+  return clearY >= viewport.y + 4 ? clearY : bounds.y;
+}
+
 export function monsterLabelY(
   bounds: CombatLabelBounds,
   occupied: readonly CombatLabelBounds[],
