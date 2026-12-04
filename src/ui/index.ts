@@ -4186,10 +4186,13 @@ function buildSkillsPanel(document: Document, view: UiSnapshot, parent: HTMLElem
       skillPreviewNote.id = 'brightwood-first-oath-skill-preview-' + skill.id;
       actionButton.setAttribute('aria-describedby', skillPreviewNote.id);
       card.append(skillPreviewNote);
+    } else if (rankReady) {
+      const restriction = makeElement(document, 'span', 'ms-disabled-reason', reason);
+      restriction.id = 'brightwood-first-oath-skill-reason-' + skill.id;
+      actionButton.setAttribute('aria-describedby', restriction.id);
+      card.append(restriction);
     }
     card.append(actionButton);
-    // The 已滿級 button already says it; only explain blockers the player can act on.
-    if (reason && rankReady) card.append(makeElement(document, 'span', 'ms-disabled-reason', reason));
     grid.append(card);
   }
   parent.append(grid);
