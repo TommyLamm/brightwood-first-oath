@@ -1,4 +1,22 @@
-/** Keyboard containment for full-screen cards; ordinary game panels keep their existing behavior. */
+/** Keep Tab on visible controls at the boundaries of a covered interface. */
+export function containTabFocus(layer: HTMLElement, event: KeyboardEvent, fallback?: () => void): void {
+  if (event.defaultPrevented || event.key !== 'Tab' || event.ctrlKey || event.altKey || event.metaKey) return;
+  const controls = Array.from(layer.querySelectorAll<HTMLElement>(
+    'button, input, select, textarea, a[href], summary, [tabindex]',
+  )).filter((element) => element.tabIndex >= 0 && !element.matches(':disabled')
+    && !element.closest('[hidden], [inert]') && element.getClientRects().length > 0
+    && getComputedStyle(element).visibility !== 'hidden');
+  const activeIndex = controls.indexOf(layer.ownerDocument.activeElement as HTMLElement);
+  if (controls.length === 0) {
+    event.preventDefault();
+    fallback?.();
+  } else if (activeIndex < 0 || (event.shiftKey ? activeIndex === 0 : activeIndex === controls.length - 1)) {
+    event.preventDefault();
+    controls[event.shiftKey ? controls.length - 1 : 0]!.focus();
+  }
+}
+
+/** Keyboard containment and focus restoration for full-screen cards. */
 export function createScreenModalFocus(layer: HTMLElement, backgrounds: readonly HTMLElement[]) {
   const document = layer.ownerDocument;
   let open = false;
@@ -48,20 +66,7 @@ export function createScreenModalFocus(layer: HTMLElement, backgrounds: readonly
       focusCard();
     },
     onKeyDown(event: KeyboardEvent): void {
-      if (!open || event.key !== 'Tab' || event.ctrlKey || event.altKey || event.metaKey) return;
-      const controls = Array.from(layer.querySelectorAll<HTMLElement>(
-        'button, input, select, textarea, a[href], summary, [tabindex]',
-      )).filter((element) => element.tabIndex >= 0 && !element.matches(':disabled')
-        && !element.closest('[hidden], [inert]') && element.getClientRects().length > 0
-        && getComputedStyle(element).visibility !== 'hidden');
-      const activeIndex = controls.indexOf(document.activeElement as HTMLElement);
-      if (controls.length === 0) {
-        event.preventDefault();
-        focusCard();
-      } else if (activeIndex < 0 || (event.shiftKey ? activeIndex === 0 : activeIndex === controls.length - 1)) {
-        event.preventDefault();
-        controls[event.shiftKey ? controls.length - 1 : 0]!.focus();
-      }
+      if (open) containTabFocus(layer, event, focusCard);
     },
     dispose(): void {
       document.defaultView?.removeEventListener('focus', focusCard);

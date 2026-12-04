@@ -56,7 +56,7 @@ import { combatTrialAttack, trialObjectiveTargetId } from '../content/world/clas
 import { contextHint } from './context-hint.js';
 import { npcServiceCueAppearance, questCueStyle, type QuestCueKind, type QuestNpcCueState } from '../render/quest-guidance.js';
 import { createReadingPreference, type ReadingSize } from './reading-preference.js';
-import { createScreenModalFocus } from './screen-modal-focus.js';
+import { containTabFocus, createScreenModalFocus } from './screen-modal-focus.js';
 import { nextInventoryBagIndex } from './inventory-navigation.js';
 import { updateLocalMapMarkers } from './local-map.js';
 
@@ -3378,7 +3378,19 @@ export function createUi(
     renderKeyGuide(currentView);
   };
   const keyWindow = shell.ownerDocument.defaultView;
-  const onModalTab = (event: KeyboardEvent): void => modalFocus.onKeyDown(event);
+  const panelCoversHudControl = (): boolean => [hud, bottomBar, actionBar, footer].some((area) =>
+    Array.from(area.querySelectorAll('button:not(:disabled)')).some((button) => {
+      const { left, top, width, height } = button.getBoundingClientRect();
+      return width > 0 && height > 0
+        && panelHost.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+    }));
+  const onModalTab = (event: KeyboardEvent): void => {
+    if (!screenLayer.hidden) {
+      modalFocus.onKeyDown(event);
+    } else if (!panelHost.hidden && !pendingBinding && event.key === 'Tab' && panelCoversHudControl()) {
+      containTabFocus(panelHost, event);
+    }
+  };
 
   shell.addEventListener('click', onClick);
   shell.addEventListener('focusin', rememberPanelFocus, true);
