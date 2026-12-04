@@ -38,12 +38,12 @@ Constraints: exactly one shard; actual transparent pixels outside the object; ke
 Avoid: extra items, characters, scenery, frame, labels, UI, watermark, checkerboard transparency preview, photorealism, 3D render, overly fine detail
 ```
 
-## `region-ancient-ruins-map-v1.png`
+## `region-ancient-ruins-map-v1.webp`
 
 - Prompt：`prompts/region-ancient-ruins-map-v1.prompt.txt`（全文亦附於下方）。
 - 工具：Codex 內建 ImageGen，非透明背景；生成原稿為 `raw/region-ancient-ruins-map-v1-generated.png`，原始工具輸出位於 `C:/Users/Tommy/.codex/generated_images/01a1711e-a25d-70a1-b37c-6ca7d5eb0de5/exec-90b8c28d-e373-4a7e-805e-f1b7ec3b4b02.png`。
 - 參考：`references/forest-far-style-reference.jpg`、`references/region-map-style-reference.jpg`。
-- 正式成品：`public/assets/interface/region-ancient-ruins-map-v1.png`，960×540 RGB；區域圖由直接 URL 載入，不新增 manifest entry。UI 自行繪製節點 `(16,72)`、`(40,55)`。
+- 正式成品：`public/assets/interface/region-ancient-ruins-map-v1.webp`，960×540 無失真 RGB；區域圖由直接 URL 載入，不新增 manifest entry。UI 自行繪製節點 `(16,72)`、`(40,55)`。
 - 審圖：`review/region-ancient-ruins-map-v1-review.jpg`。包含西南海岸營站、中左盤根石道與遠景封閉遺跡輪廓；沒有文字、可玩節點、圖標或 UI 路線。
 
 完整 prompt：
