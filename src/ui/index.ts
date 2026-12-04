@@ -835,6 +835,7 @@ export function createUi(
   let leftActionBounds: HudBounds | undefined;
   let profileHudBounds: HudBounds | undefined;
   const rightHudCards = [header, interactionHintRow, questTracker];
+  const leftActionCards = Array.from(actionBar.children);
   const hudResize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
     const surface = root.getBoundingClientRect();
     const overlay = region.getBoundingClientRect();
@@ -854,7 +855,7 @@ export function createUi(
       width: profileRect.width / surface.width,
       height: profileRect.height / surface.height,
     } : undefined;
-    const leftCards = profileStyle.position === 'absolute' ? [actionBar, profile] : [actionBar];
+    const leftCards = profileStyle.position === 'absolute' ? [...leftActionCards, profile] : leftActionCards;
     const leftRects = leftCards.map((card) => card.getBoundingClientRect()).filter(({ width, height }) => width > 0 && height > 0);
     leftActionBounds = undefined;
     if (surface.width && surface.height && leftRects.length > 0) {
@@ -871,6 +872,7 @@ export function createUi(
   hudResize?.observe(root);
   hudResize?.observe(region);
   hudResize?.observe(actionBar);
+  for (const card of leftActionCards) hudResize?.observe(card);
   hudResize?.observe(profile);
   for (const card of rightHudCards) hudResize?.observe(card);
   const gameSurface = document.getElementById('game-root');
