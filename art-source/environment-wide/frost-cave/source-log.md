@@ -18,7 +18,8 @@ Scope: Wide Frost Cave far-layer asset only. The parent reviewed and accepted th
 - References: edited `env-frost-cave-far-source.png` and `env-frost-cave-sky-v1-960x540.png`.
 - Original ImageGen output: `C:\Users\Tommy\.codex\generated_images\01a16d80-b179-72c1-81f6-b7c3333477ba\exec-ea73a3a7-fe26-429d-87bc-83e2b690b3f0.png`; copied unchanged to `frost-cave-far-v2-generated-raw.png`.
 - Raw: 2048x768 PNG, Format32bppArgb, 2,308,104 bytes, SHA-256 `BF71616D5703F6BC4DDDD70BB2FEFCE5CF65095040458ED585F4B6CECDBDBF9B`.
-- Final: `public/assets/environment/env-frost-cave-far-v2.png`, 1440x540 PNG, Format32bppArgb, 1,462,586 bytes, SHA-256 `46C6D2161899CCDCB6E468DA2C7601A9E4F2B0E519DA314FD1FC9CF84CE6633B`.
+- Prepared PNG: 1440x540, Format32bppArgb, 1,462,586 bytes, SHA-256 `46C6D2161899CCDCB6E468DA2C7601A9E4F2B0E519DA314FD1FC9CF84CE6633B`.
+- Runtime: `public/assets/environment/env-frost-cave-far-v2.png`, losslessly recompressed to 1,015,080 bytes. Chrome decodes both files to identical RGBA pixels.
 - Processing was a uniform proportional high-quality downscale from 2048x768 to 1440x540 (8:3 to 8:3); no crop, mirror, tile, or manual seam.
 - Alpha samples in the final asset: (720,0)=0, (720,100)=0, (720,200)=252, and (720,300/400/500/530)=0. Pixel format is Format32bppArgb. The cave's upper arch is intentional, so ordinary upper-sky transparency checks do not apply to the ceiling silhouette.
 - Diagnostic crop at x=960 is `previews/frost-cave-far-v2-x960-diagnostic-crop-no-join.png`, 480x1080, Format32bppArgb, 188,514 bytes, SHA-256 `7BB34651FB7AD4B8CC762CE28F6DD60FAF7A7CCE3A3AA587AFED40F8B91ED7E4`. It is only a review crop; no join was made there.
