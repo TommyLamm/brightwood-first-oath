@@ -8,6 +8,8 @@ import { BRIGHTWOOD_GAME_ID } from './persistence/index.js';
 import { createAudio } from './audio/index.js';
 import { createUi } from './ui/index.js';
 
+const STARTUP_ASSET_TIMEOUT_MS = 30_000;
+
 const gameRoot = document.querySelector<HTMLDivElement>('#game-root');
 const uiRoot = document.querySelector<HTMLDivElement>('#ui-root');
 
@@ -26,7 +28,7 @@ const ui = createUi(uiRoot, (command) => app.dispatchUi(command), {
 });
 app = new GameApp({
   baseUrl: import.meta.env.BASE_URL,
-  fetcher: (url) => fetch(url),
+  fetcher: (url) => fetch(url, { signal: AbortSignal.timeout?.(STARTUP_ASSET_TIMEOUT_MS) }),
   gameId: BRIGHTWOOD_GAME_ID,
   storage: appStorage,
   cloud: playroomCloudPort,
