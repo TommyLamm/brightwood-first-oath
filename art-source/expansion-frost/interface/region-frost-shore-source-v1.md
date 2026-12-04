@@ -1,8 +1,8 @@
 # Snowmark Coast region illustration
 
-Generated on 2026-10-24 with the built-in `image_gen` tool. This is the detail-card image for 雪痕海岸 (Snowmark Coast), which `game_expansion` will show in the world-map sidebar after Q08 is claimed.
+Generated on 2026-10-24 with the built-in `image_gen` tool as a proposed detail-card image for 雪痕海岸 (Snowmark Coast).
 
-- Final asset: `public/assets/interface/region-frost-shore-v1.png`
+- Archived export: `art-source/expansion-frost/interface/region-frost-shore-v1.png`
 - Final dimensions and mode: 960 × 540 RGB, full-bleed and opaque; 16:9.
 - Generation output: `C:\Users\Tommy\.codex\generated_images\01a16a05-d08d-7e72-b24c-599efeb1c5cc\exec-f2fa1ac9-5ef9-49d5-a187-05596ac661c0.png` (1672 × 941 RGB; no alpha channel).
 - Export preparation: centered fit and Lanczos resize to 960 × 540; the generated source was already effectively 16:9.
