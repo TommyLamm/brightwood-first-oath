@@ -154,6 +154,7 @@ const PARTICLE_LIMIT = 100;
 const EVENT_LIFETIME_MS = DAMAGE_NUMBER_LIFETIME_MS;
 const registeredTextures = new WeakMap<Phaser.Textures.TextureManager, Map<string, TextureRegistration>>();
 const HERO_IMAGE_KEYS = ['actor:hero-cloth', 'actor:hero-leather', 'actor:hero-iron'] as const;
+const MAP_IMAGE_LOAD_TIMEOUT_MS = 30_000;
 const HERO_ANIMATION_STATES = ['idle', 'walk', 'jump', 'climb', 'attack', 'hurt', 'dead', 'buff'] as const;
 const HERO_ANCHOR_FRAME_COUNTS: Record<HeroAnchorPose, number> = {
   idle: 4,
@@ -682,7 +683,9 @@ export function createWorldRenderer(
       scene.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, onFileError);
       scene.load.on(Phaser.Loader.Events.FILE_COMPLETE, onFileComplete);
       try {
-        for (const image of toLoad) scene.load.image(image.key, resolveUrl(image.url));
+        for (const image of toLoad) {
+          scene.load.image(image.key, resolveUrl(image.url), { responseType: 'blob', timeout: MAP_IMAGE_LOAD_TIMEOUT_MS });
+        }
         scene.load.start();
       } catch (error) {
         clean();
