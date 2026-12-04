@@ -23,6 +23,12 @@ it('loads shared effects and class skill effects only for the matching class', (
   expect(combatEffectImageKeys(rulesCatalog.skills)).toEqual(sword);
 });
 
+it('keeps hit effects and combat skills at maximum level without loading a level-up effect', () => {
+  expect(combatEffectImageKeys(rulesCatalog.skills, 'mage', false)).toEqual(new Set(['vfx:hit']));
+  expect(combatEffectImageKeys(rulesCatalog.skills, 'swordsman', false))
+    .toEqual(new Set(['vfx:hit', 'vfx:heavy-strike', 'vfx:sweep', 'vfx:guard']));
+});
+
 function movement(overrides: Partial<MovementState> = {}): MovementState {
   return {
     position: { x: 0, y: 0 },

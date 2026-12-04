@@ -130,7 +130,9 @@ export function createAppScenes(
         } else {
           const requestId = app.beginMapVisualLoad(map);
           this.visualRequestId = requestId;
-          void this.worldRenderer.loadMap(map, (progress) => app.updateMapVisualProgress(requestId, progress), effectiveJob(gameplay.saveData.player)).then(() => {
+          const player = gameplay.saveData.player;
+          void this.worldRenderer.loadMap(map, (progress) => app.updateMapVisualProgress(requestId, progress),
+            effectiveJob(player), player.level).then(() => {
             if (!this.loadIsCurrent(app, key, revision)) return;
             app.endMapVisualLoad(requestId);
             app.completeMapTransition(revision);
@@ -219,7 +221,7 @@ export function createAppScenes(
       this.visualRequestId = requestId;
       const player = app.state.gameplay?.saveData.player;
       void this.worldRenderer.loadMap(map, (progress) => app.updateMapVisualProgress(requestId, progress),
-        player && effectiveJob(player)).then(() => {
+        player && effectiveJob(player), player?.level).then(() => {
         if (!this.loadIsCurrent(app, key, revision)) return;
         app.endMapVisualLoad(requestId);
         this.activeMapId = map.id;

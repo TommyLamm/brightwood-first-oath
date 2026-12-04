@@ -318,7 +318,7 @@ function frameKey(imageKey: string, frame: number): string {
   return `__render_${encodeURIComponent(imageKey)}_${frame}`;
 }
 
-function imageKeysForMap(map: MapDef, catalog: ContentCatalog, job?: PlayerJob) {
+function imageKeysForMap(map: MapDef, catalog: ContentCatalog, job?: PlayerJob, playerLevel?: number) {
   const encounterKeys = mapDropImageKeys(map, catalog);
   const keys = new Set<string>([
     ...BACKGROUND_LAYERS.map(({ name }) => backgroundImageKey(map, name)),
@@ -331,7 +331,8 @@ function imageKeysForMap(map: MapDef, catalog: ContentCatalog, job?: PlayerJob) 
     for (const outfit of ['cloth', 'leather', 'iron']) keys.add(`actor:${pose}-${outfit}`);
   }
   if (map.portals.length > 0) keys.add('env:portal');
-  for (const key of combatEffectImageKeys(catalog.rules.skills, job)) keys.add(key);
+  const canLevelUp = playerLevel === undefined || playerLevel < catalog.rules.progression.maxLevel;
+  for (const key of combatEffectImageKeys(catalog.rules.skills, job, canLevelUp)) keys.add(key);
   for (const placement of map.npcs) {
     const npc = catalog.world.npcs[placement.npcId];
     if (npc) encounterKeys.add(npc.actorKey);
@@ -1914,14 +1915,14 @@ export function createWorldRenderer(
   };
 
   const renderer: WorldRenderer = {
-    async loadMap(map, onProgress, job): Promise<void> {
+    async loadMap(map, onProgress, job, playerLevel): Promise<void> {
       if (disposed) throw new RendererAssetError('Renderer 已 dispose，不能載入地圖');
       const missingCatalogRefs = [
         ...map.npcs.filter((placement) => !catalog.world.npcs[placement.npcId]).map((placement) => `npc:${placement.npcId}`),
         ...map.monsters.filter((spawn) => !catalog.rules.monsters[spawn.monsterId]).map((spawn) => `monster:${spawn.monsterId}`),
       ];
       if (missingCatalogRefs.length > 0) throw new RendererAssetError(`地圖引用未知內容：${missingCatalogRefs.join(', ')}`, missingCatalogRefs);
-      const { keys: requestedKeys, encounterKeys } = imageKeysForMap(map, catalog, job);
+      const { keys: requestedKeys, encounterKeys } = imageKeysForMap(map, catalog, job, playerLevel);
       const requestedImages = requireImages(requestedKeys);
       const missingAnimations = missingRequiredAnimations(map, catalog, assets);
       if (missingAnimations.length > 0) {

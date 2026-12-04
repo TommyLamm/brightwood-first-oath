@@ -197,7 +197,9 @@ export type WorldSnapshot = {
 };
 
 export type WorldRenderer = {
-  loadMap(map: MapDef, onProgress?: (progress: { completed: number; total: number }) => void, job?: PlayerJob): Promise<void>;
+  loadMap(
+    map: MapDef, onProgress?: (progress: { completed: number; total: number }) => void, job?: PlayerJob, playerLevel?: number,
+  ): Promise<void>;
   render(snapshot: WorldSnapshot): void;
   resize(width: number, height: number): void;
   setBackgroundMotion?(enabled: boolean): void;

@@ -129,8 +129,9 @@ export function prunePlayedVisualEventIds(
 const HIT_EFFECT = 'vfx:hit';
 const LEVEL_UP_EFFECT = 'vfx:levelup';
 
-export function combatEffectImageKeys(skills: RulesCatalog['skills'], job?: PlayerJob): Set<string> {
-  const keys = new Set<string>([HIT_EFFECT, LEVEL_UP_EFFECT]);
+export function combatEffectImageKeys(skills: RulesCatalog['skills'], job?: PlayerJob, canLevelUp = true): Set<string> {
+  const keys = new Set<string>([HIT_EFFECT]);
+  if (canLevelUp) keys.add(LEVEL_UP_EFFECT);
   for (const skill of Object.values(skills)) {
     if (skill.effectKey && (!job || skill.requiredJob === job || skill.requiredJob === 'any' || skill.requiredJob === 'enemy')) {
       keys.add(skill.effectKey);
