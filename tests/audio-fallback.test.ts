@@ -22,6 +22,7 @@ function installFakeAudio(
     currentTime = 0;
     destination = node();
     async resume() { this.state = 'running'; }
+    async suspend() { this.state = 'suspended'; }
     async close() { this.state = 'closed'; }
     createGain() { return { ...node(), gain: param() }; }
     createBufferSource() {
@@ -83,6 +84,31 @@ describe('music fallback encoding', () => {
 });
 
 describe('music loading', () => {
+  it('waits to download sounds when the unlocking gesture begins loading a map', async () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback));
+    const fetched = installFakeAudio([], [], async () => ({ kind: 'audio' }));
+    const audio = createAudio(manifest, settings);
+    await audio.setMusic('theme-town');
+    const unlocking = audio.unlock();
+    await vi.waitFor(() => expect(frames).toHaveLength(1));
+
+    audio.setPaused(true);
+    await audio.setMusic('theme-wood');
+    frames[0]!(0);
+    await unlocking;
+    expect(fetched).toEqual([]);
+
+    audio.setPaused(false);
+    await vi.waitFor(() => expect(audio.readyForInput).toBe(true));
+    expect(fetched).toEqual([
+      'assets/audio/ui-click.wav',
+      'assets/audio/theme-wood.ogg',
+      'assets/audio/theme-wood-combat.ogg',
+    ]);
+    audio.dispose();
+  });
+
   it('defers muted downloads and loads the current music and effects when unmuted', async () => {
     const started: unknown[] = [];
     const fetched = installFakeAudio(started, [], async () => ({ kind: 'audio' }));

@@ -213,7 +213,7 @@ export function createAudio(manifest: AssetManifest, initialSettings: Settings):
   }
 
   async function loadOneShots(targetContext: AudioContext): Promise<void> {
-    if (!audible('sfxVolume') || oneShotsReady) return;
+    if (disposed || paused || targetContext !== context || !audible('sfxVolume') || oneShotsReady) return;
     const buffers = await Promise.all(oneShots.map((entry) => loadBuffer(entry, targetContext)));
     oneShotsReady = buffers.every(Boolean);
   }
@@ -367,9 +367,11 @@ export function createAudio(manifest: AssetManifest, initialSettings: Settings):
       ensureAmbience();
       ambience?.setPreset(ambienceTheme);
     }
-    // The click that unlocks audio usually also changes screens; wait for that frame so a set
-    // about to be replaced (e.g. the title theme on "continue") is never downloaded.
-    await Promise.all([loadOneShots(targetContext), nextFrame().then(startDesiredMusic)]);
+    // The unlocking gesture can also begin loading a map. Let that frame set the audio pause
+    // before starting downloads, so the map gets the connection and any replacement music wins.
+    await nextFrame();
+    if (disposed || paused || targetContext !== context) return;
+    await Promise.all([loadOneShots(targetContext), startDesiredMusic()]);
   }
 
   return {
