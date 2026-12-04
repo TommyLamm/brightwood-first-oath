@@ -780,3 +780,9 @@
 - `2e724af` 把買入限制放在報價旁，並與數量欄關聯。`35d321c` 讓背包的裝備限制隨按鈕一起出現。
 - Node 24.22.1 跑完 98 檔、894 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 大字級驗過 35 瓶小紅藥水的金幣不足原因，改成 2 瓶後一次點擊成交，金幣 100→60。Lv.29 在背包檢視日井誓刃時，Lv.30 限制和停用按鈕均可見。未逐一驗其餘物品、其他瀏覽器、實體音訊、全螢幕、正式 Playroom 帳號和雲端。[封裝驗證](../../output/playwright/continuous-20261129/beta378-release/validation.log) · [買入限制](../../output/playwright/continuous-20261129/beta378-release-buy/price-cause.png) · [裝備限制](../../output/playwright/continuous-20261129/beta378-release-equip/equip-required-level-button.png)
 - 版本提交 `fb6b7d7`，Actions `47374405243` 成功。GitHub prerelease 已上傳 `game.zip`，大小 118,762,070 bytes。下一項核對技能點不足的提示是否與學習按鈕一起可見。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.378) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/47374405243)
+
+## v1.0.0-beta.379・技能與能力點提示
+
+- `81f9ea4` 讓技能學習限制與停用按鈕相鄰。 `288ceb7` 把 AP 用完時的說明移到能力點與 EXP 顯示附近。
+- Node 24.22.1 跑完 98 檔、894 項，型別、內容、建置及 Playroom tools 1.2.0 封裝驗證通過。正式 ZIP 在 640×360 大字級以 K 開技能、捲到學習按鈕時看得見「可用 SP 不足」。Lv.29、AP 為零時，以 C 開啟能力面板，首屏已可看到升級取得 5 AP。未逐一驗所有技能與面板、實體音訊、全螢幕、其他瀏覽器、正式 Playroom 帳號及雲端。[封裝驗證](../../output/playwright/continuous-20261129/beta379-release/validation.log) · [技能限制](../../output/playwright/continuous-20261129/beta379-release-skill/skills-low-sp-at-action.png) · [能力點提示](../../output/playwright/continuous-20261129/beta379-release-ap/ap-restriction.png)
+- 版本提交 `074d6c8`，Actions `47419147441` 成功。GitHub prerelease 已上傳 `game.zip`，大小 118,762,067 bytes。下一項是進場特效下載，四職業的基準各取得 1,215,850 bytes，當中有 684,405 bytes 為劍士專用素材。[預覽版](https://github.com/TommyLamm/brightwood-first-oath/releases/tag/v1.0.0-beta.379) · [Actions](https://github.com/TommyLamm/brightwood-first-oath/actions/runs/47419147441) · [特效基準](../../output/playwright/continuous-20261129/class-vfx-beta379/verify-wolf-hud.js.log)
