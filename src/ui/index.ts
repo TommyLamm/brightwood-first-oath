@@ -3330,7 +3330,8 @@ export function createUi(
       '.ms-panel[data-panel="dialogue"] button[data-ui-action], .ms-screen-card button[data-ui-action="discard-save"],'
       + ' .ms-panel[data-panel="shop"] button:is([data-ui-action="buy"], [data-ui-action="sell-bag"]),'
       + ' .ms-panel[data-panel="stats"] button[data-ui-action="allocate-ap"],'
-      + ' .ms-panel[data-panel="skills"] button[data-ui-action="learn-skill"]',
+      + ' .ms-panel[data-panel="skills"] button[data-ui-action="learn-skill"],'
+      + ' .ms-screen-card--focus-resume button[data-focus="focus-resume"]',
     )) return;
     // Confirmation requires a fresh key press even when the panel restores focus.
     event.preventDefault();
