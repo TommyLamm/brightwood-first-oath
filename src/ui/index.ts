@@ -4357,6 +4357,7 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
     balance.id = 'brightwood-first-oath-buy-preview-' + item.id;
     balance.append('金幣預覽 ', makeElement(document, 'span', '', formatNumber(player.coins)), ' → ', remainingCoins);
     const reason = makeElement(document, 'span', 'ms-disabled-reason');
+    reason.id = 'brightwood-first-oath-buy-reason-' + item.id;
     const updatePurchase = (preview: ReturnType<typeof previewBuy>): void => {
       const price = formatNumber(preview.total) + ' 金幣';
       if (total) total.textContent = '總價 ' + price;
@@ -4387,6 +4388,7 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
       input.dataset.shopQuantity = item.id;
       input.dataset.focus = 'shop-quantity-' + item.id;
       input.setAttribute('aria-label', item.name + ' 購買數量');
+      input.setAttribute('aria-describedby', reason.id);
       quantityRow.append(input);
       const quantityOnePreview = quantity === 1 ? preview : quote(1);
       const maxBuyButton = makeButton(document, '最大可買量', 'select-max-buy', {
@@ -4405,7 +4407,7 @@ function buildShopPanel(document: Document, view: UiSnapshot, state: PanelBuildS
       });
     }
     if (total) card.append(total);
-    card.append(balance, buyButton, reason);
+    card.append(balance, reason, buyButton);
     grid.append(card);
   }
   parent.append(makeSectionTitle(document, '商店貨品'));
