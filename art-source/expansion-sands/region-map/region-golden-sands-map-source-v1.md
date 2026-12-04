@@ -2,7 +2,7 @@
 
 Generated: 2026-10-24
 Owner: game_expansion
-Runtime contract: public/assets/interface/region-golden-sands-map-v1.png, 960×540 opaque RGB, 16:9 route map.
+Runtime contract: public/assets/interface/region-golden-sands-map-v1.webp, 960×540 opaque RGB, 16:9 route map.
 Purpose: regional chart for the Gold Sand Sea. Interactive nodes are overlaid by the UI only for real playable MapDefs; the image contains no labels or markers.
 
 ## Local visual references
@@ -14,9 +14,9 @@ Original output: C:\Users\Tommy\.codex\generated_images\01a169ff-dcad-7602-8944-
 Archived unchanged as: art-source/expansion-sands/region-map/region-golden-sands-map-generated-v1.png
 Raw dimensions/mode: 1672×941 RGB.
 SHA-256 raw: 965849B73697E106B8C74551EF52EE10DBA0AC7DB85110425A44A4315AED907A
-Runtime asset: public/assets/interface/region-golden-sands-map-v1.png
+Runtime asset: public/assets/interface/region-golden-sands-map-v1.webp (lossless encoding of the prepared PNG)
 Runtime dimensions/mode: 960×540 RGB. The raw output was resized with Pillow BICUBIC; no compositing or repainting was performed.
-SHA-256 runtime: F8E512BBDD0A1B98B8DCD01B393A8E56C062AFBE19678E3F90511C2EA0FC3E0A
+SHA-256 prepared PNG: F8E512BBDD0A1B98B8DCD01B393A8E56C062AFBE19678E3F90511C2EA0FC3E0A
 Visual check: viewed full-resolution art and a temporary 320×180 reduction; the lower-left coast, central dune pass, and upper-right oasis remain distinct. The temporary preview was removed.
 
 ## Exact imagegen prompt
