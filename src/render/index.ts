@@ -1793,6 +1793,10 @@ export function createWorldRenderer(
     object.y += offset;
   };
 
+  const nearbyDamageText = (event: VisualEvent): TextEffect[] => [...eventTexts.values()].filter((entry) =>
+    isDamageNumberEvent(entry.kind) && event.atMs - entry.startedAtMs < DAMAGE_STACK_WINDOW_MS
+    && Math.abs(entry.anchorX - event.position.x) < DAMAGE_STACK_RADIUS);
+
   const processVisualEvent = (
     event: VisualEvent, nowMs: number, occupiedLabels: readonly CombatLabelBounds[],
     viewport: HudBounds, profileHud?: HudBounds,
@@ -1826,10 +1830,8 @@ export function createWorldRenderer(
         oldestDamage[1].object.destroy();
         eventTexts.delete(oldestDamage[0]);
       }
-      // Hits that land on the same spot in quick succession stack upwards instead of overprinting.
-      const stackIndex = [...eventTexts.values()].filter((entry) => isDamageNumberEvent(entry.kind)
-        && event.atMs - entry.startedAtMs < DAMAGE_STACK_WINDOW_MS
-        && Math.abs(entry.anchorX - event.position.x) < DAMAGE_STACK_RADIUS).length % DAMAGE_STACK_DEPTH;
+      const nearby = nearbyDamageText(event);
+      const stackIndex = nearby.length % DAMAGE_STACK_DEPTH;
       const position = {
         x: event.position.x + (stackIndex % 2 === 0 ? 0 : stackIndex % 4 === 1 ? 10 : -10),
         y: event.position.y - stackIndex * DAMAGE_STACK_STEP,
@@ -1841,7 +1843,8 @@ export function createWorldRenderer(
         fontFamily: 'system-ui, sans-serif', fontSize: critical ? '23px' : '18px', fontStyle: 'bold',
         stroke: critical ? '#5a2a10' : '#502c35', strokeThickness: critical ? 5 : 4,
       }).setOrigin(0.5, 1).setDepth(WORLD_DEPTH.text);
-      placeFloatingCombatText(object, position, occupiedLabels, viewport, profileHud);
+      placeFloatingCombatText(object, position, occupiedLabels, viewport, profileHud,
+        nearby.map(({ object: text }) => text.getBounds()));
       eventTexts.set(event.id, {
         object,
         expiresAtMs: event.atMs + textLifetimeMs,
@@ -1858,9 +1861,8 @@ export function createWorldRenderer(
         color: '#d8f39a', fontFamily: 'system-ui, sans-serif', fontSize: '14px', fontStyle: 'bold',
         stroke: '#2c3a1d', strokeThickness: 3,
       }).setOrigin(0.5, 1).setDepth(WORLD_DEPTH.text);
-      const hits = [...eventTexts.values()]
-        .filter((entry) => entry.kind === 'hit' && event.atMs - entry.startedAtMs < DAMAGE_STACK_WINDOW_MS
-          && Math.abs(entry.anchorX - event.position.x) < DAMAGE_STACK_RADIUS)
+      const hits = nearbyDamageText(event)
+        .filter((entry) => entry.kind === 'hit')
         .map(({ object: text }) => text.getBounds());
       placeFloatingCombatText(object, position, occupiedLabels, viewport, profileHud, hits);
       eventTexts.set(event.id, {
