@@ -901,7 +901,7 @@ export function createUi(
   let shopFilter: ShopFilter = 'all';
   let selectedMapId: string | null = null;
   let selectedMapFocus: LocalMapFocus | null = null;
-  let mapLinkReturn: PanelFocusSnapshot | null = null;
+  const panelLinkReturns = new Map<PanelId, PanelFocusSnapshot>();
   let atlasTerrain: HTMLDetailsElement | null = null;
   let selectedQuestId: string | null = null;
   let pendingQuestReview = false;
@@ -936,7 +936,7 @@ export function createUi(
     selectedBagIndex = null;
     pendingQuestReview = false;
     pendingMapReview = false;
-    mapLinkReturn = null;
+    panelLinkReturns.clear();
     pendingSkillReview = null;
     pendingSpecializationReview = false;
     pendingBagReview = false;
@@ -983,6 +983,11 @@ export function createUi(
       selection,
       scrollTop: panelHost.querySelector<HTMLElement>('.ms-panel__body')?.scrollTop ?? 0,
     };
+  };
+
+  const rememberPanelLink = (view: UiSnapshot, button: HTMLButtonElement): void => {
+    const origin = capturePanelFocus(view, button);
+    if (origin) panelLinkReturns.set(origin.panel, origin);
   };
 
   const renderQuickIcon = (
@@ -2281,7 +2286,9 @@ export function createUi(
       selectedMapFocus = null;
       pendingMapReview = false;
     }
-    if (mapLinkReturn && !view.panels.includes(mapLinkReturn.panel)) mapLinkReturn = null;
+    for (const origin of panelLinkReturns.keys()) {
+      if (!view.panels.includes(origin)) panelLinkReturns.delete(origin);
+    }
     if (!panel) {
       atlasTerrain = null;
       if (lastPanelInputs.length > 0) {
@@ -2457,9 +2464,10 @@ export function createUi(
       else if (previouslyFocusedDialogueControl && !dialogueButtons.some((button) =>
         button.dataset.focus === previouslyFocusedDialogueControl)) focusFirstDialogueAction();
     }
-    if (mapLinkReturn?.panel === panel) {
-      const { focusKey, scrollTop } = mapLinkReturn;
-      mapLinkReturn = null;
+    const returnFocus = panelLinkReturns.get(panel);
+    if (returnFocus) {
+      const { focusKey, scrollTop } = returnFocus;
+      panelLinkReturns.delete(panel);
       const shortcut = Array.from(panelHost.querySelectorAll<HTMLElement>('[data-focus]'))
         .find((element) => element.dataset.focus === focusKey);
       shortcut?.focus({ preventScroll: true });
@@ -2570,7 +2578,7 @@ export function createUi(
         if (!view.questViews.some(({ questId }) => questId === button.dataset.questId)) return;
         selectedQuestId = button.dataset.questId!;
         pendingQuestReview = true;
-        if (view.panels.at(-1) === 'map') mapLinkReturn = capturePanelFocus(view, button);
+        if (view.panels.at(-1) === 'map') rememberPanelLink(view, button);
         if (view.panels.at(-1) === 'quests') renderPanel(view, true);
         else dispatchDraft({ type: 'setPanel', payload: { panel: 'quests' } });
         return;
@@ -2613,7 +2621,7 @@ export function createUi(
           renderPanel(latestView, true);
           return;
         }
-        mapLinkReturn = capturePanelFocus(latestView, button);
+        rememberPanelLink(latestView, button);
         dispatchDraft({ type: 'setPanel', payload: { panel: 'map' } });
         return;
       }
@@ -2621,6 +2629,7 @@ export function createUi(
         const panel = PANEL_ORDER.find((entry) => entry === button.dataset.panel);
         if (!panel) return;
         const closing = view.panels.at(-1) === panel;
+        if (!closing) rememberPanelLink(view, button);
         dispatchDraft(closing
           ? { type: 'closePanel', payload: {} }
           : { type: 'setPanel', payload: { panel } });
