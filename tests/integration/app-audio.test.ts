@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { AssetPack } from '../../src/contracts/asset-manifest.js';
 import type { AudioController, AudioFactory, MusicIntensity } from '../../src/contracts/ports.js';
 import type { Settings } from '../../src/contracts/types.js';
@@ -18,7 +18,7 @@ function flushAudioUnlock(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
-function createAudioRecorder(pendingUnlock?: Promise<void>) {
+function createAudioRecorder(pendingUnlock?: Promise<void>, sfxReady = () => true) {
   const calls = {
     unlock: 0,
     music: [] as (string | null)[],
@@ -40,7 +40,11 @@ function createAudioRecorder(pendingUnlock?: Promise<void>) {
       setMusic: async (key) => { calls.music.push(key); },
       setMusicIntensity: (level) => { calls.intensity.push(level); },
       setAmbience: (theme) => { calls.ambience.push(theme); },
-      playSfx: (key) => { calls.sfx.push(key); return true; },
+      playSfx: (key) => {
+        if (!sfxReady()) return false;
+        calls.sfx.push(key);
+        return true;
+      },
       setSettings: (next) => { calls.settings.push(structuredClone(next)); },
       setPaused: (paused) => { calls.paused.push(paused); },
       setDucked: (ducked) => { calls.ducked.push(ducked); },
@@ -51,8 +55,8 @@ function createAudioRecorder(pendingUnlock?: Promise<void>) {
   return { calls, factory };
 }
 
-async function startedApp(seed: number, pendingUnlock?: Promise<void>) {
-  const { calls, factory } = createAudioRecorder(pendingUnlock);
+async function startedApp(seed: number, pendingUnlock?: Promise<void>, sfxReady?: () => boolean) {
+  const { calls, factory } = createAudioRecorder(pendingUnlock, sfxReady);
   const app = new GameApp({ baseUrl: './', fetcher: fetchManifests, audioFactory: factory, seed, sessionPrefix: `audio-${seed}` });
   const startup = await app.initialize();
   expect(startup.ready).toBe(true);
@@ -60,6 +64,35 @@ async function startedApp(seed: number, pendingUnlock?: Promise<void>) {
 }
 
 describe('app audio wiring', () => {
+  it('drops stale effects while still playing feedback for a recent action', async () => {
+    let finishUnlock!: () => void;
+    let sfxReady = false;
+    const pendingUnlock = new Promise<void>((resolve) => { finishUnlock = resolve; });
+    const { app, calls } = await startedApp(1459, pendingUnlock, () => sfxReady);
+    const time = vi.spyOn(Date, 'now').mockReturnValue(10_000);
+    try {
+      app.dispatchUi({ type: 'playTemporary', payload: {} });
+      app.update(0);
+      const requestId = app.beginMapVisualLoad(app.state.catalog!.world.maps.camp!);
+      app.endMapVisualLoad(requestId);
+      app.dispatch({ type: 'attack', payload: { skillId: 'basic' } });
+      app.update(20);
+      expect(calls.sfx).toEqual([]);
+
+      time.mockReturnValue(10_300);
+      app.dispatchUi({ type: 'setPanel', payload: { panel: 'inventory' } });
+      app.update(0);
+      sfxReady = true;
+      finishUnlock();
+      await flushAudioUnlock();
+      expect(calls.sfx).toContain('panel-open');
+      expect(calls.sfx).not.toContain('attack');
+    } finally {
+      time.mockRestore();
+      app.dispose();
+    }
+  });
+
   it('plays an available attack sound while the audio unlock is still loading other files', async () => {
     let finishUnlock!: () => void;
     const pendingUnlock = new Promise<void>((resolve) => { finishUnlock = resolve; });

@@ -63,6 +63,7 @@ const DEFAULT_AUDIO_SETTINGS: Settings = {
 };
 
 const MAX_REMEMBERED_AUDIO_EVENT_IDS = 512;
+const PENDING_AUDIO_EVENT_LIFETIME_MS = 250;
 const TITLE_MUSIC_KEY = 'theme-title';
 /** Monsters in these modes have noticed the hero; within this range the combat layer comes in. */
 const ENGAGED_MONSTER_MODES = new Set(['chase', 'windup', 'dash', 'recovery']);
@@ -102,7 +103,7 @@ export class GameApp {
   private operationGeneration = 0;
   private audioController: AudioController | null = null;
   private audioUnlockInFlight: Promise<void> | null = null;
-  private readonly pendingAudioEvents: string[] = [];
+  private readonly pendingAudioEvents: { key: string; queuedAt: number }[] = [];
   private audioMusicKey: string | null = null;
   private audioAmbienceKey: string | null | undefined = undefined;
   private audioIntensity: MusicIntensity = 'explore';
@@ -1340,12 +1341,22 @@ export class GameApp {
       const expiredId = this.audioEventOrder.shift();
       if (expiredId) this.audioEventIds.delete(expiredId);
     }
-    if (!this.playAudioKey(key) && this.audioUnlockInFlight) this.pendingAudioEvents.push(key);
+    if (!this.playAudioKey(key) && this.audioUnlockInFlight) {
+      const queuedAt = Date.now();
+      const oldest = queuedAt - PENDING_AUDIO_EVENT_LIFETIME_MS;
+      while (this.pendingAudioEvents[0] && this.pendingAudioEvents[0].queuedAt < oldest) {
+        this.pendingAudioEvents.shift();
+      }
+      this.pendingAudioEvents.push({ key, queuedAt });
+    }
   }
 
   private flushPendingAudioEvents(): void {
     if (!this.audioController || this.audioUnlockInFlight) return;
-    for (const key of this.pendingAudioEvents.splice(0)) this.playAudioKey(key);
+    const oldest = Date.now() - PENDING_AUDIO_EVENT_LIFETIME_MS;
+    for (const { key, queuedAt } of this.pendingAudioEvents.splice(0)) {
+      if (queuedAt >= oldest) this.playAudioKey(key);
+    }
   }
 
   private playAudioKey(key: string): boolean {
