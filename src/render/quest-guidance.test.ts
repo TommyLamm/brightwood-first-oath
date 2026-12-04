@@ -89,6 +89,13 @@ describe('in-world quest guidance', () => {
       .toEqual({ x: 228, y: 284, direction: 'left' });
   });
 
+  it('puts left-facing guidance below a dock that reaches the top of the screen', () => {
+    const viewport = { x: 200, y: 100, width: 600, height: 400 };
+    const leftActionBounds = { x: .03, y: .03, width: .45, height: .52 };
+    expect(questExitCue({ x: 80, y: 250 }, viewport, { leftActionBounds }))
+      .toEqual({ x: 228, y: 336, direction: 'left' });
+  });
+
   it('keeps a different objective discoverable when monsters are already visible', () => {
     const cue = { x: 780, y: 300, direction: 'right' } as const;
     const npc: QuestEdgeTarget = { kind: 'npc', targetKey: 'npc:stele', label: '石碑', cue, distance: 20 };

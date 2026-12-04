@@ -856,7 +856,14 @@ export function createUi(
       width: profileRect.width / surface.width,
       height: profileRect.height / surface.height,
     } : undefined;
-    const leftCards = profileStyle.position === 'absolute' ? [...leftActionCards, profile] : leftActionCards;
+    const leftCards = [...leftActionCards];
+    if (profileStyle.position === 'absolute') {
+      leftCards.push(profile);
+      if (bossVitals.hidden) {
+        leftCards.push(footer);
+        if (!toast.classList.contains('ms-toast--top')) leftCards.push(toast);
+      }
+    }
     const leftRects = leftCards.map((card) => card.getBoundingClientRect()).filter(({ width, height }) => width > 0 && height > 0);
     leftActionBounds = undefined;
     if (surface.width && surface.height && leftRects.length > 0) {
@@ -875,6 +882,8 @@ export function createUi(
   hudResize?.observe(actionBar);
   for (const card of leftActionCards) hudResize?.observe(card);
   hudResize?.observe(profile);
+  hudResize?.observe(toast);
+  hudResize?.observe(footer);
   for (const card of rightHudCards) hudResize?.observe(card);
   const gameSurface = document.getElementById('game-root');
   const modalFocus = createScreenModalFocus(screenLayer, [hud, bottomBar, actionBar, panelHost, toast, footer,

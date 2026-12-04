@@ -121,7 +121,8 @@ export function questEdgeCue(
       const markerRadius = 12;
       const half = viewport.width / 2;
       const bounds = { x: atLeft ? viewport.x : viewport.x + half, y: y - markerRadius, width: half, height: markerRadius * 2 };
-      const clearTop = labelYOutsideHud(bounds, viewport, overlay, atLeft ? 'above' : 'below');
+      let clearTop = labelYOutsideHud(bounds, viewport, overlay, atLeft ? 'above' : 'below');
+      if (atLeft && clearTop + markerRadius < top) clearTop = labelYOutsideHud(bounds, viewport, overlay);
       // Leave space for monster labels directly beneath the HUD.
       const clearCenter = clearTop + (atLeft ? markerRadius : 28);
       if (clearTop !== bounds.y && clearCenter >= top && clearCenter <= bottom) y = clearCenter;
