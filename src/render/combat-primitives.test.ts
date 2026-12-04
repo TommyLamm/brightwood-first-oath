@@ -5,6 +5,7 @@ import {
   combatLabelYAboveHud,
   DAMAGE_NUMBER_LIFETIME_MS,
   damageNumberGeometry,
+  floatingTextYBelowHud,
   formatDamageNumber,
   isDamageNumberEvent,
   monsterHealthBarGeometry,
@@ -54,6 +55,17 @@ describe('renderer combat primitives', () => {
 
     const rightHud = { x: .49, y: 0, width: .51, height: .54 };
     expect(monsterLabelY(label, [], view, 280, rightHud, profile)).toBeCloseTo(157);
+  });
+
+  it('keeps a rising number and its full path below the tracker', () => {
+    const view = { x: 0, y: 0, width: 640, height: 360 };
+    const hud = { x: .5, y: 0, width: .5, height: .5 };
+    const hit = { x: 420, y: 192, width: 40, height: 20 };
+    expect(floatingTextYBelowHud(hit, [], view, hud)).toBe(220);
+    expect(floatingTextYBelowHud(hit, [{ ...hit, y: 190 }], view, hud)).toBe(250);
+    expect(floatingTextYBelowHud({ ...hit, y: 240 }, [], view, hud)).toBe(240);
+    expect(floatingTextYBelowHud({ ...hit, x: 250 }, [], view, hud)).toBe(192);
+    expect(floatingTextYBelowHud(hit, [], view, { ...hud, height: .86 })).toBe(192);
   });
 
   it('stacks training labels that would share the same row below the HUD', () => {

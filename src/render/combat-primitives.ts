@@ -4,6 +4,7 @@ import { activeTelegraphRemainingMs } from '../domain/combat/telegraph.js';
 import { labelYOutsideHud } from './geometry.js';
 
 export const DAMAGE_NUMBER_LIFETIME_MS = 900;
+const DAMAGE_NUMBER_RISE = 36;
 
 export type HealthBarGeometry = {
   x: number;
@@ -76,6 +77,16 @@ export function combatLabelYAboveHud(
   if (y === bounds.y) return y;
   const clearY = combatLabelY({ ...bounds, y }, occupied);
   return clearY >= viewport.y + 4 ? clearY : bounds.y;
+}
+
+export function floatingTextYBelowHud(
+  bounds: CombatLabelBounds, occupied: readonly CombatLabelBounds[], viewport: HudBounds, hud: HudBounds,
+): number {
+  const path = { ...bounds, y: bounds.y - DAMAGE_NUMBER_RISE, height: bounds.height + DAMAGE_NUMBER_RISE };
+  const belowHud = labelYOutsideHud(path, viewport, hud);
+  if (belowHud === path.y) return bounds.y;
+  const clearY = combatLabelY({ ...path, y: belowHud }, occupied, 'below');
+  return clearY + path.height <= viewport.y + viewport.height - 4 ? clearY + DAMAGE_NUMBER_RISE : bounds.y;
 }
 
 export function monsterLabelY(
@@ -174,7 +185,7 @@ export function damageNumberGeometry(
 
   return {
     x: position.x,
-    y: position.y - 20 - progress * 36,
+    y: position.y - 20 - progress * DAMAGE_NUMBER_RISE,
     alpha,
     scale: 1 + (1 - popProgress) * 0.18,
   };

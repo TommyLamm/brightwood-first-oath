@@ -39,6 +39,7 @@ import {
   combatLabelYAboveHud,
   DAMAGE_NUMBER_LIFETIME_MS,
   damageNumberGeometry,
+  floatingTextYBelowHud,
   formatDamageNumber,
   isDamageNumberEvent,
   monsterHealthBarGeometry,
@@ -1667,7 +1668,7 @@ export function createWorldRenderer(
       hpGraphics.fillStyle(0xff756b, 1).fillRect(x + 2, y + 2, Math.max(1, 34 * hp / maxHp), 3);
     }
     for (const event of snapshot.effects) {
-      processVisualEvent(event, snapshot.nowMs, occupiedLabels, viewport, snapshot.profileHudBounds);
+      processVisualEvent(event, snapshot.nowMs, occupiedLabels, viewport, snapshot.profileHudBounds, snapshot.rightHudBounds);
     }
     prunePlayedVisualEventIds(playedVisualEventIds, snapshot.effects);
     pruneEvents(snapshot.nowMs);
@@ -1776,7 +1777,7 @@ export function createWorldRenderer(
 
   const placeFloatingCombatText = (
     object: Phaser.GameObjects.Text, position: Vec2, occupiedLabels: readonly CombatLabelBounds[],
-    viewport: HudBounds, profileHud?: HudBounds, nearbyText: readonly CombatLabelBounds[] = [],
+    viewport: HudBounds, profileHud?: HudBounds, rightHud?: HudBounds, nearbyText: readonly CombatLabelBounds[] = [],
   ): void => {
     // Place the largest frame once so the text can still rise and fade naturally.
     const initial = damageNumberGeometry(position, 0, 0)!;
@@ -1788,6 +1789,7 @@ export function createWorldRenderer(
       const labels = [...occupiedLabels, ...Array.from(eventTexts.values(), ({ object: text }) => text.getBounds())];
       label.y = combatLabelYAboveHud(label, labels, viewport, profileHud);
     }
+    if (rightHud) label.y = floatingTextYBelowHud(label, [...occupiedLabels, ...nearbyText], viewport, rightHud);
     const offset = label.y - bounds.y;
     position.y += offset;
     object.y += offset;
@@ -1799,7 +1801,7 @@ export function createWorldRenderer(
 
   const processVisualEvent = (
     event: VisualEvent, nowMs: number, occupiedLabels: readonly CombatLabelBounds[],
-    viewport: HudBounds, profileHud?: HudBounds,
+    viewport: HudBounds, profileHud?: HudBounds, rightHud?: HudBounds,
   ): void => {
     if (playedVisualEventIds.has(event.id)) return;
     const textLifetimeMs = event.kind === 'levelup' ? 1500 : EVENT_LIFETIME_MS;
@@ -1843,7 +1845,7 @@ export function createWorldRenderer(
         fontFamily: 'system-ui, sans-serif', fontSize: critical ? '23px' : '18px', fontStyle: 'bold',
         stroke: critical ? '#5a2a10' : '#502c35', strokeThickness: critical ? 5 : 4,
       }).setOrigin(0.5, 1).setDepth(WORLD_DEPTH.text);
-      placeFloatingCombatText(object, position, occupiedLabels, viewport, profileHud,
+      placeFloatingCombatText(object, position, occupiedLabels, viewport, profileHud, rightHud,
         nearby.map(({ object: text }) => text.getBounds()));
       eventTexts.set(event.id, {
         object,
@@ -1864,7 +1866,7 @@ export function createWorldRenderer(
       const hits = nearbyDamageText(event)
         .filter((entry) => entry.kind === 'hit')
         .map(({ object: text }) => text.getBounds());
-      placeFloatingCombatText(object, position, occupiedLabels, viewport, profileHud, hits);
+      placeFloatingCombatText(object, position, occupiedLabels, viewport, profileHud, rightHud, hits);
       eventTexts.set(event.id, {
         object,
         expiresAtMs: event.atMs + textLifetimeMs,
