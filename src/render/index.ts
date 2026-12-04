@@ -17,7 +17,7 @@ import { archerMuzzle, archeryFrame } from '../contracts/archery.js';
 import type { AssetAnimation, AssetImage, AssetManifest } from '../contracts/asset-manifest.js';
 import type { ContentCatalog, MapDef } from '../contracts/definitions.js';
 import type { HeroAnchorManifest, HeroAnchorOutfit, HeroAnchorPose } from '../contracts/hero-anchors.js';
-import type { VisualEvent, WorldRenderer, WorldSnapshot } from '../contracts/ports.js';
+import type { HudBounds, VisualEvent, WorldRenderer, WorldSnapshot } from '../contracts/ports.js';
 import type { AttackInstance, Id, PlayerJob, Vec2 } from '../contracts/types.js';
 import { animationConformsToUse } from './animation-contract.js';
 import { backgroundImageKey } from './background-style.js';
@@ -53,6 +53,7 @@ import {
   GROUND_TILE_OVERLAP,
   groundTilePositions,
   ladderSpriteGeometry,
+  labelYOutsideHud,
   npcNameGeometry,
   questMarkerGeometry,
   PLATFORM_TILE_DISPLAY_HEIGHT,
@@ -1670,7 +1671,9 @@ export function createWorldRenderer(
       hpGraphics.lineStyle(1, 0xffa091, 1).strokeRoundedRect(x, y, 38, 7, 2);
       hpGraphics.fillStyle(0xff756b, 1).fillRect(x + 2, y + 2, Math.max(1, 34 * hp / maxHp), 3);
     }
-    for (const event of snapshot.effects) processVisualEvent(event, snapshot.nowMs, occupiedLabels);
+    for (const event of snapshot.effects) {
+      processVisualEvent(event, snapshot.nowMs, occupiedLabels, viewport, snapshot.profileHudBounds);
+    }
     prunePlayedVisualEventIds(playedVisualEventIds, snapshot.effects);
     pruneEvents(snapshot.nowMs);
     for (const visual of visibleWorldObjects) {
@@ -1767,7 +1770,24 @@ export function createWorldRenderer(
     showWorldObject(object);
   };
 
-  const processVisualEvent = (event: VisualEvent, nowMs: number, occupiedLabels: readonly CombatLabelBounds[]): void => {
+  const placeFloatingCombatText = (
+    object: Phaser.GameObjects.Text, position: Vec2, occupiedLabels: readonly CombatLabelBounds[],
+    viewport: HudBounds, profileHud?: HudBounds,
+  ): void => {
+    if (!profileHud) return;
+    // Place the largest frame once so the text can still rise and fade naturally.
+    const initial = damageNumberGeometry(position, 0, 0)!;
+    object.setScale(initial.scale);
+    const bounds = object.getBounds();
+    if (labelYOutsideHud(bounds, viewport, profileHud, 'above') === bounds.y) return;
+    const labels = [...occupiedLabels, ...Array.from(eventTexts.values(), ({ object: text }) => text.getBounds())];
+    position.y += combatLabelYAboveHud(bounds, labels, viewport, profileHud) - bounds.y;
+  };
+
+  const processVisualEvent = (
+    event: VisualEvent, nowMs: number, occupiedLabels: readonly CombatLabelBounds[],
+    viewport: HudBounds, profileHud?: HudBounds,
+  ): void => {
     if (playedVisualEventIds.has(event.id)) return;
     const textLifetimeMs = event.kind === 'levelup' ? 1500 : EVENT_LIFETIME_MS;
     if (event.atMs + Math.max(textLifetimeMs, EVENT_LIFETIME_MS) <= nowMs) {
@@ -1812,6 +1832,7 @@ export function createWorldRenderer(
         fontFamily: 'system-ui, sans-serif', fontSize: critical ? '23px' : '18px', fontStyle: 'bold',
         stroke: critical ? '#5a2a10' : '#502c35', strokeThickness: critical ? 5 : 4,
       }).setOrigin(0.5, 1).setDepth(WORLD_DEPTH.text);
+      placeFloatingCombatText(object, position, occupiedLabels, viewport, profileHud);
       eventTexts.set(event.id, {
         object,
         expiresAtMs: event.atMs + textLifetimeMs,
@@ -1828,6 +1849,7 @@ export function createWorldRenderer(
         color: '#d8f39a', fontFamily: 'system-ui, sans-serif', fontSize: '14px', fontStyle: 'bold',
         stroke: '#2c3a1d', strokeThickness: 3,
       }).setOrigin(0.5, 1).setDepth(WORLD_DEPTH.text);
+      placeFloatingCombatText(object, position, occupiedLabels, viewport, profileHud);
       eventTexts.set(event.id, {
         object,
         expiresAtMs: event.atMs + textLifetimeMs,
